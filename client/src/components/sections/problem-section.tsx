@@ -36,8 +36,8 @@ export default function ProblemSection() {
               
               <Card className="border border-border rounded-xl p-6 hover-lift" data-testid="problem-card-adherence">
                 <div className="flex items-start space-x-4">
-                  <div className="w-12 h-12 bg-orange-100 text-orange-600 rounded-lg flex items-center justify-center dark:bg-orange-900/20 dark:text-orange-400">
-                    <i className="fas fa-chart-line-down text-xl"></i>
+                  <div className="w-14 h-14 bg-orange-100 text-orange-600 rounded-lg flex items-center justify-center dark:bg-orange-900/20 dark:text-orange-400">
+                    <i className="fas fa-unlink text-xl"></i>
                   </div>
                   <div>
                     <h3 className="font-semibold text-lg mb-2">Poor Adherence</h3>
