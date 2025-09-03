@@ -8,9 +8,7 @@ export default function BusinessSection() {
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div className="animate-fade-in-up" style={{animationDelay: '0.2s'}}>
             <h2 className="text-4xl font-bold mb-6" data-testid="business-title">Market Opportunity</h2>
-            <p className="text-xl text-muted-foreground mb-8 leading-relaxed" data-testid="business-description">
-              In the age of Ozempic, dopamine, and instant gratification, people crave minimal effort for maximum return. FreshPath taps into human psychology to transform short-term novelty into lasting behavioral change.
-            </p>
+            <p className="text-xl text-muted-foreground mb-8 leading-relaxed" data-testid="business-description">In the age of dopamine and instant gratification, people crave minimal effort for maximum return. FreshPath taps into human psychology to transform short-term novelty into lasting behavioral change.</p>
             
             <div className="grid grid-cols-2 gap-6 mb-8" data-testid="market-stats">
               <Card className="border border-border rounded-xl p-6 text-center">
