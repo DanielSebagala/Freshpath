@@ -47,7 +47,7 @@ export default function HeroSection() {
             <div className="grid grid-cols-3 gap-8" data-testid="hero-stats">
               <div className="text-center">
                 <div className="text-3xl font-bold text-primary">
-                  <AnimatedCounter target={2} suffix="B" className="text-3xl font-bold text-primary" />
+                  <AnimatedCounter target={2000000000} className="text-3xl font-bold text-primary" />
                 </div>
                 <div className="text-sm text-muted-foreground">People with deficiencies</div>
               </div>
