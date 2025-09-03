@@ -14,7 +14,7 @@ export default function FeaturesSection() {
         <div className="grid md:grid-cols-3 gap-8">
           {/* AIDE Module */}
           <Card className="border border-border rounded-2xl p-8 hover-lift animate-scale-in" style={{animationDelay: '0.2s'}} data-testid="feature-card-aide">
-            <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mb-6">
+            <div className="w-16 h-16 bg-accent text-accent-foreground rounded-2xl flex items-center justify-center mb-6">
               <i className="fas fa-microscope text-2xl"></i>
             </div>
             <h3 className="text-2xl font-bold mb-4">AIDE</h3>
@@ -37,7 +37,7 @@ export default function FeaturesSection() {
           
           {/* DIVA Module */}
           <Card className="border border-border rounded-2xl p-8 hover-lift animate-scale-in" style={{animationDelay: '0.4s'}} data-testid="feature-card-diva">
-            <div className="w-16 h-16 bg-secondary/10 text-secondary rounded-2xl flex items-center justify-center mb-6">
+            <div className="w-16 h-16 bg-accent text-accent-foreground rounded-2xl flex items-center justify-center mb-6">
               <i className="fas fa-store text-2xl"></i>
             </div>
             <h3 className="text-2xl font-bold mb-4">DIVA</h3>
