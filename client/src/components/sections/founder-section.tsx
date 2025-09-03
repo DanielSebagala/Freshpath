@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/card";
-import danielPhoto from "@assets/daniel-photo.jpg";
+import danielPhoto from "@assets/Screenshot 2025-09-03 at 12.47.58 AM_1756874883947.jpg";
 
 export default function FounderSection() {
   return (

@@ -41,8 +41,9 @@ export default function FeaturesSection() {
             <div className="w-16 h-16 bg-accent text-accent-foreground rounded-2xl flex items-center justify-center mb-6">
               <i className="fas fa-store text-2xl"></i>
             </div>
-            <h3 className="text-2xl font-bold mb-4">DIVA</h3>
-            <p className="text-muted-foreground mb-6">Digital Individual Vendor Assistant that connects you with local markets and live associates for personalized guidance and substitutions.</p>
+            <h3 className="text-2xl font-bold mb-2">DIVA</h3>
+            <p className="text-xs text-muted-foreground/80 mb-4 italic">Digitally Integrated Vendor Associate</p>
+            <p className="text-muted-foreground mb-6">Connects you with local markets and live associates for personalized guidance and substitutions.</p>
             <div className="space-y-2">
               <div className="flex items-center text-sm text-muted-foreground">
                 <i className="fas fa-check-circle text-primary mr-2"></i>
