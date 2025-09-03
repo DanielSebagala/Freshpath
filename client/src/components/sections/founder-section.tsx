@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/card";
-import danielPhoto from "@assets/daniel-photo.jpg";
+import danielPhoto from "@assets/Screenshot 2025-09-03 at 12.03.02 AM_1756872186830.jpg";
 
 export default function FounderSection() {
   return (
@@ -11,8 +11,7 @@ export default function FounderSection() {
               <img 
                 src={danielPhoto} 
                 alt="Daniel Sebagala-Sengendo, Founder of FreshPath" 
-                className="w-48 h-48 rounded-full mx-auto mb-6 shadow-lg object-cover"
-                style={{objectPosition: '50% 25%'}} 
+                className="w-48 h-48 rounded-full mx-auto mb-6 shadow-lg object-cover" 
               />
               <div className="text-center">
                 <h3 className="text-2xl font-bold mb-2" data-testid="founder-name">Daniel Sebagala-Sengendo</h3>
