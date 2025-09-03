@@ -17,7 +17,8 @@ export default function FeaturesSection() {
             <div className="w-16 h-16 bg-accent text-accent-foreground rounded-2xl flex items-center justify-center mb-6">
               <i className="fas fa-microscope text-2xl"></i>
             </div>
-            <h3 className="text-2xl font-bold mb-4">AIDE</h3>
+            <h3 className="text-2xl font-bold mb-2">AIDE</h3>
+            <p className="text-xs text-muted-foreground/80 mb-4 italic">Artificial Intelligence Diagnostic Engine</p>
             <p className="text-muted-foreground mb-6">Evidence-based screening engine that identifies potential deficiencies using self-reported symptoms, wearable data, and optional lab results.</p>
             <div className="space-y-2">
               <div className="flex items-center text-sm text-muted-foreground">
@@ -63,7 +64,8 @@ export default function FeaturesSection() {
             <div className="w-16 h-16 bg-accent text-accent-foreground rounded-2xl flex items-center justify-center mb-6">
               <i className="fas fa-trophy text-2xl"></i>
             </div>
-            <h3 className="text-2xl font-bold mb-4">GIFTS</h3>
+            <h3 className="text-2xl font-bold mb-2">GIFTS</h3>
+            <p className="text-xs text-muted-foreground/80 mb-4 italic">Gamified Incentive For Trained Sustainment</p>
             <p className="text-muted-foreground mb-6">Gamified incentive system with Crumbs rewards, level progression, and social challenges that transform dieting into an engaging game.</p>
             <div className="space-y-2">
               <div className="flex items-center text-sm text-muted-foreground">
