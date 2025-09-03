@@ -1,6 +1,8 @@
 import { Card } from "@/components/ui/card";
 import AnimatedCounter from "@/components/ui/animated-counter";
 
+import istockphoto_1306001320_612x612 from "@assets/istockphoto-1306001320-612x612.jpg";
+
 export default function VisionSection() {
   return (
     <section className="py-20 bg-background" data-testid="vision-section">
@@ -15,7 +17,7 @@ export default function VisionSection() {
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div className="animate-fade-in-up" style={{animationDelay: '0.2s'}}>
             <img 
-              src="https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
+              src={istockphoto_1306001320_612x612} 
               alt="Diverse group enjoying healthy lifestyle and nutritious foods" 
               className="rounded-2xl shadow-2xl hover-lift w-full"
               data-testid="vision-image"
