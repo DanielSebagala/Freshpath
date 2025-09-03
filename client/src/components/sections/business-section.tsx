@@ -21,7 +21,8 @@ export default function BusinessSection() {
                 <div className="text-3xl font-bold text-primary mb-2">
                   <AnimatedCounter target={12} suffix="%" className="text-3xl font-bold text-primary" />
                 </div>
-                <div className="text-sm text-muted-foreground">Annual growth rate</div>
+                <div className="text-sm text-muted-foreground">Potential annual
+                 growth rate</div>
               </Card>
             </div>
             
