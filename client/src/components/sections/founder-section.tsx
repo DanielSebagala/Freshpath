@@ -1,6 +1,8 @@
 import { Card } from "@/components/ui/card";
 import danielPhoto from "@assets/daniel-photo.jpg";
 
+import Screenshot_2025_09_03_at_2_06_43_AM from "@assets/Screenshot 2025-09-03 at 2.06.43 AM.jpg";
+
 export default function FounderSection() {
   return (
     <section id="founder" className="py-20 bg-muted" data-testid="founder-section">
@@ -9,9 +11,9 @@ export default function FounderSection() {
           <div className="grid lg:grid-cols-3 gap-12 items-center">
             <div className="lg:col-span-1 text-center animate-fade-in-up" data-testid="founder-photo">
               <img 
-                src={danielPhoto} 
+                src={Screenshot_2025_09_03_at_2_06_43_AM} 
                 alt="Daniel Sebagala-Sengendo, Founder of FreshPath" 
-                className="w-48 h-48 rounded-full mx-auto mb-6 shadow-lg object-cover" 
+                className="w-48 h-48 rounded-full mx-auto mb-6 shadow-lg object-cover ml-[196px] mr-[196px]" 
               />
               <div className="text-center">
                 <h3 className="text-2xl font-bold mb-2" data-testid="founder-name">Daniel Sebagala-Sengendo</h3>
