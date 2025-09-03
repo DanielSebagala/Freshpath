@@ -37,6 +37,26 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Environment validation with graceful degradation
+  console.log("🚀 Starting FreshPath application...");
+  
+  // Check database availability
+  const { databaseConnection } = await import("./database");
+  if (databaseConnection.isDatabaseAvailable()) {
+    console.log("✅ Database connection established");
+    
+    // Test the connection
+    const connectionTest = await databaseConnection.testConnection();
+    if (connectionTest) {
+      console.log("✅ Database connection test passed");
+    } else {
+      console.warn("⚠️  Database connection test failed, falling back to memory storage");
+    }
+  } else {
+    console.warn("⚠️  DATABASE_URL not available, running in memory-only mode");
+    console.log("ℹ️  This is normal for development and some deployment environments");
+  }
+
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

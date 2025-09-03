@@ -1,5 +1,7 @@
-import { type User, type InsertUser } from "@shared/schema";
+import { type User, type InsertUser, users } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { eq } from "drizzle-orm";
+import { databaseConnection } from "./database";
 
 // modify the interface with any CRUD methods
 // you might need
@@ -35,4 +37,65 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export class DatabaseStorage implements IStorage {
+  private memoryFallback: MemStorage;
+
+  constructor() {
+    this.memoryFallback = new MemStorage();
+  }
+
+  private async withFallback<T>(
+    operation: () => Promise<T>,
+    fallbackOperation: () => Promise<T>
+  ): Promise<T> {
+    if (!databaseConnection.isDatabaseAvailable()) {
+      console.warn("Database not available, using memory storage fallback");
+      return fallbackOperation();
+    }
+
+    try {
+      return await operation();
+    } catch (error) {
+      console.warn("Database operation failed, falling back to memory storage:", error);
+      return fallbackOperation();
+    }
+  }
+
+  async getUser(id: string): Promise<User | undefined> {
+    return this.withFallback(
+      async () => {
+        const db = databaseConnection.getDatabase();
+        const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+        return result[0];
+      },
+      () => this.memoryFallback.getUser(id)
+    );
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    return this.withFallback(
+      async () => {
+        const db = databaseConnection.getDatabase();
+        const result = await db.select().from(users).where(eq(users.username, username)).limit(1);
+        return result[0];
+      },
+      () => this.memoryFallback.getUserByUsername(username)
+    );
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    return this.withFallback(
+      async () => {
+        const db = databaseConnection.getDatabase();
+        const result = await db.insert(users).values(insertUser).returning();
+        return result[0];
+      },
+      () => this.memoryFallback.createUser(insertUser)
+    );
+  }
+}
+
+// Use database storage with memory fallback when available, otherwise use pure memory storage
+export const storage = databaseConnection.isDatabaseAvailable() 
+  ? new DatabaseStorage() 
+  : new MemStorage();

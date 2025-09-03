@@ -3,7 +3,20 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
+  // Health check endpoint for deployment monitoring
+  app.get("/api/health", async (_req, res) => {
+    const { databaseConnection } = await import("./database");
+    const isDatabaseAvailable = databaseConnection.isDatabaseAvailable();
+    
+    res.json({
+      status: "ok",
+      timestamp: new Date().toISOString(),
+      database: isDatabaseAvailable ? "connected" : "memory-only",
+      environment: process.env.NODE_ENV || "development"
+    });
+  });
+
+  // put additional application routes here
   // prefix all routes with /api
 
   // use storage to perform CRUD operations on the storage interface
