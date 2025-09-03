@@ -35,7 +35,7 @@ export default function Navigation() {
       <div className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3" data-testid="logo">
-            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center p-1">
+            <div className="w-10 h-10 flex items-center justify-center">
               <img 
                 src={freshpathLogo} 
                 alt="FreshPath Logo" 

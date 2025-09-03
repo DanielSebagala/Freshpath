@@ -7,7 +7,7 @@ export default function Footer() {
         <div className="grid md:grid-cols-3 gap-8">
           <div data-testid="footer-brand">
             <div className="flex items-center space-x-3 mb-4">
-              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center p-1">
+              <div className="w-8 h-8 flex items-center justify-center">
                 <img 
                   src={freshpathLogo} 
                   alt="FreshPath Logo" 

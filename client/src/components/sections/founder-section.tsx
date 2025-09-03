@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import danielPhoto from "@assets/daniel-photo.jpg";
 
 export default function FounderSection() {
   return (
@@ -8,9 +9,9 @@ export default function FounderSection() {
           <div className="grid lg:grid-cols-3 gap-12 items-center">
             <div className="lg:col-span-1 text-center animate-fade-in-up" data-testid="founder-photo">
               <img 
-                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=400" 
+                src={danielPhoto} 
                 alt="Daniel Sebagala-Sengendo, Founder of FreshPath" 
-                className="w-48 h-48 rounded-full mx-auto mb-6 shadow-lg object-cover" 
+                className="w-48 h-48 rounded-full mx-auto mb-6 shadow-lg object-cover object-top" 
               />
               <div className="text-center">
                 <h3 className="text-2xl font-bold mb-2" data-testid="founder-name">Daniel Sebagala-Sengendo</h3>
