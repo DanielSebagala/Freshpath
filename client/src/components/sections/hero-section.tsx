@@ -21,7 +21,7 @@ export default function HeroSection() {
               <span>Now in Beta • Join Early Access</span>
             </div>
             <h1 className="text-5xl lg:text-6xl font-bold leading-tight mb-6" data-testid="hero-title">
-              Your Personal <span className="text-gradient">Food GPS</span>
+              Your Personal <span className="text-gradient">Food GPS.</span>
             </h1>
             <p className="text-xl text-muted-foreground mb-8 leading-relaxed" data-testid="hero-description">
               Transform nutritional deficiencies into personalized food plans with local market connections and gamified adherence. Making healthy eating finally stick.
