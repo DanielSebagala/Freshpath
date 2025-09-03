@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import freshpathLogo from "@assets/freshpath-icon_1756867550411.png";
 
 export default function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -34,8 +35,12 @@ export default function Navigation() {
       <div className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3" data-testid="logo">
-            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-              <i className="fas fa-map-marked-alt text-primary-foreground text-lg"></i>
+            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center p-1">
+              <img 
+                src={freshpathLogo} 
+                alt="FreshPath Logo" 
+                className="w-full h-full object-contain"
+              />
             </div>
             <span className="text-2xl font-bold text-gradient">FreshPath</span>
           </div>

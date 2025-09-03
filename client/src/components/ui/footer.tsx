@@ -1,3 +1,5 @@
+import freshpathLogo from "@assets/freshpath-icon_1756867550411.png";
+
 export default function Footer() {
   return (
     <footer className="bg-card border-t border-border py-12" data-testid="footer">
@@ -5,8 +7,12 @@ export default function Footer() {
         <div className="grid md:grid-cols-3 gap-8">
           <div data-testid="footer-brand">
             <div className="flex items-center space-x-3 mb-4">
-              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                <i className="fas fa-map-marked-alt text-primary-foreground"></i>
+              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center p-1">
+                <img 
+                  src={freshpathLogo} 
+                  alt="FreshPath Logo" 
+                  className="w-full h-full object-contain"
+                />
               </div>
               <span className="text-xl font-bold text-gradient">FreshPath</span>
             </div>
