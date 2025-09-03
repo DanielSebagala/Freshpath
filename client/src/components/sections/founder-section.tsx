@@ -13,7 +13,7 @@ export default function FounderSection() {
               <img 
                 src={Screenshot_2025_09_03_at_2_06_43_AM} 
                 alt="Daniel Sebagala-Sengendo, Founder of FreshPath" 
-                className="w-48 h-48 rounded-full mx-auto mb-6 shadow-lg object-cover ml-[196px] mr-[196px]" 
+                className="w-48 h-48 rounded-full mx-auto mb-6 shadow-lg object-cover" 
               />
               <div className="text-center">
                 <h3 className="text-2xl font-bold mb-2" data-testid="founder-name">Daniel Sebagala-Sengendo</h3>
