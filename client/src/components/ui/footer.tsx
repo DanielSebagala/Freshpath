@@ -1,6 +1,22 @@
 import freshpathLogo from "@assets/freshpath-icon_1756867550411.png";
 
 export default function Footer() {
+  const handleAideScreening = () => {
+    window.open('mailto:danseba@bu.edu?subject=FreshPath AIDE Screening Module Inquiry&body=Hello Daniel,%0A%0AI am interested in learning more about the AIDE Screening module of FreshPath. Could you please provide more details about its features and capabilities?%0A%0AThank you,%0A%0ABest regards', '_blank');
+  };
+
+  const handleDivaMarketplace = () => {
+    window.open('mailto:danseba@bu.edu?subject=FreshPath DIVA Marketplace Module Inquiry&body=Hello Daniel,%0A%0AI am interested in learning more about the DIVA Marketplace module of FreshPath. Could you please provide more details about its features and capabilities?%0A%0AThank you,%0A%0ABest regards', '_blank');
+  };
+
+  const handleGiftsRewards = () => {
+    window.open('mailto:danseba@bu.edu?subject=FreshPath GIFTS Rewards Module Inquiry&body=Hello Daniel,%0A%0AI am interested in learning more about the GIFTS Rewards module of FreshPath. Could you please provide more details about its features and capabilities?%0A%0AThank you,%0A%0ABest regards', '_blank');
+  };
+
+  const handleBetaAccess = () => {
+    window.open('mailto:danseba@bu.edu?subject=FreshPath Beta Access Request&body=Hello Daniel,%0A%0AI would like to request beta access to FreshPath. Please let me know about availability and next steps.%0A%0AThank you,%0A%0ABest regards', '_blank');
+  };
+
   return (
     <footer className="bg-card border-t border-border py-12" data-testid="footer">
       <div className="container mx-auto px-6">
@@ -24,10 +40,10 @@ export default function Footer() {
           <div data-testid="footer-product">
             <h4 className="font-semibold mb-4">Product</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><button className="hover:text-primary transition-colors text-left">AIDE Screening</button></li>
-              <li><button className="hover:text-primary transition-colors text-left">DIVA Marketplace</button></li>
-              <li><button className="hover:text-primary transition-colors text-left">GIFTS Rewards</button></li>
-              <li><button className="hover:text-primary transition-colors text-left">Beta Access</button></li>
+              <li><button onClick={handleAideScreening} className="hover:text-primary transition-colors text-left" data-testid="button-aide-screening">AIDE Screening</button></li>
+              <li><button onClick={handleDivaMarketplace} className="hover:text-primary transition-colors text-left" data-testid="button-diva-marketplace">DIVA Marketplace</button></li>
+              <li><button onClick={handleGiftsRewards} className="hover:text-primary transition-colors text-left" data-testid="button-gifts-rewards">GIFTS Rewards</button></li>
+              <li><button onClick={handleBetaAccess} className="hover:text-primary transition-colors text-left" data-testid="button-beta-access">Beta Access</button></li>
             </ul>
           </div>
           
