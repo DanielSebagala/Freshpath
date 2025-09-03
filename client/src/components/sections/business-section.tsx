@@ -15,9 +15,9 @@ export default function BusinessSection() {
             <div className="grid grid-cols-2 gap-6 mb-8" data-testid="market-stats">
               <Card className="border border-border rounded-xl p-6 text-center">
                 <div className="text-3xl font-bold text-primary mb-2">
-                  <AnimatedCounter target={74} suffix="B" className="text-3xl font-bold text-primary" />
+                  <AnimatedCounter target={77} suffix="%" className="text-3xl font-bold text-primary" />
                 </div>
-                <div className="text-sm text-muted-foreground">Global nutrition market</div>
+                <div className="text-sm text-muted-foreground">Americans wish for a better diet</div>
               </Card>
               <Card className="border border-border rounded-xl p-6 text-center">
                 <div className="text-3xl font-bold text-primary mb-2">
@@ -58,8 +58,8 @@ export default function BusinessSection() {
                 <div className="text-sm text-muted-foreground">Initial wedge market</div>
               </Card>
               <Card className="border border-border rounded-xl p-4 text-center">
-                <div className="text-2xl font-bold text-secondary mb-1">GLP-1</div>
-                <div className="text-sm text-muted-foreground">Maintenance communities</div>
+                <div className="text-2xl font-bold text-secondary mb-1">College</div>
+                <div className="text-sm text-muted-foreground">Students & diet adherence</div>
               </Card>
             </div>
           </div>
