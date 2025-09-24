@@ -14,7 +14,7 @@ const questions = [
   { key: "biological_sex", label: "What is your biological sex?", type: "select", options: ["Female", "Male"] },
 
   // Diet + intake exposures
-  { key: "diet_type", label: "Do you follow a specific diet?", type: "select", options: ["Omnivore","Vegetarian","Vegan","Pescatarian","Other"] },
+  { key: "diet_type", label: "Do you follow a specific diet?", type: "select", options: ["No","Omnivore","Vegetarian","Vegan","Pescatarian","Other"] },
   { key: "red_meat_frequency", label: "How often do you eat red meat (beef, lamb)?", type: "select", options: ["Never","Rarely","Weekly","Most days"] },
   { key: "oyster_consumption", label: "How often do you eat oysters?", type: "select", options: ["Never","Rarely","Monthly","Weekly"] },
   { key: "phytate_rich_diet", label: "Do you frequently eat high‑phytate foods (bran cereals, large amounts of legumes, unleavened whole grains)?", type: "select", options: ["Never","Occasionally","Daily"] },
