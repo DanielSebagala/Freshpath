@@ -40,7 +40,7 @@ export default function Footer() {
               <li><button onClick={handleAideScreening} className="hover:text-primary transition-colors text-left" data-testid="button-aide-screening">AIDE Screening</button></li>
               <li><button onClick={handleDivaMarketplace} className="hover:text-primary transition-colors text-left" data-testid="button-diva-marketplace">DIVA Marketplace</button></li>
               <li><button onClick={handleGiftsRewards} className="hover:text-primary transition-colors text-left" data-testid="button-gifts-rewards">GIFTS Rewards</button></li>
-              <li><Link href="/quiz" className="hover:text-primary transition-colors text-left" data-testid="link-beta-access">Beta Access</Link></li>
+              <li><Link href="/quiz" className="hover:text-primary transition-colors text-left" data-testid="link-beta-access">Start Assessment</Link></li>
             </ul>
           </div>
           
