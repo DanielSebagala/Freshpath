@@ -38,7 +38,7 @@ export default function HeroSection() {
                   className="border-2 border-primary text-primary px-8 py-4 rounded-lg font-semibold text-lg hover:bg-primary hover:text-primary-foreground transition-all"
                   data-testid="button-beta-access"
                 >
-                  Start Your Assessment
+                  Start Beta Assessment
                 </Button>
               </Link>
             </div>
