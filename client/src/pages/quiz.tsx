@@ -10,60 +10,622 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 
 const questions = [
-  // Core demographics
-  { key: "biological_sex", label: "What is your biological sex?", type: "select", options: ["Female", "Male"] },
-
-  // Diet + intake exposures
-  { key: "diet_type", label: "Do you follow a specific diet?", type: "select", options: ["No","Omnivore","Vegetarian","Vegan","Pescatarian","Other"] },
-  { key: "red_meat_frequency", label: "How often do you eat red meat (beef, lamb)?", type: "select", options: ["Never","Rarely","Weekly","Most days"] },
-  { key: "oyster_consumption", label: "How often do you eat oysters?", type: "select", options: ["Never","Rarely","Monthly","Weekly"] },
-  { key: "phytate_rich_diet", label: "Do you frequently eat high‑phytate foods (bran cereals, large amounts of legumes, unleavened whole grains)?", type: "select", options: ["Never","Occasionally","Daily"] },
-
-  // GI + absorption
-  { key: "celiac_or_ibd", label: "Have you ever been told you have celiac disease or inflammatory bowel disease (Crohn's/ulcerative colitis)?", type: "select", options: ["No","Yes"] },
-  { key: "chronic_diarrhea", label: "Do you have chronic diarrhea (lasting >4 weeks) or frequent loose stools?", type: "select", options: ["No","Yes"] },
-  { key: "bariatric_surgery", label: "Have you had bariatric/weight‑loss surgery?", type: "select", options: ["No","Yes"] },
-  { key: "ppi_use", label: "Do you use acid‑reducing medicines (PPI like omeprazole) most days?", type: "select", options: ["No","Yes"] },
-
-  // Inhibitors / beverage patterns
-  { key: "tea_with_meals", label: "How often do you drink tea or coffee WITH meals?", type: "select", options: ["Never","Weekly","Daily"] },
-
-  // Blood losses / special states
-  { key: "blood_donation_12mo", label: "Have you donated blood in the past 12 months?", type: "select", options: ["No","Yes"] },
-  { key: "gi_bleed_history", label: "Have you ever had a GI bleed (e.g., black stools, ulcers, diagnosed bleeding)?", type: "select", options: ["No","Yes"] },
-
-  // Female‑specific
-  { key: "pregnancy_status", label: "Are you currently pregnant?", type: "select", options: ["No","Yes"], showIf: (form: any) => form["biological_sex"] === "Female" },
-  { key: "postpartum_12mo", label: "Have you been pregnant in the last 12 months (postpartum)?", type: "select", options: ["No","Yes"], showIf: (form: any) => form["biological_sex"] === "Female" },
-  { key: "lactation", label: "Are you currently breastfeeding (lactating)?", type: "select", options: ["No","Yes"], showIf: (form: any) => form["biological_sex"] === "Female" },
-  { key: "menses_flow", label: "Typical period flow?", type: "select", options: ["None","Light","Normal","Heavy"], showIf: (form: any) => form["biological_sex"] === "Female" },
-  { key: "menses_duration_days", label: "How many days does your period usually last?", type: "input", placeholder: "Enter a number (0–10)", showIf: (form: any) => form["biological_sex"] === "Female" },
-
-  // Alcohol
-  { key: "alcohol_use", label: "How much alcohol do you usually drink?", type: "select", options: ["None","Rarely","Moderate","Heavy"] },
-
-  // Symptom clusters used by the model
-  { key: "physical_or_emotional_discomforts", label: "Do you have any of these symptoms?", type: "multi-select", options: [
-    "Fatigue","Brittle nails","Cold hands and feet","Hair loss","Poor wound healing","Skin rash / dermatitis","Loss of taste or smell","Frequent infections"
-  ]},
+  {
+    "key": "firstName",
+    "label": "What is your first name?",
+    "type": "input",
+    "placeholder": "Enter your first name"
+  },
+  {
+    "key": "lastName",
+    "label": "What is your last name?",
+    "type": "input",
+    "placeholder": "Enter your last name"
+  },
+  {
+    "key": "age",
+    "label": "What is your age?",
+    "type": "select",
+    "options": [
+      "<18",
+      "18–24",
+      "25–34",
+      "35–44",
+      "45–54",
+      "55–64",
+      "65+"
+    ]
+  },
+  {
+    "key": "race_ethnicity",
+    "label": "What is your race/ethnicity?",
+    "type": "select",
+    "options": [
+      "White",
+      "Black or African American",
+      "Asian",
+      "Hispanic or Latino",
+      "Native American",
+      "Pacific Islander",
+      "Other"
+    ]
+  },
+  {
+    "key": "biological_sex",
+    "label": "What is your biological sex?",
+    "type": "select",
+    "options": [
+      "Female",
+      "Male",
+      "Intersex",
+      "Prefer not to say"
+    ]
+  },
+  {
+    "key": "height",
+    "label": "What is your height?",
+    "type": "custom",
+    "component": "heightInput"
+  },
+  {
+    "key": "weight_status",
+    "label": "What is your weight range?",
+    "type": "select",
+    "options": [
+      "Under 100 lbs",
+      "100–124 lbs",
+      "125–149 lbs",
+      "150–174 lbs",
+      "175–199 lbs",
+      "200–224 lbs",
+      "225–249 lbs",
+      "250+ lbs"
+    ]
+  },
+  {
+    "key": "region",
+    "label": "Which region do you live in?",
+    "type": "select",
+    "options": [
+      "North America",
+      "South America",
+      "Europe",
+      "Asia",
+      "Africa",
+      "Australia",
+      "Other"
+    ]
+  },
+  {
+    "key": "goal",
+    "label": "What is your main goal with this app?",
+    "type": "select",
+    "options": [
+      "Longer Life",
+      "Healthier Life",
+      "Weight Loss",
+      "Physique Shift"
+    ]
+  },
+  {
+    "key": "diet_type",
+    "label": "Do you follow any specific diet?",
+    "type": "select",
+    "options": [
+      "None",
+      "Vegetarian",
+      "Vegan",
+      "Pescatarian",
+      "Low-carb",
+      "Keto",
+      "High-protein",
+      "Other"
+    ]
+  },
+  {
+    "key": "red_meat_frequency",
+    "label": "How often do you eat red meat?",
+    "type": "select",
+    "options": [
+      "Never",
+      "Rarely",
+      "Weekly",
+      "Several times per week",
+      "Daily"
+    ]
+  },
+  {
+    "key": "oyster_consumption",
+    "label": "How often do you eat oysters?",
+    "type": "select",
+    "options": [
+      "Never",
+      "Rarely",
+      "Monthly",
+      "Weekly",
+      "Several times per week"
+    ]
+  },
+  {
+    "key": "phytate_rich_diet",
+    "label": "How often do you eat high‑phytate foods (whole grains/legumes) with most meals?",
+    "type": "select",
+    "options": [
+      "Never",
+      "Occasionally",
+      "Several days per week",
+      "Daily"
+    ]
+  },
+  {
+    "key": "favorite_foods",
+    "label": "Which foods do you regularly enjoy?",
+    "type": "multi-select",
+    "options": [
+      "Red meat",
+      "Poultry",
+      "Fish/Seafood",
+      "Dairy",
+      "Eggs",
+      "Leafy greens",
+      "Beans/Legumes",
+      "Whole grains",
+      "Nuts/Seeds",
+      "Fruits",
+      "Vegetables",
+      "Sweets",
+      "Other"
+    ]
+  },
+  {
+    "key": "cravings",
+    "label": "What do you often crave?",
+    "type": "multi-select",
+    "options": [
+      "Sweet",
+      "Salty",
+      "Refined carbs",
+      "Fatty",
+      "None"
+    ]
+  },
+  {
+    "key": "fruit_intake",
+    "label": "Which fruits do you eat often?",
+    "type": "multi-select",
+    "options": [
+      "Apples",
+      "Bananas",
+      "Berries",
+      "Citrus fruits",
+      "Papaya",
+      "Grapefruit",
+      "Prunes",
+      "Raisins",
+      "Watermelon",
+      "Avocados"
+    ]
+  },
+  {
+    "key": "fruit_frequency",
+    "label": "How often do you eat those fruits?",
+    "type": "select",
+    "options": [
+      "Rarely",
+      "Sometimes",
+      "Weekly",
+      "Daily"
+    ]
+  },
+  {
+    "key": "vegetable_intake",
+    "label": "Which vegetables do you eat often?",
+    "type": "multi-select",
+    "options": [
+      "Spinach",
+      "Kale",
+      "Broccoli",
+      "Carrots",
+      "Sweet potatoes",
+      "Bell peppers",
+      "Mushrooms",
+      "Cabbage",
+      "Green beans",
+      "Lettuce"
+    ]
+  },
+  {
+    "key": "vegetable_frequency",
+    "label": "How often do you eat those vegetables?",
+    "type": "select",
+    "options": [
+      "Rarely",
+      "Sometimes",
+      "Weekly",
+      "Daily"
+    ]
+  },
+  {
+    "key": "exercise_level",
+    "label": "How often do you do physical exercise?",
+    "type": "select",
+    "options": [
+      "Rarely",
+      "1–2 times/week",
+      "3–5 times/week",
+      "Daily"
+    ]
+  },
+  {
+    "key": "hydration",
+    "label": "How much water do you drink per day?",
+    "type": "select",
+    "options": [
+      "0–2 glasses (0–0.5 L)",
+      "3–5 glasses (0.75–1.25 L)",
+      "6–8 glasses (1.5–2 L)",
+      "9+ glasses (2.25+ L)"
+    ]
+  },
+  {
+    "key": "sugar_intake",
+    "label": "Roughly how much added sugar do you consume per day?",
+    "type": "select",
+    "options": [
+      "0–25g",
+      "26–50g",
+      "51–75g",
+      "76–100g",
+      "100+g"
+    ]
+  },
+  {
+    "key": "tea_with_meals",
+    "label": "Do you drink tea with meals?",
+    "type": "select",
+    "options": [
+      "Never",
+      "Weekly",
+      "Daily"
+    ]
+  },
+  {
+    "key": "alcohol_use",
+    "label": "How often do you consume alcohol?",
+    "type": "select",
+    "options": [
+      "Never",
+      "Occasionally",
+      "Weekly",
+      "Daily",
+      "Heavy"
+    ]
+  },
+  {
+    "key": "smoking",
+    "label": "Do you smoke or use tobacco?",
+    "type": "select",
+    "options": [
+      "Never",
+      "Occasionally",
+      "Regularly"
+    ]
+  },
+  {
+    "key": "sleep_quality",
+    "label": "How would you rate your sleep quality?",
+    "type": "select",
+    "options": [
+      "1 - Poor",
+      "2",
+      "3 - Fair",
+      "4",
+      "5 - Excellent"
+    ]
+  },
+  {
+    "key": "stress_level",
+    "label": "How frequently do you feel stressed?",
+    "type": "select",
+    "options": [
+      "Rarely",
+      "Sometimes",
+      "Often",
+      "Always"
+    ]
+  },
+  {
+    "key": "time_outside",
+    "label": "How much time do you spend outside in daylight most days?",
+    "type": "select",
+    "options": [
+      "<15 min",
+      "15–30 min",
+      "30–60 min",
+      ">60 min"
+    ]
+  },
+  {
+    "key": "physical_or_emotional_discomforts",
+    "label": "Which of these symptoms do you experience? (Select all that apply)",
+    "type": "multi-select",
+    "options": [
+      "Fatigue",
+      "Cold hands and feet",
+      "Brittle nails",
+      "Hair loss",
+      "Poor wound healing",
+      "Skin rash/dermatitis",
+      "Loss of taste or smell",
+      "Bleeding gums",
+      "Frequent infections",
+      "Slow wound healing",
+      "Weakness",
+      "Muscle cramps",
+      "Irritability",
+      "Confusion",
+      "Cracks at mouth corners",
+      "Goiter",
+      "Weight gain",
+      "Cold sensitivity",
+      "Night vision issues",
+      "Dry skin",
+      "Vision problems",
+      "Easy bruising",
+      "Excessive bleeding",
+      "Poor bone health",
+      "Nerve damage",
+      "Memory loss",
+      "Headaches",
+      "Joint pain"
+    ]
+  },
+  {
+    "key": "celiac_or_ibd",
+    "label": "Have you been diagnosed with celiac disease or inflammatory bowel disease (IBD)?",
+    "type": "select",
+    "options": [
+      "Yes",
+      "No"
+    ]
+  },
+  {
+    "key": "chronic_diarrhea",
+    "label": "Do you have chronic diarrhea?",
+    "type": "select",
+    "options": [
+      "Yes",
+      "No"
+    ]
+  },
+  {
+    "key": "bariatric_surgery",
+    "label": "Have you had bariatric/weight‑loss surgery?",
+    "type": "select",
+    "options": [
+      "Yes",
+      "No"
+    ]
+  },
+  {
+    "key": "gi_bleed_history",
+    "label": "Any history of GI bleeding (e.g., ulcers, dark stools)?",
+    "type": "select",
+    "options": [
+      "Yes",
+      "No"
+    ]
+  },
+  {
+    "key": "medical_history",
+    "label": "Any other significant medical history?",
+    "type": "multi-select",
+    "options": [
+      "None",
+      "Heart disease",
+      "Kidney disease/dialysis",
+      "Liver disease",
+      "Diabetes",
+      "HIV/AIDS",
+      "Genetic disorder",
+      "Malabsorption",
+      "Other"
+    ]
+  },
+  {
+    "key": "medication_use",
+    "label": "Are you currently on long‑term medications?",
+    "type": "multi-select",
+    "options": [
+      "None",
+      "Proton‑pump inhibitor (PPI)",
+      "Antibiotics (recent/long term)",
+      "Anticoagulants",
+      "Diuretics",
+      "Other"
+    ]
+  },
+  {
+    "key": "ppi_use",
+    "label": "Do you regularly use acid‑reducing meds (PPIs)?",
+    "type": "select",
+    "options": [
+      "Yes",
+      "No"
+    ]
+  },
+  {
+    "key": "pregnancy_status",
+    "label": "Are you currently pregnant?",
+    "type": "select",
+    "options": [
+      "Yes",
+      "No",
+      "Not applicable"
+    ]
+  },
+  {
+    "key": "postpartum_12mo",
+    "label": "Have you been postpartum in the last 12 months?",
+    "type": "select",
+    "options": [
+      "Yes",
+      "No",
+      "Not applicable"
+    ]
+  },
+  {
+    "key": "menses_flow",
+    "label": "If you menstruate, how heavy is your flow typically?",
+    "type": "select",
+    "options": [
+      "Not applicable",
+      "Light",
+      "Normal",
+      "Heavy"
+    ]
+  },
+  {
+    "key": "menses_duration_days",
+    "label": "If applicable, how many days does your period usually last?",
+    "type": "select",
+    "options": [
+      "0",
+      "1–3",
+      "4–6",
+      "7+"
+    ]
+  },
+  {
+    "key": "lactation",
+    "label": "Are you currently lactating/breastfeeding?",
+    "type": "select",
+    "options": [
+      "Yes",
+      "No",
+      "Not applicable"
+    ]
+  },
+  {
+    "key": "blood_donation_12mo",
+    "label": "Have you donated blood in the last 12 months?",
+    "type": "select",
+    "options": [
+      "Yes",
+      "No"
+    ]
+  },
+  {
+    "key": "immune_health",
+    "label": "How would you describe your immune health?",
+    "type": "select",
+    "options": [
+      "Strong",
+      "Average",
+      "Weakened",
+      "Frequently sick"
+    ]
+  },
+  {
+    "key": "overweight",
+    "label": "Would you consider yourself overweight?",
+    "type": "select",
+    "options": [
+      "Yes",
+      "No"
+    ]
+  },
+  {
+    "key": "blood_pressure",
+    "label": "What is your blood pressure?",
+    "type": "select",
+    "options": [
+      "<120/80",
+      "120/80–129/84",
+      "130/85–139/89",
+      "140/90+",
+      "Unknown"
+    ]
+  },
+  {
+    "key": "ldl",
+    "label": "LDL cholesterol range?",
+    "type": "select",
+    "options": [
+      "<100 mg/dL",
+      "100–129 mg/dL",
+      "130–159 mg/dL",
+      "160–189 mg/dL",
+      "190+ mg/dL",
+      "Unknown"
+    ]
+  },
+  {
+    "key": "blood_glucose",
+    "label": "Fasting blood glucose status?",
+    "type": "select",
+    "options": [
+      "Normal",
+      "Pre‑diabetic",
+      "Diabetic",
+      "Unsure"
+    ]
+  },
+  {
+    "key": "nutrientGuess",
+    "label": "Which nutrients do you think you may be deficient in?",
+    "type": "multi-select",
+    "options": [
+      "Iron",
+      "Zinc",
+      "Vitamin D",
+      "B12",
+      "Magnesium",
+      "Calcium",
+      "Folate (B9)",
+      "Vitamin C",
+      "Other"
+    ]
+  },
+  {
+    "key": "supplement_use",
+    "label": "Are you currently taking any supplements?",
+    "type": "multi-select",
+    "options": [
+      "None",
+      "Multivitamin",
+      "Iron",
+      "Zinc",
+      "Vitamin D",
+      "Calcium",
+      "Vitamin C",
+      "Vitamin B12",
+      "Folate (B9)",
+      "Magnesium",
+      "Fish oil",
+      "Biotin",
+      "Other"
+    ]
+  }
 ];
 
 export default function Quiz() {
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<Record<string, any>>({});
-  const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
+  const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [showLoader, setShowLoader] = useState(false);
   const [startRedirect, setStartRedirect] = useState(false);
   const [, setLocation] = useLocation();
+  const [heightFeet, setHeightFeet] = useState("");
+  const [heightInches, setHeightInches] = useState("");
 
   const submitQuizMutation = useMutation({
     mutationFn: (data: { responses: Record<string, any> }) => 
       apiRequest('POST', '/api/quiz', data),
   });
 
-  const visibleQuestions = questions.filter(q => !q.showIf || q.showIf(form));
-  const current = visibleQuestions[step];
-  const total = visibleQuestions.length;
+  const current = questions[step];
+  const total = questions.length;
   const progress = Math.round(((step + 1) / total) * 100);
 
   const handleInput = (value: string | string[]) => {
@@ -75,47 +637,52 @@ export default function Quiz() {
     }
   };
 
-  const handleBack = () => step > 0 && setStep(step - 1);
+  const handleBack = () => {
+    if (step > 0) {
+      setStep(step - 1);
+    }
+  };
 
-  const toggleSymptom = (option: string) => {
-    setSelectedSymptoms((prev) =>
+  const toggleOption = (option: string) => {
+    setSelectedOptions((prev) =>
       prev.includes(option)
         ? prev.filter((item) => item !== option)
         : [...prev, option]
     );
   };
 
-  const submitSymptoms = () => {
-    // Record the multi-select answer
-    setForm(prev => ({ ...prev, [current.key]: selectedSymptoms }));
-
-    // If there are more questions, advance step and reset
+  const submitMultiSelect = () => {
+    setForm(prev => ({ ...prev, [current.key]: selectedOptions }));
+    
     if (step < total - 1) {
       setStep(step + 1);
-      setSelectedSymptoms([]);
+      setSelectedOptions([]);
     } else {
-      // Start the loader/redirect
+      setShowLoader(true);
+    }
+  };
+
+  const submitHeight = () => {
+    const heightValue = `${heightFeet}ft ${heightInches}in`;
+    setForm({ ...form, [current.key]: heightValue });
+    if (step < total - 1) {
+      setStep(step + 1);
+    } else {
       setShowLoader(true);
     }
   };
 
   useEffect(() => {
     if (showLoader) {
-      const finalForm = current?.type === "multi-select" ? 
-        { ...form, [current.key]: selectedSymptoms } : form;
-
-      submitQuizMutation.mutate(
-        { responses: finalForm },
-        {
-          onSuccess: (data) => {
-            console.log('Quiz submitted successfully:', data);
-            localStorage.setItem("freshpath_quiz_results", JSON.stringify(data));
-          },
-          onError: (error) => {
-            console.error("Error submitting quiz:", error);
-          }
+      const sendFormToBackend = async () => {
+        try {
+          await submitQuizMutation.mutateAsync({ responses: form });
+        } catch (err) {
+          console.error("Error sending data to backend:", err);
         }
-      );
+      };
+
+      sendFormToBackend();
       
       const timeout = setTimeout(() => setStartRedirect(true), 2500);
       const redirect = setTimeout(() => setLocation("/"), 5000);
@@ -125,7 +692,7 @@ export default function Quiz() {
         clearTimeout(redirect);
       };
     }
-  }, [showLoader, form, selectedSymptoms, current, submitQuizMutation, setLocation]);
+  }, [showLoader, form, setLocation, submitQuizMutation]);
 
   const renderQuestion = () => {
     if (current.type === "input") {
@@ -136,21 +703,22 @@ export default function Quiz() {
           onKeyDown={(e) =>
             e.key === "Enter" && handleInput((e.target as HTMLInputElement).value)
           }
-          className="w-full px-4 py-3 rounded-full border border-primary focus:outline-none focus:ring-2 focus:ring-primary"
-          data-testid="input-quiz-answer"
+          className="w-full px-4 py-3 rounded-full border focus:outline-none focus:ring-2 focus:ring-primary text-black dark:text-white bg-white dark:bg-gray-900"
+          data-testid={`input-${current.key}`}
         />
       );
     }
+    
     if (current.type === "select") {
       return (
         <div className="space-y-3">
-          {current.options?.map((opt) => (
+          {current.options?.map((opt, index) => (
             <Button
               key={opt}
               onClick={() => handleInput(opt)}
               variant="outline"
-              className="w-full border-primary text-primary rounded-full py-3 px-6 hover:bg-primary hover:text-primary-foreground transition-all"
-              data-testid={`button-option-${opt.toLowerCase().replace(/\s+/g, '-')}`}
+              className="w-full bg-white dark:bg-gray-900 text-black dark:text-white border border-primary rounded-full py-3 px-6 shadow-sm hover:bg-primary/10 dark:hover:bg-gray-800 transition"
+              data-testid={`button-option-${index}`}
             >
               {opt}
             </Button>
@@ -158,30 +726,63 @@ export default function Quiz() {
         </div>
       );
     }
+    
     if (current.type === "multi-select") {
       return (
         <div className="space-y-3">
-          {current.options.map((opt) => (
+          {current.options?.map((opt, index) => (
             <Button
               key={opt}
-              onClick={() => toggleSymptom(opt)}
-              variant={selectedSymptoms.includes(opt) ? "default" : "outline"}
-              className={`w-full text-left rounded-full py-3 px-6 transition-all ${
-                selectedSymptoms.includes(opt)
+              onClick={() => toggleOption(opt)}
+              variant="outline"
+              className={`w-full text-left border border-primary rounded-full py-3 px-6 transition ${
+                selectedOptions.includes(opt)
                   ? "bg-primary text-primary-foreground"
-                  : "border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+                  : "bg-white dark:bg-gray-900 text-black dark:text-white"
               }`}
-              data-testid={`button-symptom-${opt.toLowerCase().replace(/\s+/g, '-')}`}
+              data-testid={`button-multi-option-${index}`}
             >
               {opt}
             </Button>
           ))}
           <Button
-            onClick={submitSymptoms}
-            className="w-full mt-4 py-3 rounded-full bg-gradient-to-r from-primary to-primary/80 text-primary-foreground font-semibold"
-            data-testid="button-finish-quiz"
+            onClick={submitMultiSelect}
+            className="w-full mt-4 py-3 rounded-full bg-gradient-to-r from-primary/80 to-primary text-primary-foreground font-semibold"
+            data-testid="button-submit-multi-select"
           >
-            Finish Assessment
+            Continue
+          </Button>
+        </div>
+      );
+    }
+    
+    if (current.component === "heightInput") {
+      return (
+        <div className="flex flex-col gap-4">
+          <div className="flex gap-2">
+            <Input
+              type="number"
+              placeholder="ft"
+              value={heightFeet}
+              onChange={(e) => setHeightFeet(e.target.value)}
+              className="w-1/2 px-4 py-3 rounded-lg border text-center text-black dark:text-white bg-white dark:bg-gray-900"
+              data-testid="input-height-feet"
+            />
+            <Input
+              type="number"
+              placeholder="in"
+              value={heightInches}
+              onChange={(e) => setHeightInches(e.target.value)}
+              className="w-1/2 px-4 py-3 rounded-lg border text-center text-black dark:text-white bg-white dark:bg-gray-900"
+              data-testid="input-height-inches"
+            />
+          </div>
+          <Button
+            onClick={submitHeight}
+            className="w-full py-3 rounded-full bg-gradient-to-r from-primary/80 to-primary text-primary-foreground font-semibold"
+            data-testid="button-submit-height"
+          >
+            Continue
           </Button>
         </div>
       );
@@ -191,11 +792,12 @@ export default function Quiz() {
   if (showLoader) {
     return (
       <motion.div
-        initial={{ backgroundColor: "hsl(var(--background))", opacity: 1 }}
-        animate={{ backgroundColor: "hsl(var(--background))", opacity: startRedirect ? 0 : 1 }}
+        initial={{ backgroundColor: "#FFFDF8", opacity: 1 }}
+        animate={{ backgroundColor: "#FFFDF8", opacity: startRedirect ? 0 : 1 }}
         transition={{ duration: 1 }}
-        className="min-h-screen flex flex-col items-center justify-center"
+        className="min-h-screen flex flex-col items-center justify-center dark:bg-[#1a1a1a]"
       >
+        <Navigation />
         <motion.div
           initial={{ y: 0, opacity: 1 }}
           animate={{ y: startRedirect ? -50 : 0, opacity: startRedirect ? 0 : 1 }}
@@ -207,9 +809,9 @@ export default function Quiz() {
             animate={{ y: [0, -10, 0] }}
             transition={{ repeat: Infinity, duration: 1.2 }}
           >
-            <img src={freshpathIcon} alt="FreshPath Logo" className="w-20 h-20" />
+            <img src={freshpathIcon} alt="FreshPath Logo" width={80} height={80} />
           </motion.div>
-          <p className="text-xl font-semibold text-muted-foreground mb-6">
+          <p className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-6" data-testid="text-loading">
             Mapping your healthiest route...
           </p>
           <div className="relative w-8 h-8">
@@ -234,32 +836,33 @@ export default function Quiz() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-gradient-to-b from-[#FFFDF8] to-[#f8f9fa] dark:from-[#1a1a1a] dark:to-[#111] flex flex-col">
       <Navigation />
-      <div className="min-h-screen bg-gradient-to-b from-accent to-background flex flex-col justify-between items-center px-6 pt-10 pb-6">
+      <div className="flex-1 flex flex-col justify-between items-center px-6 pt-10 pb-6">
         <div className="w-full max-w-md text-center space-y-6">
-          <p className="uppercase text-xs tracking-wide text-muted-foreground">Micronutrient Assessment</p>
-          <h1 className="text-2xl font-bold text-foreground" data-testid="quiz-question-title">
-            {current?.label}
+          <p className="uppercase text-xs tracking-wide text-gray-400" data-testid="text-section">
+            Question {step + 1} of {total}
+          </p>
+          <h1 className="text-2xl font-bold text-black dark:text-white" data-testid="text-question-label">
+            {current.label}
           </h1>
           <AnimatePresence mode="wait">
             <motion.div
-              key={current?.key}
+              key={current.key}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.3 }}
               className="w-full"
-              data-testid="quiz-question-container"
             >
               {renderQuestion()}
             </motion.div>
           </AnimatePresence>
           {step > 0 && (
-            <Button
+            <Button 
+              onClick={handleBack} 
               variant="ghost"
-              onClick={handleBack}
-              className="text-sm text-muted-foreground hover:text-foreground"
+              className="text-sm text-gray-400 hover:text-gray-600 hover:underline"
               data-testid="button-back"
             >
               ← Back
@@ -269,12 +872,9 @@ export default function Quiz() {
         <div className="w-full max-w-md">
           <Progress 
             value={progress} 
-            className="h-2 rounded-full" 
-            data-testid="quiz-progress"
+            className="h-2 rounded-full bg-gray-200 dark:bg-gray-800"
+            data-testid="progress-bar"
           />
-          <p className="text-center text-sm text-muted-foreground mt-2">
-            {step + 1} of {total}
-          </p>
         </div>
       </div>
     </div>
