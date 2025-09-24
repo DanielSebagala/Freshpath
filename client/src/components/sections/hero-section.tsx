@@ -4,7 +4,7 @@ import { Link } from "wouter";
 
 export default function HeroSection() {
   const handleWatchDemo = () => {
-    window.open('mailto:danseba@bu.edu?subject=FreshPath Demo Request', '_blank');
+    window.open('https://drive.google.com/file/d/1qRkb2S_GYJikXj4gUydk18VCVW7Nr9K7/view?usp=drive_link', '_blank');
   };
 
   return (
