@@ -1,13 +1,10 @@
 import { Button } from "@/components/ui/button";
 import AnimatedCounter from "@/components/ui/animated-counter";
+import { Link } from "wouter";
 
 export default function HeroSection() {
   const handleWatchDemo = () => {
     window.open('mailto:danseba@bu.edu?subject=FreshPath Demo Request', '_blank');
-  };
-
-  const handleBetaAccess = () => {
-    window.open('mailto:danseba@bu.edu?subject=FreshPath Beta Access Request', '_blank');
   };
 
   return (
@@ -35,14 +32,15 @@ export default function HeroSection() {
                 <i className="fas fa-play mr-2"></i>
                 Watch Demo
               </Button>
-              <Button 
-                onClick={handleBetaAccess}
-                variant="outline"
-                className="border-2 border-primary text-primary px-8 py-4 rounded-lg font-semibold text-lg hover:bg-primary hover:text-primary-foreground transition-all"
-                data-testid="button-beta-access"
-              >
-                Request Beta Access
-              </Button>
+              <Link href="/quiz">
+                <Button 
+                  variant="outline"
+                  className="border-2 border-primary text-primary px-8 py-4 rounded-lg font-semibold text-lg hover:bg-primary hover:text-primary-foreground transition-all"
+                  data-testid="button-beta-access"
+                >
+                  Request Beta Access
+                </Button>
+              </Link>
             </div>
             <div className="grid grid-cols-3 gap-8" data-testid="hero-stats">
               <div className="text-center">

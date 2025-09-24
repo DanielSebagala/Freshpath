@@ -1,4 +1,5 @@
 import freshpathLogo from "@assets/freshpath-icon_1756867550411.png";
+import { Link } from "wouter";
 
 export default function Footer() {
   const handleAideScreening = () => {
@@ -11,10 +12,6 @@ export default function Footer() {
 
   const handleGiftsRewards = () => {
     window.open('mailto:danseba@bu.edu?subject=FreshPath GIFTS Rewards Module Inquiry&body=Hello Daniel,%0A%0AI am interested in learning more about the GIFTS Rewards module of FreshPath. Could you please provide more details about its features and capabilities?%0A%0AThank you,%0A%0ABest regards', '_blank');
-  };
-
-  const handleBetaAccess = () => {
-    window.open('mailto:danseba@bu.edu?subject=FreshPath Beta Access Request&body=Hello Daniel,%0A%0AI would like to request beta access to FreshPath. Please let me know about availability and next steps.%0A%0AThank you,%0A%0ABest regards', '_blank');
   };
 
   return (
@@ -43,7 +40,7 @@ export default function Footer() {
               <li><button onClick={handleAideScreening} className="hover:text-primary transition-colors text-left" data-testid="button-aide-screening">AIDE Screening</button></li>
               <li><button onClick={handleDivaMarketplace} className="hover:text-primary transition-colors text-left" data-testid="button-diva-marketplace">DIVA Marketplace</button></li>
               <li><button onClick={handleGiftsRewards} className="hover:text-primary transition-colors text-left" data-testid="button-gifts-rewards">GIFTS Rewards</button></li>
-              <li><button onClick={handleBetaAccess} className="hover:text-primary transition-colors text-left" data-testid="button-beta-access">Beta Access</button></li>
+              <li><Link href="/quiz" className="hover:text-primary transition-colors text-left" data-testid="link-beta-access">Beta Access</Link></li>
             </ul>
           </div>
           
