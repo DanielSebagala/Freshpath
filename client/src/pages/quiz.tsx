@@ -58,11 +58,7 @@ export default function Quiz() {
 
   const submitQuizMutation = useMutation({
     mutationFn: (data: { responses: Record<string, any> }) => 
-      apiRequest('/api/quiz', {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: { 'Content-Type': 'application/json' }
-      }),
+      apiRequest('POST', '/api/quiz', data),
   });
 
   const visibleQuestions = questions.filter(q => !q.showIf || q.showIf(form));
@@ -148,7 +144,7 @@ export default function Quiz() {
     if (current.type === "select") {
       return (
         <div className="space-y-3">
-          {current.options.map((opt) => (
+          {current.options?.map((opt) => (
             <Button
               key={opt}
               onClick={() => handleInput(opt)}
