@@ -621,7 +621,7 @@ export default function Quiz() {
 
   const submitQuizMutation = useMutation({
     mutationFn: (data: { responses: Record<string, any> }) => 
-      apiRequest('POST', '/api/quiz', data),
+      apiRequest('POST', '/api/analyze', data),
   });
 
   const current = questions[step];
