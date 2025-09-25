@@ -13,6 +13,9 @@ const __dirname = path.dirname(__filename);
 // Function to run nutritional analysis using Python backend
 async function runNutritionalAnalysis(quizAnswers: any): Promise<any> {
   return new Promise((resolve, reject) => {
+    const TIMEOUT_MS = 10000; // 10 second timeout
+    let timeoutId: NodeJS.Timeout;
+    
     try {
       // Path to the Python analysis script
       const pythonScriptPath = path.join(__dirname, "../app/aids_anal.py");
@@ -62,8 +65,15 @@ except Exception as e:
         errorData += data.toString();
       });
 
+      // Set timeout to kill process if it takes too long
+      timeoutId = setTimeout(() => {
+        pythonProcess.kill('SIGTERM');
+        reject(new Error(`Python analysis timed out after ${TIMEOUT_MS / 1000} seconds`));
+      }, TIMEOUT_MS);
+
       // Handle process completion
       pythonProcess.on("close", (code) => {
+        clearTimeout(timeoutId);
         if (code === 0) {
           try {
             const result = JSON.parse(outputData);
@@ -82,6 +92,7 @@ except Exception as e:
 
       // Handle process errors
       pythonProcess.on("error", (error) => {
+        clearTimeout(timeoutId);
         reject(new Error(`Failed to start Python process: ${error.message}`));
       });
 
@@ -135,17 +146,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Nutritional Analysis endpoint - processes quiz answers through Python backend
   app.post("/api/analyze", async (req, res) => {
     try {
-      const quizAnswers = req.body;
+      // Validate the request body using existing quiz response schema
+      const validatedData = insertQuizResponseSchema.parse(req.body);
+      const quizAnswers = validatedData.responses;
       
-      // Call Python analysis system
+      // Call Python analysis system with timeout
       const analysisResult = await runNutritionalAnalysis(quizAnswers);
       
-      // Save the analysis results
-      const quizData = insertQuizResponseSchema.parse({
-        ...quizAnswers,
-        analysisResults: analysisResult
-      });
-      
+      // Save the original quiz responses (analysis results stored separately in response)
+      const quizData = insertQuizResponseSchema.parse({ responses: quizAnswers });
       const savedResponse = await storage.createQuizResponse(quizData);
       
       res.json({

@@ -616,6 +616,7 @@ export default function Quiz() {
   const [showLoader, setShowLoader] = useState(false);
   const [startRedirect, setStartRedirect] = useState(false);
   const [analysisResults, setAnalysisResults] = useState<any>(null);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [, setLocation] = useLocation();
   const [heightFeet, setHeightFeet] = useState("");
   const [heightInches, setHeightInches] = useState("");
@@ -686,9 +687,11 @@ export default function Quiz() {
           setTimeout(() => setLocation("/"), 8000);
         } catch (err) {
           console.error("Error sending data to backend:", err);
-          // Still redirect on error after a delay
-          setTimeout(() => setStartRedirect(true), 2500);
-          setTimeout(() => setLocation("/"), 5000);
+          setAnalysisError(err instanceof Error ? err.message : "Analysis failed. Please try again.");
+          
+          // Show error for a bit, then allow redirect
+          setTimeout(() => setStartRedirect(true), 3000);
+          setTimeout(() => setLocation("/"), 8000);
         }
       };
 
@@ -814,7 +817,7 @@ export default function Quiz() {
             <img src={freshpathIcon} alt="FreshPath Logo" width={80} height={80} />
           </motion.div>
           
-          {!analysisResults ? (
+          {!analysisResults && !analysisError ? (
             <>
               <p className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-6" data-testid="text-loading">
                 Mapping your healthiest route...
@@ -881,6 +884,29 @@ export default function Quiz() {
               )}
               
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-6">
+                Redirecting to home page...
+              </p>
+            </motion.div>
+          )}
+          
+          {analysisError && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="text-center space-y-4 w-full"
+              data-testid="text-error"
+            >
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+                <h2 className="text-lg font-semibold text-red-800 dark:text-red-300 mb-2">
+                  Analysis Failed
+                </h2>
+                <p className="text-red-700 dark:text-red-400 text-sm">
+                  {analysisError}
+                </p>
+              </div>
+              
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-4">
                 Redirecting to home page...
               </p>
             </motion.div>
