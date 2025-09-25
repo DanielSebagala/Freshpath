@@ -126,6 +126,7 @@ const questions = [
     "key": "red_meat_frequency",
     "label": "How often do you eat red meat?",
     "type": "select",
+    "showIf": (form: any) => !['Vegan', 'Vegetarian'].includes(form.diet_type),
     "options": [
       "Never",
       "Rarely",
@@ -138,6 +139,7 @@ const questions = [
     "key": "oyster_consumption",
     "label": "How often do you eat oysters?",
     "type": "select",
+    "showIf": (form: any) => form.diet_type !== 'Vegan',
     "options": [
       "Never",
       "Rarely",
@@ -203,13 +205,15 @@ const questions = [
       "Prunes",
       "Raisins",
       "Watermelon",
-      "Avocados"
+      "Avocados",
+      "I don't eat fruits regularly"
     ]
   },
   {
     "key": "fruit_frequency",
     "label": "How often do you eat those fruits?",
     "type": "select",
+    "showIf": (form: any) => form.fruit_intake && !form.fruit_intake.includes("I don't eat fruits regularly"),
     "options": [
       "Rarely",
       "Sometimes",
@@ -231,13 +235,15 @@ const questions = [
       "Mushrooms",
       "Cabbage",
       "Green beans",
-      "Lettuce"
+      "Lettuce",
+      "I don't eat vegetables regularly"
     ]
   },
   {
     "key": "vegetable_frequency",
     "label": "How often do you eat those vegetables?",
     "type": "select",
+    "showIf": (form: any) => form.vegetable_intake && !form.vegetable_intake.includes("I don't eat vegetables regularly"),
     "options": [
       "Rarely",
       "Sometimes",
@@ -606,6 +612,72 @@ const questions = [
       "Biotin",
       "Other"
     ]
+  },
+  {
+    "key": "alcohol_use",
+    "label": "How often do you consume alcohol?",
+    "type": "select",
+    "showIf": (form: any) => !form.age || !form.age.includes('<18'),
+    "options": [
+      "Never",
+      "Occasionally",
+      "Weekly",
+      "Daily",
+      "Heavy"
+    ]
+  },
+  {
+    "key": "pregnancy_status",
+    "label": "Are you currently pregnant?",
+    "type": "select",
+    "showIf": (form: any) => form.biological_sex === 'Female',
+    "options": [
+      "Yes",
+      "No"
+    ]
+  },
+  {
+    "key": "postpartum_12mo",
+    "label": "Have you been postpartum in the last 12 months?",
+    "type": "select",
+    "showIf": (form: any) => form.biological_sex === 'Female',
+    "options": [
+      "Yes",
+      "No"
+    ]
+  },
+  {
+    "key": "menses_flow",
+    "label": "How heavy is your menstrual flow typically?",
+    "type": "select",
+    "showIf": (form: any) => form.biological_sex === 'Female' && form.pregnancy_status !== 'Yes',
+    "options": [
+      "Light",
+      "Normal", 
+      "Heavy",
+      "I don't menstruate"
+    ]
+  },
+  {
+    "key": "menses_duration_days",
+    "label": "How many days does your period usually last?",
+    "type": "select",
+    "showIf": (form: any) => form.biological_sex === 'Female' && form.menses_flow && form.menses_flow !== "I don't menstruate",
+    "options": [
+      "1–3",
+      "4–6",
+      "7+"
+    ]
+  },
+  {
+    "key": "lactation",
+    "label": "Are you currently lactating/breastfeeding?",
+    "type": "select",
+    "showIf": (form: any) => form.biological_sex === 'Female',
+    "options": [
+      "Yes",
+      "No"
+    ]
   }
 ];
 
@@ -626,13 +698,34 @@ export default function Quiz() {
       apiRequest('POST', '/api/analyze', data),
   });
 
-  const current = questions[step];
-  const total = questions.length;
+  // Filter questions based on conditional logic
+  const getFilteredQuestions = () => {
+    return questions.filter(question => {
+      if (question.showIf) {
+        return question.showIf(form);
+      }
+      return true;
+    });
+  };
+
+  const filteredQuestions = getFilteredQuestions();
+  const current = filteredQuestions[step];
+  const total = filteredQuestions.length;
   const progress = Math.round(((step + 1) / total) * 100);
 
   const handleInput = (value: string | string[]) => {
-    setForm({ ...form, [current.key]: value });
-    if (step < total - 1) {
+    const newForm = { ...form, [current.key]: value };
+    setForm(newForm);
+    
+    // Re-filter questions with the new form data
+    const newFilteredQuestions = questions.filter(question => {
+      if (question.showIf) {
+        return question.showIf(newForm);
+      }
+      return true;
+    });
+    
+    if (step < newFilteredQuestions.length - 1) {
       setStep(step + 1);
     } else {
       setShowLoader(true);
@@ -654,20 +747,42 @@ export default function Quiz() {
   };
 
   const submitMultiSelect = () => {
-    setForm(prev => ({ ...prev, [current.key]: selectedOptions }));
+    const newForm = { ...form, [current.key]: selectedOptions };
+    setForm(newForm);
+    setSelectedOptions([]);
     
-    if (step < total - 1) {
+    // Re-filter questions with the new form data
+    const newFilteredQuestions = questions.filter(question => {
+      if (question.showIf) {
+        return question.showIf(newForm);
+      }
+      return true;
+    });
+    
+    if (step < newFilteredQuestions.length - 1) {
       setStep(step + 1);
-      setSelectedOptions([]);
     } else {
       setShowLoader(true);
     }
   };
 
   const submitHeight = () => {
-    const heightValue = `${heightFeet}ft ${heightInches}in`;
-    setForm({ ...form, [current.key]: heightValue });
-    if (step < total - 1) {
+    const heightValue = heightFeet && heightInches ? `${heightFeet}ft ${heightInches}in` : heightFeet ? `${heightFeet}ft` : heightInches ? `${heightInches}in` : "Not provided";
+    
+    const newForm = { ...form, [current.key]: heightValue };
+    setForm(newForm);
+    setHeightFeet("");
+    setHeightInches("");
+    
+    // Re-filter questions with the new form data
+    const newFilteredQuestions = questions.filter(question => {
+      if (question.showIf) {
+        return question.showIf(newForm);
+      }
+      return true;
+    });
+    
+    if (step < newFilteredQuestions.length - 1) {
       setStep(step + 1);
     } else {
       setShowLoader(true);
