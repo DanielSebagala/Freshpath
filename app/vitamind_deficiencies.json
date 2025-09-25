@@ -1,0 +1,34 @@
+[
+  {
+    "tokens": ["sun_exposure_limited", "geographical_location_northern", "physical_discomforts_bone_pain"],
+    "label": 1
+  },
+  {
+    "tokens": ["skin_tone_dark", "indoor_lifestyle", "physical_discomforts_muscle_weakness"],
+    "label": 1
+  },
+  {
+    "tokens": ["supplement_vitamin_d", "fatty_fish_weekly", "fortified_foods_daily"],
+    "label": 0
+  },
+  {
+    "tokens": ["age_66_plus", "sun_exposure_limited", "physical_discomforts_fatigue"],
+    "label": 1
+  },
+  {
+    "tokens": ["sunscreen_always", "clothing_covering", "indoor_work"],
+    "label": 1
+  },
+  {
+    "tokens": ["geographical_location_tropical", "outdoor_activities_daily", "adequate_sun_exposure"],
+    "label": 0
+  },
+  {
+    "tokens": ["chronic_diseases_kidney", "gi_absorption_issues", "physical_discomforts_bone_pain"],
+    "label": 1
+  },
+  {
+    "tokens": ["supplement_vitamin_d", "cod_liver_oil", "age_18_25"],
+    "label": 0
+  }
+]

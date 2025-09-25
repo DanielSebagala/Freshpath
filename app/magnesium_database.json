@@ -1,0 +1,34 @@
+[
+  {
+    "tokens": ["alcohol_use_heavy", "physical_discomforts_muscle_cramps", "stress_frequency_daily"],
+    "label": 1
+  },
+  {
+    "tokens": ["diet_type_processed_foods", "physical_discomforts_fatigue", "sleep_quality_poor"],
+    "label": 1
+  },
+  {
+    "tokens": ["leafy_greens_daily", "nuts_seeds_daily", "supplement_magnesium"],
+    "label": 0
+  },
+  {
+    "tokens": ["chronic_diseases_diabetes", "physical_discomforts_muscle_weakness", "medication_diuretics"],
+    "label": 1
+  },
+  {
+    "tokens": ["whole_grains_daily", "dark_chocolate_weekly", "age_26_35"],
+    "label": 0
+  },
+  {
+    "tokens": ["gi_issues_chronic", "physical_discomforts_irregular_heartbeat", "stress_frequency_high"],
+    "label": 1
+  },
+  {
+    "tokens": ["supplement_magnesium", "leafy_greens_daily", "exercise_frequency_regular"],
+    "label": 0
+  },
+  {
+    "tokens": ["alcohol_use_heavy", "medication_ppi", "physical_discomforts_headaches"],
+    "label": 1
+  }
+]

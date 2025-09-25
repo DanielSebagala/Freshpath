@@ -1,0 +1,1746 @@
+[
+  {
+    "Deficiency": "Iron",
+    "Common Symptoms": [
+      "Fatigue",
+      "Cold hands and feet",
+      "Brittle nails"
+    ],
+    "High Risk Factors": [
+      "Female",
+      "Vegetarian diet",
+      "Heavy menstruation",
+      "Recent pregnancy or postpartum",
+      "Blood donation",
+      "GI blood loss"
+    ],
+    "Relevant Questions": [
+      "biological_sex",
+      "diet_type",
+      "menses_flow",
+      "menses_duration_days",
+      "postpartum_12mo",
+      "pregnancy_status",
+      "blood_donation_12mo",
+      "gi_bleed_history",
+      "red_meat_frequency",
+      "tea_with_meals",
+      "ppi_use",
+      "celiac_or_ibd",
+      "supplement_use",
+      "physical_or_emotional_discomforts",
+      "favorite_foods",
+      "cravings"
+    ],
+    "Suggested Foods": [
+      "Spinach",
+      "Liver",
+      "Red meat",
+      "Lentils",
+      "Pumpkin seeds"
+    ],
+    "Weighted Conditions": {
+      "biological_sex_female": 0.5,
+      "diet_type_vegetarian_diet": 0.6,
+  
+      "physical_or_emotional_discomforts_fatigue": 0.7,
+      "physical_or_emotional_discomforts_cold_hands_and_feet": 0.6,
+      "physical_or_emotional_discomforts_brittle_nails": 0.8,
+  
+      "menses_flow_heavy": 1.0,
+      "menses_duration_days_7plus": 0.6,
+
+      "postpartum_12mo_yes": 0.7,
+      "pregnancy_status_current": 0.7,
+      "pregnancy_status_recent": 0.5,
+  
+      "blood_donation_12mo_yes": 0.9,
+      "gi_bleed_history_yes": 1.2,
+  
+      "red_meat_frequency_never": 0.7,
+      "red_meat_frequency_rarely": 0.5,
+  
+      "tea_with_meals_daily": 0.3,
+      "tea_with_meals_weekly": 0.2,
+      "ppi_use_yes": 0.4,
+      "celiac_or_ibd_yes": 0.8
+    },
+    "Cross Weights": {
+      "physical_or_emotional_discomforts_fatigue|physical_or_emotional_discomforts_cold_hands_and_feet": 1.5,
+      "biological_sex_female|physical_or_emotional_discomforts_fatigue": 1.3,
+      "diet_type_vegetarian_diet|physical_or_emotional_discomforts_brittle_nails": 1.4,
+  
+      "biological_sex_female|menses_flow_heavy": 1.2,
+      "biological_sex_female|menses_duration_7plus": 1.1,
+      "postpartum_12mo_yes|red_meat_frequency_rarely": 1.15,
+      "gi_bleed_history_yes|ppi_use_yes": 1.15
+    },
+    "Suppression Conditions": {
+      "supplement_use_iron_supplement": 0.8,
+      "red_meat_frequency_daily": 0.6,
+      "favorite_foods_red_meat": 0.5,
+      "anemia_history_no": 0.4
+    }
+  },
+  {
+    "Deficiency": "Vitamin D",
+    "Common Symptoms": [
+      "Bone pain",
+      "Muscle weakness",
+      "Mood changes"
+    ],
+    "High Risk Factors": [
+      "Dark skin",
+      "Limited sun exposure",
+      "Obesity"
+    ],
+    "Relevant Questions": [
+      "race_ethnicity",
+      "exercise",
+      "time_outside",
+      "quality_of_sleep"
+    ],
+    "Suggested Foods": [
+      "Fatty fish",
+      "Egg yolks",
+      "Fortified milk",
+      "Mushrooms"
+    ],
+    "Weighted Conditions": {
+      "race_ethnicity_dark_skin": 0.8,
+      "race_ethnicity_limited_sun_exposure": 0.9,
+      "race_ethnicity_obesity": 0.6
+    },
+    "Cross Weights": {
+      "race_ethnicity_dark_skin|race_ethnicity_limited_sun_exposure": 1.8,
+      "race_ethnicity_obesity|physical_discomforts_bone_pain": 1.3,
+      "physical_discomforts_bone_pain|physical_discomforts_muscle_weakness": 1.5,
+      "time_outside_limited_sun_exposure|obesity": 1.4,
+      "dark skin|bone pain": 1.2,
+      "Bone pain|Unintentional weight loss": 0.7
+    },
+    "Suppression Conditions": {
+      "supplement_use_vitamin_d": 0.8,
+      "region_high_sun_exposure": 0.6,
+      "diet_type_fatty_fish": 0.4
+    },
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Vitamin B12",
+    "Common Symptoms": [
+      "Tingling hands",
+      "Memory loss",
+      "Fatigue"
+    ],
+    "High Risk Factors": [
+      "Vegan diet",
+      "Older age",
+      "Gastrointestinal issues"
+    ],
+    "Relevant Questions": [
+      "age",
+      "diet_type",
+      "physical_discomforts",
+      "cravings"
+    ],
+    "Suggested Foods": [
+      "Meat",
+      "Eggs",
+      "Dairy",
+      "Fortified cereals"
+    ],
+    "Weighted Conditions": {
+      "age_vegan_diet": 0.9,
+      "age_older_age": 0.7,
+      "age_gastrointestinal_issues": 0.7,
+      "diet_type_vegan_diet": 0.9,
+      "diet_type_older_age": 0.7,
+      "diet_type_gastrointestinal_issues": 0.7,
+      "physical_discomforts_tingling_hands": 0.8,
+      "physical_discomforts_memory_loss": 0.6,
+      "physical_discomforts_fatigue": 0.7,
+      "cravings_vegan_diet": 0.9,
+      "cravings_older_age": 0.7,
+      "cravings_gastrointestinal_issues": 0.7
+    },
+    "Cross Weights": {
+      "physical_discomforts_fatigue|physical_discomforts_tingling_hands": 1.6,
+      "diet_type_vegan_diet|medical_history_gastrointestinal_issues": 1.5,
+      "diet_type_vegan_diet|physical_discomforts_tingling_hands": 1.4,
+      "age_older_age|physical_discomforts_memory_loss": 1.3,
+      "gastrointestinal issues|physical_discomforts_fatigue": 1.2,
+      "Peripheral neuropathy|Long-standing diabetes": 0.7
+    },
+    "Suppression Conditions": {
+      "supplement_use_b12_supplement": 0.8,
+      "diet_type_meat_eater": 0.6,
+      "favorite_foods_meat": 0.5,
+      "digestive_issues_none": 0.4
+    },
+    "Suppressive Conditions": {
+      "Macrocytosis|Heavy alcohol use": 0.8
+    }
+  },
+  {
+    "Deficiency": "Magnesium",
+    "Common Symptoms": [
+      "Muscle cramps",
+      "Irritability",
+      "Fatigue"
+    ],
+    "High Risk Factors": [
+      "High stress",
+      "Alcoholism",
+      "Diabetes"
+    ],
+    "Relevant Questions": [
+      "stress_level",
+      "alcohol_intake",
+      "physical_discomforts"
+    ],
+    "Suggested Foods": [
+      "Nuts",
+      "Whole grains",
+      "Dark chocolate",
+      "Avocados",
+      "Spinach"
+    ],
+    "Weighted Conditions": {
+      "stress_level_high_stress": 0.5,
+      "stress_level_alcoholism": 0.8,
+      "stress_level_diabetes": 0.7,
+      "physical_discomforts_muscle_cramps": 0.7,
+      "physical_discomforts_irritability": 0.6,
+      "physical_discomforts_fatigue": 0.6
+    },
+    "Cross Weights": {
+      "physical_discomforts_muscle_cramps|physical_discomforts_heart_palpitations": 1.6,
+      "stress_level_alcoholism|stress_level_diabetes": 1.7,
+      "medical_history_long_term_diuretic_use|physical_discomforts_muscle_cramps": 1.5,
+      "stress_level_high_stress|physical_discomforts_irritability": 1.4,
+      "alcoholism|physical_discomforts_fatigue": 1.3,
+      "Muscle cramps|Hypothyroidism": 0.7
+    },
+    "Suppression Conditions": {
+      "supplement_use_magnesium": 0.8,
+      "diet_type_whole_grains": 0.5,
+      "favorite_foods_nuts": 0.5
+    },
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Calcium",
+    "Common Symptoms": [
+      "Numbness",
+      "Poor appetite",
+      "Muscle spasms"
+    ],
+    "High Risk Factors": [
+      "Lactose intolerance",
+      "Postmenopausal women",
+      "Vitamin D deficiency"
+    ],
+    "Relevant Questions": [
+      "diet_type",
+      "age",
+      "biological_sex"
+    ],
+    "Suggested Foods": [
+      "Dairy",
+      "Leafy greens",
+      "Sardines",
+      "Fortified orange juice"
+    ],
+    "Weighted Conditions": {
+      "diet_type_lactose_intolerance": 0.7,
+      "diet_type_postmenopausal_women": 0.6,
+      "diet_type_vitamin_d_deficiency": 0.6,
+      "age_lactose_intolerance": 0.7,
+      "age_postmenopausal_women": 0.6,
+      "age_vitamin_d_deficiency": 0.6,
+      "biological_sex_lactose_intolerance": 0.7,
+      "biological_sex_postmenopausal_women": 0.6,
+      "biological_sex_vitamin_d_deficiency": 0.6
+    },
+    "Cross Weights": {
+      "physical_discomforts_muscle_spasms|physical_discomforts_numbness": 1.4,
+      "diet_type_lactose_intolerance|diet_type_vitamin_d_deficiency": 1.5,
+      "female|medical_history_low_impact_fracture": 1.4,
+      "postmenopausal women|physical_discomforts_muscle_spasms": 1.3,
+      "age_postmenopausal_women|physical_discomforts_numbness": 1.2
+    },
+    "Suppression Conditions": {
+      "supplement_use_calcium": 0.8,
+      "diet_type_dairy_rich": 0.6,
+      "favorite_foods_milk": 0.5
+    },
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Folate (B9)",
+    "Common Symptoms": [
+      "Fatigue",
+      "Irritability",
+      "Poor growth"
+    ],
+    "High Risk Factors": [
+      "Pregnancy",
+      "Alcoholism",
+      "Digestive disorders"
+    ],
+    "Relevant Questions": [
+      "pregnancy_status",
+      "alcohol_intake",
+      "physical_discomforts"
+    ],
+    "Suggested Foods": [
+      "Leafy greens",
+      "Beans",
+      "Citrus fruits",
+      "Fortified grains"
+    ],
+    "Weighted Conditions": {
+      "pregnancy_status_pregnancy": 0.9,
+      "pregnancy_status_alcoholism": 0.8,
+      "pregnancy_status_digestive_disorders": 0.7,
+      "physical_discomforts_fatigue": 0.7,
+      "physical_discomforts_irritability": 0.5,
+      "physical_discomforts_poor_growth": 0.5
+    },
+    "Cross Weights": {
+      "physical_discomforts_fatigue|physical_discomforts_mouth_ulcers": 1.5,
+      "lifestyle_alcoholism|diet_type_poor_nutrition": 1.6,
+      "female|physical_discomforts_fatigue": 1.3,
+      "pregnancy|physical_discomforts_poor_growth": 1.4,
+      "alcoholism|physical_discomforts_irritability": 1.2,
+      "Macrocytosis|Neurological symptoms": 0.7
+    },
+    "Suppression Conditions": {
+      "supplement_use_folic_acid": 0.8,
+      "diet_type_fortified_diet": 0.6,
+      "favorite_foods_leafy_greens": 0.5,
+      "pregnancy_status_not_pregnant": 0.3
+    },
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Zinc",
+    "Common Symptoms": [
+      "Hair loss",
+      "Poor wound healing",
+      "Loss of taste or smell",
+      "Frequent infections",
+      "Skin rash/dermatitis"
+    ],
+    "High Risk Factors": [
+      "Vegetarian or very low-meat diet",
+      "High-phytate diet (whole grains/legumes at most meals)",
+      "Celiac, IBD, chronic diarrhea",
+      "Pregnancy or lactation",
+      "History of bariatric surgery",
+      "Heavy alcohol use"
+    ],
+    "Relevant Questions": [
+      "diet_type",
+      "red_meat_frequency",
+      "oyster_consumption",
+      "phytate_rich_diet",
+      "celiac_or_ibd",
+      "chronic_diarrhea",
+      "bariatric_surgery",
+      "pregnancy_status",
+      "lactation",
+      "alcohol_use",
+      "ppi_use",
+      "supplement_use",
+      "physical_or_emotional_discomforts"
+    ],
+    "Suggested Foods": ["Oysters","Beef","Pumpkin seeds","Chickpeas","Cashews"],
+    "Weighted Conditions": {
+      "diet_type_vegetarian_diet": 0.6,
+      "phytate_rich_diet_daily": 0.7,
+      "red_meat_frequency_never": 0.5,
+      "celiac_or_ibd_yes": 0.8,
+      "chronic_diarrhea_yes": 0.7,
+      "bariatric_surgery_yes": 0.8,
+      "pregnancy_status_current": 0.6,
+      "lactation_current": 0.5,
+      "alcohol_use_heavy": 0.5,
+      "physical_or_emotional_discomforts_hair_loss": 0.6,
+      "physical_or_emotional_discomforts_poor_wound_healing": 0.7,
+      "physical_or_emotional_discomforts_skin_rash_dermatitis": 0.6,
+      "physical_or_emotional_discomforts_loss_of_taste_or_smell": 0.5,
+      "frequent_infections": 0.6
+    },
+    "Cross Weights": {
+      "diet_type_vegetarian_diet|phytate_rich_diet_daily": 1.3,
+      "diet_type_vegetarian_diet|pregnancy_status_current": 1.2,
+      "celiac_or_ibd_yes|chronic_diarrhea_yes": 1.4,
+      "bariatric_surgery_yes|chronic_diarrhea_yes": 1.3,
+      "physical_or_emotional_discomforts_poor_wound_healing|frequent_infections": 1.3
+    },
+    "Suppression Conditions": {
+      "supplement_use_zinc": 0.7,
+      "supplement_use_multivitamin": 0.5,
+      "oyster_consumption_weekly": 0.6,
+      "red_meat_frequency_weekly": 0.4
+    }
+  },
+  
+  {
+    "Deficiency": "Vitamin C",
+    "Common Symptoms": [
+      "Bleeding gums",
+      "Frequent infections",
+      "Slow wound healing"
+    ],
+    "High Risk Factors": [
+      "Smoking",
+      "Poor diet",
+      "Alcoholism"
+    ],
+    "Relevant Questions": [
+      "fruit_intake",
+      "smoking",
+      "physical_discomforts"
+    ],
+    "Suggested Foods": [
+      "Citrus fruits",
+      "Bell peppers",
+      "Strawberries",
+      "Broccoli"
+    ],
+    "Weighted Conditions": {
+      "physical_discomforts_bleeding_gums": 0.9,
+      "physical_discomforts_frequent_infections": 0.6,
+      "physical_discomforts_slow_wound_healing": 0.8
+    },
+    "Cross Weights": {
+      "physical_discomforts_bleeding_gums|physical_discomforts_easy_bruising": 1.8,
+      "lifestyle_smoking|diet_type_low_fruit_veg_intake": 1.5,
+      "diet_type_low_fruit_veg_intake|physical_discomforts_bleeding_gums": 1.6,
+      "smoking|physical_discomforts_slow_wound_healing": 1.3,
+      "alcoholism|physical_discomforts_frequent_infections": 1.2,
+      "Bleeding gums|Poor oral hygiene": 0.7
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Potassium",
+    "Common Symptoms": [
+      "Weakness",
+      "Fatigue",
+      "Muscle cramps"
+    ],
+    "High Risk Factors": [
+      "Diuretics",
+      "Excessive sweating",
+      "Poor diet"
+    ],
+    "Relevant Questions": [
+      "exercise_level",
+      "hydration",
+      "physical_discomforts"
+    ],
+    "Suggested Foods": [
+      "Bananas",
+      "Sweet potatoes",
+      "Beet greens",
+      "Yogurt",
+      "Avocados"
+    ],
+    "Weighted Conditions": {
+      "hydration_diuretics": 0.9,
+      "hydration_excessive_sweating": 0.6,
+      "hydration_poor_diet": 0.5,
+      "physical_discomforts_weakness": 0.7,
+      "physical_discomforts_fatigue": 0.5,
+      "physical_discomforts_muscle_cramps": 0.6
+    },
+    "Cross Weights": {
+      "hydration_diuretics|physical_discomforts_muscle_cramps": 1.6,
+      "hydration_excessive_sweating|physical_discomforts_weakness": 1.4,
+      "hydration_poor_diet|physical_discomforts_fatigue": 1.3,
+      "diuretics|physical_discomforts_fatigue": 1.2,
+      "excessive_sweating|physical_discomforts_muscle_cramps": 1.3,
+      "Muscle weakness|Paresthesias": 0.7
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Omega-3 Fatty Acids",
+    "Common Symptoms": [
+      "Dry skin",
+      "Mood swings",
+      "Poor concentration"
+    ],
+    "High Risk Factors": [
+      "Low seafood intake",
+      "Western diet",
+      "Mental health issues"
+    ],
+    "Relevant Questions": [
+      "favorite_foods",
+      "mental_health",
+      "diet_type"
+    ],
+    "Suggested Foods": [
+      "Fatty fish",
+      "Chia seeds",
+      "Flaxseeds",
+      "Walnuts"
+    ],
+    "Weighted Conditions": {
+      "favorite_foods_low_seafood_intake": 0.6,
+      "favorite_foods_western_diet": 0.5,
+      "favorite_foods_mental_health_issues": 0.2,
+      "mental_health_low_seafood_intake": 0.6,
+      "mental_health_western_diet": 0.5,
+      "mental_health_mental_issues": 0.2,
+      "diet_type_low_seafood_intake": 0.6,
+      "diet_type_western_diet": 0.5,
+      "diet_type_mental_health_issues": 0.2
+    },
+    "Cross Weights": {
+      "physical_discomforts_dry_skin|physical_discomforts_mood_swings": 1.4,
+      "diet_type_low_seafood_intake|favorite_foods_western_diet": 1.3,
+      "low_seafood_intake|poor_concentration": 1.3,
+      "western_diet|mood_swings": 1.2,
+      "mental_health_issues|poor_concentration": 1.2
+    },
+    "Suppression Conditions": {
+      "supplement_use_fish_oil": 0.9,
+      "favorite_foods_fish": 0.7,
+      "diet_type_high_seafood_intake": 0.6
+    },
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Iodine",
+    "Common Symptoms": [
+      "Goiter",
+      "Weight gain",
+      "Fatigue",
+      "Cold sensitivity"
+    ],
+    "High Risk Factors": [
+      "Low seafood intake",
+      "Pregnancy",
+      "High goitrogen consumption"
+    ],
+    "Relevant Questions": [
+      "diet_type",
+      "pregnancy_status",
+      "region",
+      "physical_discomforts"
+    ],
+    "Suggested Foods": [
+      "Iodized salt",
+      "Seaweed",
+      "Fish",
+      "Dairy"
+    ],
+    "Weighted Conditions": {
+      "diet_type_low_seafood_intake": 0.6,
+      "diet_type_pregnancy": 0.8,
+      "diet_type_high_goitrogen_consumption": 0.5,
+      "pregnancy_status_low_seafood_intake": 0.6,
+      "pregnancy_status_pregnancy": 0.8,
+      "pregnancy_status_high_goitrogen_consumption": 0.5,
+      "region_low_seafood_intake": 0.6,
+      "region_pregnancy": 0.8,
+      "region_high_goitrogen_consumption": 0.5,
+      "physical_discomforts_goiter": 0.9,
+      "physical_discomforts_weight_gain": 0.5,
+      "physical_discomforts_fatigue": 0.6,
+      "physical_discomforts_cold_sensitivity": 0.7
+    },
+    "Cross Weights": {
+      "physical_discomforts_goiter|physical_discomforts_cold_sensitivity": 1.8,
+      "diet_type_low_seafood_intake|lifestyle_no_iodized_salt_use": 1.6,
+      "pregnancy|physical_discomforts_goiter": 1.5,
+      "diet_type_high_goitrogen_consumption|physical_discomforts_goiter": 1.4,
+      "low_seafood_intake|cold_sensitivity": 1.3,
+      "Goiter|Hyperthyroid signs": 0.7
+    },
+    "Suppression Conditions": {
+      "supplement_use_iodine": 0.7,
+      "diet_type_regular_iodized_salt_use": 0.6,
+      "favorite_foods_seaweed": 0.6
+    },
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Vitamin A",
+    "Common Symptoms": [
+      "Night blindness",
+      "Dry skin",
+      "Poor immunity"
+    ],
+    "High Risk Factors": [
+      "Fat malabsorption",
+      "Low vegetable intake",
+      "Alcoholism"
+    ],
+    "Relevant Questions": [
+      "vegetable_intake",
+      "alcohol_intake",
+      "immune_health"
+    ],
+    "Suggested Foods": [
+      "Carrots",
+      "Sweet potatoes",
+      "Liver",
+      "Dark leafy greens"
+    ],
+    "Weighted Conditions": {
+      "immune_health_fat_malabsorption": 0.8,
+      "immune_health_low_vegetable_intake": 0.6,
+      "immune_health_alcoholism": 0.5
+    },
+    "Cross Weights": {
+      "physical_discomforts_night_blindness|physical_discomforts_dry_skin": 1.7,
+      "diet_type_low_vegetable_intake|medical_condition_fat_malabsorption": 1.6,
+      "alcoholism|physical_discomforts_poor_immunity": 1.4,
+      "fat_malabsorption|dry_skin": 1.3,
+      "low_vegetable_intake|night_blindness": 1.5,
+      "Dry eyes|Autoimmune disease (Sjogren's syndrome)": 0.7,
+      "Night blindness|Long-term diabetes": 0.7
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Vitamin E",
+    "Common Symptoms": [
+      "Muscle weakness",
+      "Vision problems",
+      "Immune dysfunction"
+    ],
+    "High Risk Factors": [
+      "Fat malabsorption",
+      "Premature infants",
+      "Low-fat diet"
+    ],
+    "Relevant Questions": [
+      "age",
+      "diet_type",
+      "physical_discomforts"
+    ],
+    "Suggested Foods": [
+      "Nuts",
+      "Seeds",
+      "Vegetable oils",
+      "Green vegetables"
+    ],
+    "Weighted Conditions": {
+      "age_fat_malabsorption": 0.8,
+      "age_premature_infants": 0.9,
+      "age_low-fat_diet": 0.5,
+      "diet_type_fat_malabsorption": 0.8,
+      "diet_type_premature_infants": 0.5,
+      "diet_type_low-fat_diet": 0.5,
+      "physical_discomforts_muscle_weakness": 0.7,
+      "physical_discomforts_vision_problems": 0.7,
+      "physical_discomforts_immune_dysfunction": 0.5
+    },
+    "Cross Weights": {
+      "physical_discomforts_muscle_weakness|physical_discomforts_vision_problems": 1.5,
+      "fat_malabsorption|low-fat_diet": 1.4,
+      "premature_infants|physical_discomforts_immune_dysfunction": 1.3,
+      "age_premature_infants|physical_discomforts_muscle_weakness": 1.4,
+      "fat_malabsorption|vision_problems": 1.2
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {
+      "Peripheral neuropathy|Chronic alcohol use": 0.7
+    }
+  },
+  {
+    "Deficiency": "Vitamin K",
+    "Common Symptoms": [
+      "Easy bruising",
+      "Excessive bleeding",
+      "Poor bone health"
+    ],
+    "High Risk Factors": [
+      "Liver disease",
+      "Antibiotic use",
+      "Fat malabsorption"
+    ],
+    "Relevant Questions": [
+      "medication_use",
+      "physical_discomforts",
+      "family_history"
+    ],
+    "Suggested Foods": [
+      "Kale",
+      "Spinach",
+      "Broccoli",
+      "Soybeans"
+    ],
+    "Weighted Conditions": {
+      "medication_use_liver_disease": 0.7,
+      "medication_use_antibiotic": 0.6,
+      "medication_use_fat_malabsorption": 0.8,
+      "physical_discomforts_easy_bruising": 0.9,
+      "physical_discomforts_excessive_bleeding": 0.9,
+      "physical_discomforts_poor_bone_health": 0.5
+    },
+    "Cross Weights": {
+      "physical_discomforts_easy_bruising|physical_discomforts_excessive_bleeding": 1.5,
+      "medical_history_long_term_antibiotics|medical_history_fat_malabsorption": 1.4,
+      "liver_disease|physical_discomforts_easy_bruising": 1.3,
+      "antibiotic_use|physical_discomforts_poor_bone_health": 1.2,
+      "fat_malabsorption|excessive_bleeding": 1.4,
+      "Bleeding|Anticoagulant therapy": 0.7
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Selenium",
+    "Common Symptoms": [
+      "Hair loss",
+      "Fatigue",
+      "Weakened immunity"
+    ],
+    "High Risk Factors": [
+      "Low soil selenium regions",
+      "GI disorders",
+      "Dialysis"
+    ],
+    "Relevant Questions": [
+      "region",
+      "immune_health",
+      "physical_discomforts"
+    ],
+    "Suggested Foods": [
+      "Brazil nuts",
+      "Tuna",
+      "Eggs",
+      "Sunflower seeds"
+    ],
+    "Weighted Conditions": {
+      "region_low_soil_selenium_regions": 0.8,
+      "region_gi_disorders": 0.6,
+      "region_dialysis": 0.7,
+      "immune_health_low_soil_selenium_regions": 0.8,
+      "immune_health_gi_disorders": 0.6,
+      "immune_health_dialysis": 0.7,
+      "physical_discomforts_hair_loss": 0.6,
+      "physical_discomforts_fatigue": 0.4,
+      "physical_discomforts_weakened_immunity": 0.5
+    },
+    "Cross Weights": {
+      "physical_discomforts_hair_loss|physical_discomforts_weakened_immunity": 1.4,
+      "region_low_soil_selenium_regions|immune_health_gi_disorders": 1.5,
+      "region_dialysis|physical_discomforts_fatigue": 1.3,
+      "gi_disorders|physical_discomforts_hair_loss": 1.2,
+      "dialysis|physical_discomforts_weakened_immunity": 1.3
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Chromium",
+    "Common Symptoms": [
+      "Blood sugar instability",
+      "Fatigue",
+      "Irritability"
+    ],
+    "High Risk Factors": [
+      "High sugar diet",
+      "Diabetes",
+      "Elderly"
+    ],
+    "Relevant Questions": [
+      "sugar_intake",
+      "age",
+      "blood_glucose"
+    ],
+    "Suggested Foods": [
+      "Broccoli",
+      "Whole grains",
+      "Grape juice",
+      "Potatoes"
+    ],
+    "Weighted Conditions": {
+      "age_high_sugar_diet": 0.5,
+      "age_diabetes": 0.5,
+      "age_elderly": 0.4,
+      "blood_glucose_high_sugar_diet": 0.5,
+      "blood_glucose_diabetes": 0.5,
+      "blood_glucose_elderly": 0.4
+    },
+    "Cross Weights": {
+      "physical_discomforts_blood_sugar_instability|physical_discomforts_fatigue": 1.4,
+      "high_sugar_diet|blood_glucose_high_sugar_diet": 1.3,
+      "diabetes|physical_discomforts_irritability": 1.3,
+      "elderly|physical_discomforts_fatigue": 1.2,
+      "high_sugar_diet|diabetes": 1.5
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Copper",
+    "Common Symptoms": [
+      "Anemia",
+      "Bone abnormalities",
+      "Frequent illness"
+    ],
+    "High Risk Factors": [
+      "Celiac disease",
+      "Zinc overuse",
+      "GI surgery"
+    ],
+    "Relevant Questions": [
+      "digestive_issues",
+      "immune_health",
+      "diet_type"
+    ],
+    "Suggested Foods": [
+      "Shellfish",
+      "Nuts",
+      "Seeds",
+      "Whole grains"
+    ],
+    "Weighted Conditions": {
+      "digestive_issues_celiac_disease": 0.8,
+      "digestive_issues_zinc_overuse": 0.9,
+      "digestive_issues_gi_surgery": 0.9,
+      "immune_health_celiac_disease": 0.8,
+      "immune_health_zinc_overuse": 0.9,
+      "immune_health_gi_surgery": 0.9,
+      "diet_type_celiac_disease": 0.8,
+      "diet_type_zinc_overuse": 0.9,
+      "diet_type_gi_surgery": 0.9
+    },
+    "Cross Weights": {
+      "digestive_issues_celiac_disease|physical_discomforts_anemia": 1.5,
+      "zinc_overuse|physical_discomforts_bone_abnormalities": 1.4,
+      "gi_surgery|physical_discomforts_anemia": 1.4,
+      "celiac_disease|frequent_illness": 1.3,
+      "zinc_overuse|frequent_illness": 1.3
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Manganese",
+    "Common Symptoms": [
+      "Poor bone growth",
+      "Skin rash",
+      "Mood changes"
+    ],
+    "High Risk Factors": [
+      "Poor diet",
+      "Iron overload",
+      "Obesity"
+    ],
+    "Relevant Questions": [
+      "weight_status",
+      "mental_health",
+      "diet_type"
+    ],
+    "Suggested Foods": [
+      "Whole grains",
+      "Nuts",
+      "Legumes",
+      "Pineapple"
+    ],
+    "Weighted Conditions": {
+      "mental_health_poor_diet": 0.5,
+      "mental_health_iron_overload": 0.4,
+      "mental_health_obesity": 0.3,
+      "diet_type_poor_diet": 0.5,
+      "diet_type_iron_overload": 0.4,
+      "diet_type_obesity": 0.3
+    },
+    "Cross Weights": {
+      "physical_discomforts_poor_bone_growth|physical_discomforts_skin_rash": 1.4,
+      "diet_type_poor_diet|mental_health_poor_diet": 1.3,
+      "iron_overload|physical_discomforts_mood_changes": 1.2,
+      "obesity|poor_bone_growth": 1.2,
+      "poor_diet|skin_rash": 1.3
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Choline",
+    "Common Symptoms": [
+      "Muscle damage",
+      "Liver dysfunction",
+      "Memory loss"
+    ],
+    "High Risk Factors": [
+      "Pregnancy",
+      "Vegetarian diet",
+      "Aging"
+    ],
+    "Relevant Questions": [
+      "diet_type",
+      "pregnancy_status",
+      "age"
+    ],
+    "Suggested Foods": [
+      "Eggs",
+      "Liver",
+      "Soybeans",
+      "Chicken"
+    ],
+    "Weighted Conditions": {
+      "diet_type_pregnancy": 0.7,
+      "diet_type_vegetarian_diet": 0.6,
+      "diet_type_aging": 0.5,
+      "pregnancy_status_pregnancy": 0.7,
+      "pregnancy_status_vegetarian_diet": 0.6,
+      "pregnancy_status_aging": 0.5,
+      "age_pregnancy": 0.7,
+      "age_vegetarian_diet": 0.6,
+      "age_aging": 0.5
+    },
+    "Cross Weights": {
+      "physical_discomforts_muscle_damage|physical_discomforts_liver_dysfunction": 1.5,
+      "pregnancy|diet_type_vegetarian_diet": 1.4,
+      "aging|physical_discomforts_memory_loss": 1.3,
+      "vegetarian_diet|muscle_damage": 1.2,
+      "pregnancy|memory_loss": 1.2
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Phosphorus",
+    "Common Symptoms": [
+      "Weakness",
+      "Bone pain",
+      "Appetite loss"
+    ],
+    "High Risk Factors": [
+      "Alcohol use",
+      "Diabetes",
+      "Antacid overuse"
+    ],
+    "Relevant Questions": [
+      "alcohol_intake",
+      "blood_glucose",
+      "diet_type"
+    ],
+    "Suggested Foods": [
+      "Meat",
+      "Dairy",
+      "Fish",
+      "Beans"
+    ],
+    "Weighted Conditions": {
+      "blood_glucose_alcohol_use": 0.5,
+      "blood_glucose_diabetes": 0.4,
+      "blood_glucose_antacid_overuse": 0.7,
+      "diet_type_alcohol_use": 0.5,
+      "diet_type_diabetes": 0.4,
+      "diet_type_antacid_overuse": 0.7
+    },
+    "Cross Weights": {
+      "physical_discomforts_weakness|physical_discomforts_bone_pain": 1.4,
+      "alcohol_use|diet_type_antacid_overuse": 1.3,
+      "diabetes|physical_discomforts_appetite_loss": 1.2,
+      "antacid_overuse|bone_pain": 1.5,
+      "alcohol_use|weakness": 1.3
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Molybdenum",
+    "Common Symptoms": [
+      "Fast heartbeat",
+      "Headaches",
+      "Mental confusion"
+    ],
+    "High Risk Factors": [
+      "Rare genetic disorders",
+      "Long-term IV feeding"
+    ],
+    "Relevant Questions": [
+      "medical_history",
+      "supplement_use"
+    ],
+    "Suggested Foods": [
+      "Legumes",
+      "Grains",
+      "Nuts",
+      "Milk"
+    ],
+    "Weighted Conditions": {
+      "supplement_use_rare_genetic_disorders": 1.0,
+      "supplement_use_long-term_iv_feeding": 0.9
+    },
+    "Cross Weights": {
+      "physical_discomforts_fast_heartbeat|physical_discomforts_mental_confusion": 1.6,
+      "rare_genetic_disorders|supplement_use_long-term_iv_feeding": 1.5,
+      "physical_discomforts_headaches|physical_discomforts_mental_confusion": 1.4,
+      "long-term_iv_feeding|fast_heartbeat": 1.3,
+      "genetic_disorders|headaches": 1.2
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Biotin (B7)",
+    "Common Symptoms": [
+      "Hair thinning",
+      "Skin rash",
+      "Depression"
+    ],
+    "High Risk Factors": [
+      "Pregnancy",
+      "Alcoholism",
+      "Raw egg whites diet"
+    ],
+    "Relevant Questions": [
+      "diet_type",
+      "pregnancy_status",
+      "mental_health"
+    ],
+    "Suggested Foods": [
+      "Egg yolk",
+      "Liver",
+      "Nuts",
+      "Seeds",
+      "Sweet potatoes"
+    ],
+    "Weighted Conditions": {
+      "diet_type_pregnancy": 0.6,
+      "diet_type_alcoholism": 0.5,
+      "diet_type_raw_egg_whites_diet": 0.9,
+      "pregnancy_status_pregnancy": 0.6,
+      "pregnancy_status_alcoholism": 0.5,
+      "pregnancy_status_raw_egg_whites_diet": 0.9,
+      "mental_health_pregnancy": 0.6,
+      "mental_health_alcoholism": 0.5,
+      "mental_health_raw_egg_whites_diet": 0.9
+    },
+    "Cross Weights": {
+      "physical_discomforts_hair_thinning|physical_discomforts_skin_rash": 1.5,
+      "diet_type_raw_egg_whites_diet|physical_discomforts_hair_thinning": 1.6,
+      "pregnancy|diet_type_raw_egg_whites_diet": 1.4,
+      "alcoholism|physical_discomforts_depression": 1.3,
+      "skin_rash|depression": 1.2
+    },
+    "Suppression Conditions": {
+      "supplement_use_biotin": 0.9,
+      "hair_nail_health_strong_hair": 0.5,
+      "hair_nail_health_strong_nails": 0.5
+    },
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Vitamin B6 (Pyridoxine)",
+    "Common Symptoms": [
+      "Irritability",
+      "Confusion",
+      "Cracks at mouth corners"
+    ],
+    "High Risk Factors": [
+      "Kidney disease",
+      "Alcoholism",
+      "Pregnancy"
+    ],
+    "Relevant Questions": [
+      "alcohol_intake",
+      "physical_discomforts",
+      "pregnancy_status"
+    ],
+    "Suggested Foods": [
+      "Chickpeas",
+      "Tuna",
+      "Salmon",
+      "Potatoes",
+      "Bananas"
+    ],
+    "Weighted Conditions": {
+      "physical_discomforts_irritability": 0.5,
+      "physical_discomforts_confusion": 0.5,
+      "physical_discomforts_cracks_at_mouth_corners": 0.7,
+      "pregnancy_status_kidney_disease": 0.8,
+      "pregnancy_status_alcoholism": 0.7,
+      "pregnancy_status_pregnancy": 0.6
+    },
+    "Cross Weights": {
+      "physical_discomforts_irritability|physical_discomforts_cracks_at_mouth_corners": 1.5,
+      "kidney_disease|physical_discomforts_confusion": 1.6,
+      "alcoholism|physical_discomforts_cracks_at_mouth_corners": 1.4,
+      "pregnancy|physical_discomforts_irritability": 1.3,
+      "confusion|cracks_at_mouth_corners": 1.2,
+      "Microcytic anemia|Lead exposure": 0.7
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Vitamin B1 (Thiamine)",
+    "Common Symptoms": [
+      "Nerve damage",
+      "Fatigue",
+      "Memory loss"
+    ],
+    "High Risk Factors": [
+      "Alcoholism",
+      "Diabetes",
+      "Malabsorption"
+    ],
+    "Relevant Questions": [
+      "alcohol_intake",
+      "diet_type",
+      "mental_health"
+    ],
+    "Suggested Foods": [
+      "Whole grains",
+      "Pork",
+      "Beans",
+      "Sunflower seeds"
+    ],
+    "Weighted Conditions": {
+      "diet_type_alcoholism": 0.9,
+      "diet_type_diabetes": 0.5,
+      "diet_type_malabsorption": 0.7,
+      "mental_health_alcoholism": 0.9,
+      "mental_health_diabetes": 0.5,
+      "mental_health_malabsorption": 0.7
+    },
+    "Cross Weights": {
+      "physical_discomforts_nerve_damage|physical_discomforts_fatigue": 1.5,
+      "alcoholism|physical_discomforts_memory_loss": 1.6,
+      "diabetes|physical_discomforts_fatigue": 1.3,
+      "malabsorption|nerve_damage": 1.4,
+      "alcoholism|nerve_damage": 1.7
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {
+      "Heart failure|Chronic alcohol use": 0.7
+    }
+  },
+  {
+    "Deficiency": "Vitamin B2 (Riboflavin)",
+    "Common Symptoms": [
+      "Cracked lips",
+      "Swollen tongue",
+      "Light sensitivity"
+    ],
+    "High Risk Factors": [
+      "Pregnancy",
+      "Low dairy intake",
+      "Vegan diet"
+    ],
+    "Relevant Questions": [
+      "diet_type",
+      "pregnancy_status",
+      "physical_discomforts"
+    ],
+    "Suggested Foods": [
+      "Eggs",
+      "Organ meats",
+      "Milk",
+      "Mushrooms",
+      "Spinach"
+    ],
+    "Weighted Conditions": {
+      "diet_type_pregnancy": 0.6,
+      "diet_type_low_dairy_intake": 0.5,
+      "diet_type_vegan_diet": 0.7,
+      "pregnancy_status_pregnancy": 0.6,
+      "pregnancy_status_low_dairy_intake": 0.5,
+      "pregnancy_status_vegan_diet": 0.7,
+      "physical_discomforts_cracked_lips": 0.8,
+      "physical_discomforts_swollen_tongue": 0.8,
+      "physical_discomforts_light_sensitivity": 0.7
+    },
+    "Cross Weights": {
+      "physical_discomforts_cracked_lips|physical_discomforts_swollen_tongue": 1.6,
+      "diet_type_low_dairy_intake|diet_type_vegan_diet": 1.4,
+      "pregnancy|physical_discomforts_light_sensitivity": 1.3,
+      "vegan_diet|cracked_lips": 1.5,
+      "low_dairy_intake|swollen_tongue": 1.2,
+      "Angular cheilitis|Ill-fitting dentures": 0.7
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Vitamin B3 (Niacin)",
+    "Common Symptoms": [
+      "Pellagra",
+      "Fatigue",
+      "Skin inflammation"
+    ],
+    "High Risk Factors": [
+      "Poor diet",
+      "Alcoholism",
+      "HIV/AIDS"
+    ],
+    "Relevant Questions": [
+      "diet_type",
+      "alcohol_intake",
+      "immune_health"
+    ],
+    "Suggested Foods": [
+      "Turkey",
+      "Chicken breast",
+      "Brown rice",
+      "Peanuts",
+      "Tuna"
+    ],
+    "Weighted Conditions": {
+      "diet_type_poor_diet": 0.8,
+      "diet_type_alcoholism": 0.8,
+      "diet_type_hiv/aids": 0.6,
+      "immune_health_poor_diet": 0.8,
+      "immune_health_alcoholism": 0.8,
+      "immune_health_hiv/aids": 0.6
+    },
+    "Cross Weights": {
+      "physical_discomforts_pellagra|physical_discomforts_skin_inflammation": 1.7,
+      "diet_type_poor_diet|diet_type_alcoholism": 1.6,
+      "hiv/aids|physical_discomforts_fatigue": 1.4,
+      "alcoholism|pellagra": 1.5,
+      "poor_diet|skin_inflammation": 1.3,
+      "Photosensitive rash|Lupus erythematosus": 0.7
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Vitamin B5 (Pantothenic Acid)",
+    "Common Symptoms": [
+      "Tingling",
+      "Headache",
+      "Irritability"
+    ],
+    "High Risk Factors": [
+      "Malnutrition",
+      "Chronic illness"
+    ],
+    "Relevant Questions": [
+      "medical_history",
+      "diet_type"
+    ],
+    "Suggested Foods": [
+      "Avocados",
+      "Broccoli",
+      "Eggs",
+      "Whole grains",
+      "Yogurt"
+    ],
+    "Weighted Conditions": {
+      "diet_type_malnutrition": 0.7,
+      "diet_type_chronic_illness": 0.5
+    },
+    "Cross Weights": {
+      "physical_discomforts_tingling|physical_discomforts_headache": 1.4,
+      "malnutrition|physical_discomforts_irr itability": 1.3,
+      "chronic_illness|physical_discomforts_tingling": 1.2,
+      "malnutrition|physical_discomforts_headache": 1.2,
+      "chronic_illness|headache": 1.1
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Fluoride",
+    "Common Symptoms": [
+      "Tooth decay",
+      "Weak bones"
+    ],
+    "High Risk Factors": [
+      "Low fluoride water areas",
+      "Poor dental care"
+    ],
+    "Relevant Questions": [
+      "region",
+      "dental_health"
+    ],
+    "Suggested Foods": [
+      "Fluoridated water",
+      "Tea",
+      "Seafood"
+    ],
+    "Weighted Conditions": {
+      "region_low_fluoride_water_areas": 0.8,
+      "region_poor_dental_care": 0.5
+    },
+    "Cross Weights": {
+      "physical_discomforts_tooth_decay|physical_discomforts_weak_bones": 1.4,
+      "low_fluoride_water_areas|poor_dental_care": 1.5,
+      "tooth_decay|poor_dental_care": 1.3,
+      "weak_bones|low_fluoride_water_areas": 1.2,
+      "poor_dental_care|weak_bones": 1.2
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Sulfur",
+    "Common Symptoms": [
+      "Joint pain",
+      "Fatigue",
+      "Skin issues"
+    ],
+    "High Risk Factors": [
+      "Low protein diet",
+      "GI conditions"
+    ],
+    "Relevant Questions": [
+      "diet_type",
+      "digestive_issues"
+    ],
+    "Suggested Foods": [
+      "Eggs",
+      "Garlic",
+      "Onions",
+      "Broccoli",
+      "Cabbage"
+    ],
+    "Weighted Conditions": {
+      "diet_type_low_protein_diet": 0.8,
+      "diet_type_gi_conditions": 0.6,
+      "digestive_issues_low_protein_diet": 0.8,
+      "digestive_issues_gi_conditions": 0.6
+    },
+    "Cross Weights": {
+      "physical_discomforts_joint_pain|physical_discomforts_skin_issues": 1.3,
+      "diet_type_low_protein_diet|digestive_issues_gi_conditions": 1.4,
+      "low_protein_diet|joint_pain": 1.2,
+      "gi_conditions|fatigue": 1.2,
+      "skin_issues|joint_pain": 1.1
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Taurine",
+    "Common Symptoms": [
+      "Vision issues",
+      "Fatigue",
+      "Muscle dysfunction"
+    ],
+    "High Risk Factors": [
+      "Vegan diet",
+      "Chronic illness"
+    ],
+    "Relevant Questions": [
+      "diet_type",
+      "physical_discomforts"
+    ],
+    "Suggested Foods": [
+      "Meat",
+      "Fish",
+      "Dairy"
+    ],
+    "Weighted Conditions": {
+      "diet_type_vegan_diet": 0.7,
+      "diet_type_chronic_illness": 0.5,
+      "physical_discomforts_vision_issues": 0.5,
+      "physical_discomforts_fatigue": 0.3,
+      "physical_discomforts_muscle_dysfunction": 0.5
+    },
+    "Cross Weights": {
+      "physical_discomforts_vision_issues|physical_discomforts_muscle_dysfunction": 1.4,
+      "diet_type_vegan_diet|chronic_illness": 1.3,
+      "vision_issues|fatigue": 1.2,
+      "vegan_diet|muscle_dysfunction": 1.2,
+      "chronic_illness|fatigue": 1.1
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Carnitine",
+    "Common Symptoms": [
+      "Muscle weakness",
+      "Fatigue",
+      "Hypoglycemia"
+    ],
+    "High Risk Factors": [
+      "Genetic disorder",
+      "Kidney dialysis"
+    ],
+    "Relevant Questions": [
+      "medical_history",
+      "diet_type"
+    ],
+    "Suggested Foods": [
+      "Beef",
+      "Pork",
+      "Chicken",
+      "Fish",
+      "Milk"
+    ],
+    "Weighted Conditions": {
+      "diet_type_genetic_disorder": 1.0,
+      "diet_type_kidney_dialysis": 0.8
+    },
+    "Cross Weights": {
+      "medical_history_genetic_disorder|medical_history_kidney_dialysis": 1.7,
+      "muscle_weakness|hypoglycemia": 1.5,
+      "genetic_disorder|fatigue": 1.4,
+      "kidney_dialysis|muscle_weakness": 1.3,
+      "fatigue|hypoglycemia": 1.2
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Lutein",
+    "Common Symptoms": [
+      "Poor night vision",
+      "Eye strain"
+    ],
+    "High Risk Factors": [
+      "Low vegetable intake",
+      "Screen overuse"
+    ],
+    "Relevant Questions": [
+      "vegetable_intake",
+      "eye_health"
+    ],
+    "Suggested Foods": [
+      "Kale",
+      "Spinach",
+      "Corn",
+      "Egg yolks"
+    ],
+    "Weighted Conditions": {
+      "eye_health_low_vegetable_intake": 0.5,
+      "eye_health_screen_overuse": 0.3
+    },
+    "Cross Weights": {
+      "physical_discomforts_poor_night_vision|physical_discomforts_eye_strain": 1.4,
+      "low_vegetable_intake|screen_overuse": 1.3,
+      "vegetable_intake|poor_night_vision": 1.2,
+      "screen_overuse|eye_strain": 1.2,
+      "poor_night_vision|eye_strain": 1.3
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Zeaxanthin",
+    "Common Symptoms": [
+      "Blurry vision",
+      "Eye fatigue"
+    ],
+    "High Risk Factors": [
+      "Aging",
+      "Low fruit/veg intake"
+    ],
+    "Relevant Questions": [
+      "age",
+      "fruit_intake",
+      "eye_health"
+    ],
+    "Suggested Foods": [
+      "Orange peppers",
+      "Corn",
+      "Spinach",
+      "Egg yolks"
+    ],
+    "Weighted Conditions": {
+      "age_aging": 0.4,
+      "age_low_fruit/veg_intake": 0.5,
+      "eye_health_aging": 0.4,
+      "eye_health_low_fruit/veg_intake": 0.5
+    },
+    "Cross Weights": {
+      "physical_discomforts_blurry_vision|physical_discomforts_eye_fatigue": 1.3,
+      "age_aging|low_fruit/veg_intake": 1.2,
+      "aging|blurry_vision": 1.2,
+      "low_fruit/veg_intake|eye_fatigue": 1.3,
+      "aging|eye_fatigue": 1.1
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Beta-Carotene",
+    "Common Symptoms": [
+      "Dry skin",
+      "Poor immune function",
+      "Vision problems"
+    ],
+    "High Risk Factors": [
+      "Smokers",
+      "Poor diet",
+      "Malabsorption"
+    ],
+    "Relevant Questions": [
+      "smoking",
+      "diet_type",
+      "immune_health"
+    ],
+    "Suggested Foods": [
+      "Carrots",
+      "Sweet potatoes",
+      "Pumpkins",
+      "Spinach"
+    ],
+    "Weighted Conditions": {
+      "diet_type_smokers": 0.5,
+      "diet_type_poor_diet": 0.7,
+      "diet_type_malabsorption": 0.8,
+      "immune_health_smokers": 0.5,
+      "immune_health_poor_diet": 0.7,
+      "immune_health_malabsorption": 0.8
+    },
+    "Cross Weights": {
+      "physical_discomforts_dry_skin|physical_discomforts_poor_immune_function": 1.4,
+      "poor_diet|malabsorption": 1.5,
+      "smokers|poor_immune_function": 1.3,
+      "diet_type_poor_diet|dry_skin": 1.3,
+      "malabsorption|vision_problems": 1.4
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "CoQ10",
+    "Common Symptoms": [
+      "Fatigue",
+      "Muscle weakness",
+      "Heart issues"
+    ],
+    "High Risk Factors": [
+      "Statin use",
+      "Aging",
+      "Heart conditions"
+    ],
+    "Relevant Questions": [
+      "medication_use",
+      "age",
+      "physical_discomforts"
+    ],
+    "Suggested Foods": [
+      "Organ meats",
+      "Fatty fish",
+      "Spinach",
+      "Broccoli"
+    ],
+    "Weighted Conditions": {
+      "medication_use_statin": 0.8,
+      "medication_use_aging": 0.6,
+      "medication_use_heart_conditions": 0.6,
+      "age_statin_use": 0.8,
+      "age_aging": 0.6,
+      "age_heart_conditions": 0.6,
+      "physical_discomforts_fatigue": 0.6,
+      "physical_discomforts_muscle_weakness": 0.7,
+      "physical_discomforts_heart_issues": 0.6
+    },
+    "Cross Weights": {
+      "physical_discomforts_fatigue|physical_discomforts_muscle_weakness": 1.5,
+      "statin_use|physical_discomforts_muscle_weakness": 1.6,
+      "heart_conditions|physical_discomforts_heart_issues": 1.5,
+      "aging|fatigue": 1.3,
+      "statin_use|heart_issues": 1.4
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Inositol",
+    "Common Symptoms": [
+      "Anxiety",
+      "PCOS symptoms",
+      "Sleep trouble"
+    ],
+    "High Risk Factors": [
+      "PCOS",
+      "Insulin resistance"
+    ],
+    "Relevant Questions": [
+      "mental_health",
+      "sleep_quality",
+      "glucose_level"
+    ],
+    "Suggested Foods": [
+      "Citrus fruits",
+      "Beans",
+      "Whole grains",
+      "Nuts"
+    ],
+    "Weighted Conditions": {
+      "mental_health_pcos": 0.6,
+      "mental_health_insulin_resistance": 0.5,
+      "sleep_quality_pcos": 0.6,
+      "sleep_quality_insulin_resistance": 0.5
+    },
+    "Cross Weights": {
+      "physical_discomforts_anxiety|physical_discomforts_sleep_trouble": 1.3,
+      "pcos|insulin_resistance": 1.4,
+      "pcos|physical_discomforts_sleep_trouble": 1.3,
+      "insulin_resistance|sleep_trouble": 1.2,
+      "anxiety|pcos": 1.2
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Lycopene",
+    "Common Symptoms": [
+      "Poor prostate health",
+      "Oxidative stress"
+    ],
+    "High Risk Factors": [
+      "Low tomato intake",
+      "Male sex"
+    ],
+    "Relevant Questions": [
+      "biological_sex",
+      "diet_type"
+    ],
+    "Suggested Foods": [
+      "Tomatoes",
+      "Watermelon",
+      "Grapefruit",
+      "Papaya"
+    ],
+    "Weighted Conditions": {
+      "biological_sex_low_tomato_intake": 0.6,
+      "biological_sex_male": 0.5,
+      "diet_type_low_tomato_intake": 0.6,
+      "diet_type_male_sex": 0.5
+    },
+    "Cross Weights": {
+      "physical_discomforts_poor_prostate_health|physical_discomforts_oxidative_stress": 1.4,
+      "low_tomato_intake|male_sex": 1.3,
+      "male_sex|poor_prostate_health": 1.4,
+      "low_tomato_intake|oxidative_stress": 1.2,
+      "male_sex|oxidative_stress": 1.2
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Boron",
+    "Common Symptoms": [
+      "Joint discomfort",
+      "Low testosterone",
+      "Cognitive issues"
+    ],
+    "High Risk Factors": [
+      "Low fruit intake",
+      "Aging"
+    ],
+    "Relevant Questions": [
+      "age",
+      "fruit_intake",
+      "physical_discomforts"
+    ],
+    "Suggested Foods": [
+      "Raisins",
+      "Prunes",
+      "Avocados",
+      "Nuts"
+    ],
+    "Weighted Conditions": {
+      "age_low_fruit_intake": 0.6,
+      "age_aging": 0.4,
+      "physical_discomforts_joint_discomfort": 0.8,
+      "physical_discomforts_low_testosterone": 0.8,
+      "physical_discomforts_cognitive_issues": 0.4
+    },
+    "Cross Weights": {
+      "physical_discomforts_joint_discomfort|physical_discomforts_low_testosterone": 1.4,
+      "low_fruit_intake|physical_discomforts_cognitive_issues": 1.3,
+      "aging|joint_discomfort": 1.2,
+      "low_fruit_intake|low_testosterone": 1.2,
+      "aging|cognitive_issues": 1.1
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Silicon",
+    "Common Symptoms": [
+      "Poor nail and hair health",
+      "Joint pain"
+    ],
+    "High Risk Factors": [
+      "Aging",
+      "Poor diet"
+    ],
+    "Relevant Questions": [
+      "age",
+      "diet_type",
+      "hair_nail_health"
+    ],
+    "Suggested Foods": [
+      "Bananas",
+      "Green beans",
+      "Beer",
+      "Whole grains"
+    ],
+    "Weighted Conditions": {
+      "age_aging": 0.5,
+      "age_poor_diet": 0.6,
+      "diet_type_aging": 0.5,
+      "diet_type_poor_diet": 0.5,
+      "hair_nail_health_aging": 0.5,
+      "hair_nail_health_poor_diet": 0.6
+    },
+    "Cross Weights": {
+      "physical_discomforts_poor_nail_and_hair_health|physical_discomforts_joint_pain": 1.3,
+      "aging|poor_diet": 1.4,
+      "poor_diet|joint_pain": 1.2,
+      "aging|poor_nail_and_hair_health": 1.2,
+      "poor_diet|poor_nail_and_hair_health": 1.3
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  },
+  {
+    "Deficiency": "Chloride",
+    "Common Symptoms": [
+      "Muscle spasms",
+      "Fatigue",
+      "Dehydration"
+    ],
+    "High Risk Factors": [
+      "Vomiting",
+      "Dehydration",
+      "Diuretic use"
+    ],
+    "Relevant Questions": [
+      "hydration",
+      "medication_use"
+    ],
+    "Suggested Foods": [
+      "Table salt",
+      "Seaweed",
+      "Rye",
+      "Celery"
+    ],
+    "Weighted Conditions": {
+      "hydration_vomiting": 0.9,
+      "hydration_dehydration": 0.7,
+      "hydration_diuretic_use": 0.8,
+      "medication_use_vomiting": 0.9,
+      "medication_use_dehydration": 0.7,
+      "medication_use_diuretic": 0.8
+    },
+    "Cross Weights": {
+      "physical_discomforts_muscle_spasms|physical_discomforts_dehydration": 1.4,
+      "hydration_vomiting|hydration_dehydration": 1.6,
+      "diuretic_use|physical_discomforts_fatigue": 1.3,
+      "vomiting|muscle_spasms": 1.5,
+      "dehydration|diuretic_use": 1.4
+    },
+    "Suppression Conditions": {},
+    "Suppressive Conditions": {}
+  }
+]

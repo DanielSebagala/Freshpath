@@ -1,0 +1,42 @@
+[
+  {
+    "tokens": ["diet_type_vegetarian_diet", "oyster_consumption_never", "physical_discomforts_slow_wound_healing"],
+    "label": 1
+  },
+  {
+    "tokens": ["diet_type_vegan_diet", "chronic_diarrhea_yes", "physical_discomforts_taste_smell_changes"],
+    "label": 1
+  },
+  {
+    "tokens": ["oyster_consumption_weekly", "red_meat_frequency_daily", "supplement_zinc"],
+    "label": 0
+  },
+  {
+    "tokens": ["pregnancy_status_current", "biological_sex_female", "physical_discomforts_hair_loss"],
+    "label": 1
+  },
+  {
+    "tokens": ["lactation_current", "phytate_rich_diet_daily", "physical_discomforts_frequent_infections"],
+    "label": 1
+  },
+  {
+    "tokens": ["alcohol_use_heavy", "chronic_diarrhea_yes", "celiac_or_ibd_yes"],
+    "label": 1
+  },
+  {
+    "tokens": ["oyster_consumption_daily", "red_meat_frequency_daily", "age_66_plus"],
+    "label": 0
+  },
+  {
+    "tokens": ["diet_type_vegetarian_diet", "phytate_rich_diet_daily", "physical_discomforts_skin_problems"],
+    "label": 1
+  },
+  {
+    "tokens": ["supplement_zinc", "oyster_consumption_weekly", "biological_sex_male"],
+    "label": 0
+  },
+  {
+    "tokens": ["celiac_or_ibd_yes", "alcohol_use_heavy", "physical_discomforts_slow_wound_healing"],
+    "label": 1
+  }
+]

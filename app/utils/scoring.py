@@ -1,0 +1,217 @@
+# app/utils/scoring.py
+
+from __future__ import annotations
+import os
+import json
+import math
+from typing import Dict, Any, Tuple, List, Set, Optional
+import numpy as np
+
+# Import the normalization utilities we use everywhere
+try:
+    from app.utils.vectorize import norm_token, answers_to_tokens
+    from app.utils.compute_lr import apply_likelihoods
+    from app.utils.context import get_prevalence_prior
+    from app.utils.case_boosting import boost_from_cases
+except Exception:
+    # fallback imports for flat structure
+    from utils.vectorize import norm_token, answers_to_tokens
+    from utils.compute_lr import apply_likelihoods
+    from utils.context import get_prevalence_prior
+    from utils.case_boosting import boost_from_cases
+
+# ============= Main scoring pipeline ==============
+
+def score_single_nutrient(
+    nutrient: str,
+    user_tokens: List[str],
+    context: Dict[str, Any],
+    user_demo: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Main single-nutrient scoring function.
+    Returns: {"deficiency_probability": float, "details": {...}}
+    """
+    
+    # Get basic prevalence prior
+    prior = get_prevalence_prior(nutrient, user_demo)
+    prior_odds = prior / (1.0 - prior)
+    
+    # Get LR map for this nutrient
+    lr_map = context.get("lr_maps", {}).get(nutrient, {})
+    if not lr_map:
+        return {
+            "deficiency_probability": prior,
+            "details": {
+                "prior": prior,
+                "no_lr_map": True,
+                "final_probability": prior,
+            }
+        }
+    
+    # Apply basic likelihood computation
+    lr_result = apply_likelihoods(user_tokens, lr_map)
+    log_lr_sum = lr_result.get("log_lr_sum", 0.0)
+    
+    # Get nutrient-specific weights/suppressions from backend deficiency data
+    nutrient_def = None
+    for d in context.get("deficiencies", []):
+        if d.get("Deficiency", "").lower() == nutrient.lower():
+            nutrient_def = d
+            break
+    
+    if nutrient_def:
+        # Apply weighted conditions
+        weight_score = _apply_weighted_conditions(user_tokens, nutrient_def.get("Weighted Conditions", {}))
+        
+        # Apply suppressions
+        supp_score = _apply_suppressions(user_tokens, nutrient_def.get("Suppression Conditions", {}))
+        
+        # Apply cross weights (interactions)
+        cross_score = _apply_cross_weights(user_tokens, nutrient_def.get("Cross Weights", {}))
+        
+        # Apply cross amplifiers
+        amp_score = _apply_cross_amplifiers(user_tokens, nutrient_def.get("Cross Amplifiers", {}))
+        
+        # Combine scores with the LR result
+        log_lr_sum += weight_score + cross_score + amp_score - supp_score
+    
+    # Apply case-based boosting if available
+    case_matrix = context.get("case_mats", {}).get(nutrient)
+    vocab = context.get("vocab", {})
+    idf_map = context.get("idf_map", {})
+    
+    boost_factor = 1.0
+    if case_matrix is not None and not case_matrix.empty and vocab and idf_map:
+        try:
+            boost_factor = boost_from_cases(
+                user_tokens,
+                case_matrix,
+                vocab,
+                idf_map,
+                floor=0.8,
+                ceil=1.2
+            )
+        except Exception as e:
+            print(f"Case boosting failed for {nutrient}: {e}")
+    
+    # Combine everything
+    final_log_odds = math.log(prior_odds) + log_lr_sum + math.log(boost_factor)
+    final_odds = math.exp(final_log_odds)
+    final_prob = final_odds / (1.0 + final_odds)
+    
+    # Cap at reasonable bounds
+    final_prob = max(0.01, min(0.99, final_prob))
+    
+    return {
+        "deficiency_probability": final_prob,
+        "details": {
+            "prior": prior,
+            "lr_matches": lr_result.get("matches", []),
+            "log_lr_sum": log_lr_sum,
+            "boost_factor": boost_factor,
+            "final_probability": final_prob,
+            "weight_score": weight_score if 'weight_score' in locals() else 0,
+            "suppression_score": supp_score if 'supp_score' in locals() else 0,
+            "cross_score": cross_score if 'cross_score' in locals() else 0,
+            "amplifier_score": amp_score if 'amp_score' in locals() else 0,
+        }
+    }
+
+
+def _apply_weighted_conditions(tokens: List[str], weighted_conditions: Dict[str, float]) -> float:
+    """Apply weights from backend Weighted Conditions."""
+    score = 0.0
+    token_set = {norm_token(t) for t in tokens}
+    
+    for condition, weight in weighted_conditions.items():
+        condition_norm = norm_token(condition)
+        if condition_norm in token_set:
+            score += math.log(max(weight, 0.01))
+    
+    return score
+
+
+def _apply_suppressions(tokens: List[str], suppression_conditions: Dict[str, float]) -> float:
+    """Apply suppressions from backend Suppression Conditions."""
+    score = 0.0
+    token_set = {norm_token(t) for t in tokens}
+    
+    for condition, weight in suppression_conditions.items():
+        condition_norm = norm_token(condition)
+        if condition_norm in token_set:
+            score += math.log(max(weight, 0.01))
+    
+    return score
+
+
+def _apply_cross_weights(tokens: List[str], cross_weights: Dict[str, float]) -> float:
+    """Apply cross-interaction weights."""
+    score = 0.0
+    token_set = {norm_token(t) for t in tokens}
+    
+    for pair, weight in cross_weights.items():
+        if "|" in pair:
+            token_a, token_b = pair.split("|", 1)
+            token_a_norm = norm_token(token_a)
+            token_b_norm = norm_token(token_b)
+            
+            if token_a_norm in token_set and token_b_norm in token_set:
+                score += math.log(max(weight, 0.01))
+    
+    return score
+
+
+def _apply_cross_amplifiers(tokens: List[str], cross_amplifiers: Dict[str, float]) -> float:
+    """Apply cross-amplification effects."""
+    score = 0.0
+    token_set = {norm_token(t) for t in tokens}
+    
+    for pair, weight in cross_amplifiers.items():
+        if "|" in pair:
+            token_a, token_b = pair.split("|", 1)
+            token_a_norm = norm_token(token_a)
+            token_b_norm = norm_token(token_b)
+            
+            if token_a_norm in token_set and token_b_norm in token_set:
+                score += math.log(max(weight, 0.01))
+    
+    return score
+
+
+def score_all_nutrients(
+    user_answers: Dict[str, Any],
+    context: Dict[str, Any],
+    nutrients: List[str] = ["Iron", "Zinc"]
+) -> Dict[str, Any]:
+    """
+    Score all requested nutrients from user answers.
+    Returns results dict with scores for each nutrient.
+    """
+    # Convert answers to tokens
+    user_tokens = answers_to_tokens(user_answers)
+    
+    # Extract basic demographics for priors
+    user_demo = {
+        "sex": user_answers.get("biological_sex"),
+        "age": user_answers.get("age"),
+    }
+    
+    results = {}
+    
+    for nutrient in nutrients:
+        try:
+            result = score_single_nutrient(nutrient, user_tokens, context, user_demo)
+            results[nutrient] = result
+        except Exception as e:
+            print(f"Error scoring {nutrient}: {e}")
+            results[nutrient] = {
+                "deficiency_probability": 0.1,
+                "details": {"error": str(e)}
+            }
+    
+    return {
+        "scores": results,
+        "user_tokens": user_tokens,
+        "processed_answers": len(user_answers),
+    }

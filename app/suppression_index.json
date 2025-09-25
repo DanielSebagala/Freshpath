@@ -1,0 +1,36 @@
+{
+  "iron": {
+    "supplement_iron": 0.25,
+    "red_meat_frequency_daily": 0.55,
+    "biological_sex_male": 0.45,
+    "age_66_plus": 0.65,
+    "vitamin_c_supplementation": 0.75,
+    "iron_rich_foods_daily": 0.60
+  },
+  "zinc": {
+    "supplement_zinc": 0.35,
+    "oyster_consumption_weekly": 0.45,
+    "oyster_consumption_daily": 0.25,
+    "red_meat_frequency_daily": 0.65,
+    "age_66_plus": 0.75,
+    "zinc_rich_foods_daily": 0.55
+  },
+  "b12": {
+    "supplement_b12": 0.15,
+    "animal_products_daily": 0.50,
+    "fortified_foods_daily": 0.60,
+    "age_66_plus": 0.70
+  },
+  "d": {
+    "supplement_vitamin_d": 0.20,
+    "sun_exposure_adequate": 0.65,
+    "fortified_foods_daily": 0.55,
+    "fatty_fish_weekly": 0.70
+  },
+  "magnesium": {
+    "supplement_magnesium": 0.30,
+    "leafy_greens_daily": 0.60,
+    "nuts_seeds_daily": 0.55,
+    "whole_grains_daily": 0.50
+  }
+}

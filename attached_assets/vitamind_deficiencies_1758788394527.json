@@ -1,0 +1,785 @@
+[
+    {
+      "deficient": true,
+      "physical_discomforts_bone_pain": true,
+      "physical_discomforts_muscle_weakness": true,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": true,
+      "demographics": {
+        "age": 40,
+        "sex": "Male",
+        "region": "UK"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": true
+      },
+      "lab_values": {
+        "serum_25OHD": 5.0,
+        "calcium": 8.5
+      },
+      "timestamp": "2024-04-02"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_bone_pain": true,
+      "physical_discomforts_muscle_weakness": true,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": true,
+      "demographics": {
+        "age": 22,
+        "sex": "Female",
+        "region": "US"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": true,
+        "dark_skin_tone": true,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 10.0,
+        "calcium": 9.0
+      },
+      "timestamp": "2023-12-01"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 45,
+        "sex": "Male",
+        "region": "DE"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": true,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 19.0,
+        "calcium": 9.3
+      },
+      "timestamp": "2025-01-20"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 39,
+        "sex": "Male",
+        "region": "UK"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 25.0,
+        "calcium": 9.4
+      },
+      "timestamp": "2024-09-18"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 42,
+        "sex": "Male",
+        "region": "IN"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 37.0,
+        "calcium": 9.5
+      },
+      "timestamp": "2024-04-25"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_bone_pain": true,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": true,
+      "demographics": {
+        "age": 72,
+        "sex": "Female",
+        "region": "US"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": true,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 10.0,
+        "calcium": 8.9
+      },
+      "timestamp": "2024-07-01"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": true,
+      "physical_discomforts_fatigue": true,
+      "demographics": {
+        "age": 28,
+        "sex": "Male",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": true,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 18.0,
+        "calcium": 9.5
+      },
+      "timestamp": "2024-02-18"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_bone_pain": true,
+      "physical_discomforts_muscle_weakness": true,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": true,
+      "demographics": {
+        "age": 65,
+        "sex": "Male",
+        "region": "PK"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": true,
+        "dark_skin_tone": true,
+        "obesity": true,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 6.0,
+        "calcium": 8.5
+      },
+      "timestamp": "2024-03-21"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": true,
+      "psychological_symptoms_mood_changes": true,
+      "physical_discomforts_fatigue": true,
+      "demographics": {
+        "age": 38,
+        "sex": "Female",
+        "region": "US"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": true,
+        "dark_skin_tone": false,
+        "obesity": true,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 17.0,
+        "calcium": 9.2
+      },
+      "timestamp": "2024-06-11"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": true,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 14,
+        "sex": "Female",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": true,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 30.0,
+        "calcium": 9.5
+      },
+      "timestamp": "2024-03-10"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 78,
+        "sex": "Male",
+        "region": "BR"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 33.0,
+        "calcium": 9.3
+      },
+      "timestamp": "2024-01-05"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_bone_pain": true,
+      "physical_discomforts_muscle_weakness": true,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": true,
+      "demographics": {
+        "age": 52,
+        "sex": "Male",
+        "region": "AE"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": true,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": true
+      },
+      "lab_values": {
+        "serum_25OHD": 14.0,
+        "calcium": 9.2
+      },
+      "timestamp": "2024-08-08"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": true,
+      "psychological_symptoms_mood_changes": true,
+      "physical_discomforts_fatigue": true,
+      "demographics": {
+        "age": 12,
+        "sex": "Female",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": true,
+        "dark_skin_tone": true,
+        "obesity": true,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 15.0,
+        "calcium": 9.0
+      },
+      "timestamp": "2024-07-22"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_bone_pain": true,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 53,
+        "sex": "Female",
+        "region": "US"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": false,
+        "obesity": true,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 28.0,
+        "calcium": 9.4
+      },
+      "timestamp": "2023-07-14"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 17,
+        "sex": "Male",
+        "region": "Rural"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 40.0,
+        "calcium": 9.8
+      },
+      "timestamp": "2024-06-01"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 26,
+        "sex": "Female",
+        "region": "AU"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": false,
+        "obesity": true,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 30.0,
+        "calcium": 9.5
+      },
+      "timestamp": "2025-05-05"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": true,
+      "psychological_symptoms_mood_changes": true,
+      "physical_discomforts_fatigue": true,
+      "demographics": {
+        "age": 17,
+        "sex": "Female",
+        "region": "SA"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": true,
+        "dark_skin_tone": true,
+        "obesity": true,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 7.0,
+        "calcium": 8.8
+      },
+      "timestamp": "2025-03-15"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_bone_pain": true,
+      "physical_discomforts_muscle_weakness": true,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": true,
+      "demographics": {
+        "age": 32,
+        "sex": "Female",
+        "region": "CA"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": true
+      },
+      "lab_values": {
+        "serum_25OHD": 10.0,
+        "calcium": 8.9
+      },
+      "timestamp": "2024-05-19"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 36,
+        "sex": "Female",
+        "region": "US"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": true
+      },
+      "lab_values": {
+        "serum_25OHD": 34.0,
+        "calcium": 9.1
+      },
+      "timestamp": "2024-05-01"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 62,
+        "sex": "Female",
+        "region": "GR"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 34.0,
+        "calcium": 9.6
+      },
+      "timestamp": "2024-11-01"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 27,
+        "sex": "Male",
+        "region": "NG"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": true,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 38.0,
+        "calcium": 9.6
+      },
+      "timestamp": "2023-11-30"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_bone_pain": true,
+      "physical_discomforts_muscle_weakness": true,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": true,
+      "demographics": {
+        "age": 68,
+        "sex": "Female",
+        "region": "TR"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": true,
+        "dark_skin_tone": false,
+        "obesity": true,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 9.0,
+        "calcium": 8.7
+      },
+      "timestamp": "2023-10-09"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 8,
+        "sex": "Female",
+        "region": "Rural"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 32.0,
+        "calcium": 9.8
+      },
+      "timestamp": "2024-11-12"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_bone_pain": true,
+      "physical_discomforts_muscle_weakness": true,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": true,
+      "demographics": {
+        "age": 8,
+        "sex": "Male",
+        "region": "UK"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": true,
+        "dark_skin_tone": true,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 8.0,
+        "calcium": 8.4
+      },
+      "timestamp": "2024-11-10"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 49,
+        "sex": "Male",
+        "region": "AU"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 50.0,
+        "calcium": 10.2
+      },
+      "timestamp": "2025-01-10"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 57,
+        "sex": "Male",
+        "region": "US"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": true,
+        "obesity": true,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 21.0,
+        "calcium": 9.1
+      },
+      "timestamp": "2024-08-28"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 70,
+        "sex": "Male",
+        "region": "NG"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 25.0,
+        "calcium": 9.0
+      },
+      "timestamp": "2023-12-20"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_bone_pain": true,
+      "physical_discomforts_muscle_weakness": true,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": true,
+      "demographics": {
+        "age": 55,
+        "sex": "Female",
+        "region": "US"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": true,
+        "dark_skin_tone": true,
+        "obesity": true,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 8.0,
+        "calcium": 8.6
+      },
+      "timestamp": "2023-11-14"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": true,
+      "psychological_symptoms_mood_changes": true,
+      "physical_discomforts_fatigue": true,
+      "demographics": {
+        "age": 30,
+        "sex": "Female",
+        "region": "LB"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": true,
+        "dark_skin_tone": true,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 11.0,
+        "calcium": 9.2
+      },
+      "timestamp": "2024-09-05"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 10,
+        "sex": "Male",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": true,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 24.0,
+        "calcium": 9.6
+      },
+      "timestamp": "2024-07-20"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 75,
+        "sex": "Female",
+        "region": "IT"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 30.0,
+        "calcium": 9.5
+      },
+      "timestamp": "2024-07-30"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": true,
+      "physical_discomforts_fatigue": true,
+      "demographics": {
+        "age": 29,
+        "sex": "Female",
+        "region": "US"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": true,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 15.0,
+        "calcium": 9.3
+      },
+      "timestamp": "2024-10-30"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_bone_pain": true,
+      "physical_discomforts_muscle_weakness": true,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": true,
+      "demographics": {
+        "age": 46,
+        "sex": "Male",
+        "region": "ZA"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": true,
+        "dark_skin_tone": true,
+        "obesity": true,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 18.0,
+        "calcium": 9.4
+      },
+      "timestamp": "2023-09-23"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_bone_pain": false,
+      "physical_discomforts_muscle_weakness": false,
+      "psychological_symptoms_mood_changes": false,
+      "physical_discomforts_fatigue": false,
+      "demographics": {
+        "age": 50,
+        "sex": "Male",
+        "region": "JP"
+      },
+      "risk_factors": {
+        "limited_sun_exposure": false,
+        "dark_skin_tone": false,
+        "obesity": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_25OHD": 40.0,
+        "calcium": 9.7
+      },
+      "timestamp": "2023-09-10"
+    }
+  ]
+  

@@ -1,0 +1,16 @@
+{
+  "multivitamin": [
+  { "nutrient": "Iron", "weight": 0.8 },
+  { "nutrient": "Zinc", "weight": 0.7 }
+],
+"zinc": [
+  { "nutrient": "Zinc", "weight": 1.0 }
+],
+
+  "prenatal": [
+    { "nutrient": "Iron", "weight": 0.8 },
+    { "nutrient": "Folate (B9)", "weight": 0.8 },
+    { "nutrient": "Vitamin D", "weight": 0.5 },
+    { "nutrient": "Zinc", "weight": 0.7 }
+  ]
+}

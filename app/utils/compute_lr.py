@@ -1,0 +1,237 @@
+# app/utils/compute_lr.py
+
+from __future__ import annotations
+import math
+from typing import Dict, Any, Iterable, Tuple, List, Set
+from utils.vectorize import norm_token  # fallback if flat
+
+# Optional: group caps here (or do them in scoring.py—pick one place)
+CORRELATED_GROUPS = {
+    "iron": {
+        "menstrual": {
+            "features": [
+                "menses_flow_heavy", "menses_duration_days_7plus",
+                "postpartum_12mo_yes", "pregnancy_status_current"
+            ],
+            "max_log_lr": 1.1
+        },
+        "diet": {
+            "features": [
+                "diet_type_vegetarian_diet", "red_meat_frequency_never",
+                "tea_with_meals_daily", "tea_with_meals_weekly"
+            ],
+            "max_log_lr": 1.0
+        },
+    },
+    "zinc": {
+        "malabsorption": {
+            "features": [
+                "celiac_or_ibd_yes", "chronic_diarrhea_yes", "bariatric_surgery_yes"
+            ],
+            "max_log_lr": 1.1
+        },
+        "diet": {
+            "features": [
+                "diet_type_vegetarian_diet", "phytate_rich_diet_daily",
+                "red_meat_frequency_never"
+            ],
+            "max_log_lr": 1.0
+        },
+        "alcohol_preg": {
+            "features": ["alcohol_use_heavy", "pregnancy_status_current"],
+            "max_log_lr": 0.8
+        }
+    }
+}
+
+def _get_lr_value(v: Any) -> float:
+    if isinstance(v, dict):
+        return float(v.get("lr_pos", v.get("lr", 1.0)))
+    return float(v)
+
+def _apply_group_caps(nutrient: str, feature_to_lr: Dict[str, float]) -> List[float]:
+    """Return list of LRs after correlated-group caps."""
+    lrs_out: List[float] = []
+    used: Set[str] = set()
+    groups = CORRELATED_GROUPS.get(nutrient.lower(), {})
+    for g in groups.values():
+        feats = g["features"]
+        cap = float(g["max_log_lr"])
+        logs: List[float] = []
+        for f in feats:
+            if f in feature_to_lr and f not in used:
+                v = max(feature_to_lr[f], 1e-6)
+                logs.append(math.log(v))
+                used.add(f)
+        if logs:
+            capped = max(-cap, min(cap, sum(logs)))
+            lrs_out.append(math.exp(capped))
+    # pass-through
+    for f, lr in feature_to_lr.items():
+        if f not in used:
+            lrs_out.append(max(lr, 1e-6))
+    return lrs_out
+
+
+
+try:
+    # use the same normalizer everywhere
+    from app.utils.vectorize import norm_token
+except Exception:
+    def norm_token(s):  # ultra-safe fallback
+        import re
+        if s is None: return ""
+        s = str(s).strip().lower()
+        s = s.replace("–","-").replace("—","-")
+        s = re.sub(r"\s+","_",s)
+        s = s.replace("/", "_").replace("-", "_")
+        s = re.sub(r"[()'']", "", s)
+        s = re.sub(r"[^a-z0-9_|]", "_", s)
+        s = re.sub(r"_+", "_", s).strip("_")
+        return s
+
+# --- common alias bridge for Iron/Zinc survey ↔ LR map ---
+ALIASES: Dict[str, str] = {
+    # diet patterns
+    "vegetarian": "diet_type_vegetarian_diet",
+    "vegan": "diet_type_vegan_diet",
+    # meat
+    "red_meat_never": "red_meat_frequency_never",
+    "red_meat_rarely": "red_meat_frequency_rarely",
+    # absorption inhibitors / enhancers
+    "tea_with_meals_daily": "tea_with_meals_daily",
+    # GI/conditions
+    "celiac_ibd_yes": "celiac_or_ibd_yes",
+    "ibd_or_celiac_yes": "celiac_or_ibd_yes",
+    "diarrhea_chronic_yes": "chronic_diarrhea_yes",
+    # zinc-specific
+    "oyster_intake_never": "oyster_consumption_never",
+    "oyster_use_never": "oyster_consumption_never",
+    # alcohol
+    "alcohol_heavy": "alcohol_use_heavy",
+    # pregnancy / lactation
+    "pregnant_current": "pregnancy_status_current",
+    "pregnancy_current": "pregnancy_status_current",
+    "lactating_current": "lactation_current",
+    # ppi
+    "ppi_yes": "ppi_use_yes",
+}
+
+def _normalize_lr_map(lr_map: Dict[str, Any]) -> Dict[str, Dict[str, float]]:
+    """
+    Normalize LR map keys and unify values to dicts with lr_pos/lr_neg (if present).
+    Accepts values as float or {"lr_pos":..,"lr_neg":..}.
+    """
+    out: Dict[str, Dict[str, float]] = {}
+    for k, v in (lr_map or {}).items():
+        nk = norm_token(k)
+        if isinstance(v, dict):
+            lp = float(v.get("lr_pos", v.get("lr", 1.0)))
+            ln = float(v.get("lr_neg", 1.0))
+        else:
+            lp = float(v)
+            ln = 1.0
+        out[nk] = {"lr_pos": max(lp, 1e-6), "lr_neg": max(ln, 1e-6)}
+    return out
+
+def _expand_user_tokens(user_tokens: Iterable[str]) -> Set[str]:
+    """
+    Normalize user tokens and add alias-mapped equivalents. Also keep base prefixes,
+    e.g., 'red_meat_frequency_never' will imply base 'red_meat_frequency'.
+    """
+    normed: Set[str] = set()
+    for t in (user_tokens or []):
+        nt = norm_token(t)
+        if not nt: 
+            continue
+        normed.add(nt)
+        # base prefix (up to last '_') to enable prefix matches
+        if "_" in nt:
+            base = nt.rsplit("_", 1)[0]
+            normed.add(base)
+        # alias reverse mapping support (if user has target, also add alias key)
+        for src, dst in ALIASES.items():
+            if nt == dst:
+                normed.add(src)
+    # also add forward alias mapping
+    for src, dst in ALIASES.items():
+        if dst in normed:
+            normed.add(src)
+        if src in normed:
+            normed.add(dst)
+    return normed
+
+def _match_key_to_token(lr_key: str, tokens: Set[str]) -> str | None:
+    """
+    Try to match a normalized LR key to one of the user's tokens.
+    Supports:
+      - exact match
+      - A|B alternatives
+      - '*' wildcard suffix (prefix match)
+      - base-prefix match (if lr_key is a category like 'red_meat_frequency')
+    Returns the matched user token (string) or None.
+    """
+    # alternatives: a|b|c
+    if "|" in lr_key:
+        for part in lr_key.split("|"):
+            m = _match_key_to_token(part.strip(), tokens)
+            if m: return m
+        return None
+
+    key = lr_key.strip()
+    # wildcard "prefix_*"
+    if key.endswith("*"):
+        pref = key[:-1]
+        for t in tokens:
+            if t.startswith(pref):
+                return t
+        return None
+
+    # exact
+    if key in tokens:
+        return key
+
+    # base-prefix match: if key is a base like "red_meat_frequency"
+    # match any token that starts with "red_meat_frequency_"
+    pref = key + "_"
+    for t in tokens:
+        if t.startswith(pref):
+            return t
+
+    return None
+
+def apply_likelihoods(user_tokens: Iterable[str], lr_map: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Apply LR+ (presence) given survey-only tokens.
+    Returns a dict with:
+      - active_count
+      - log_lr_sum
+      - matches: [{"token": <user_token>, "lr": <float>, "key": <lr_key>}...]
+    """
+    # normalize sides
+    user_tok = _expand_user_tokens(user_tokens)
+    lr_norm = _normalize_lr_map(lr_map)
+
+    log_lr_sum = 0.0
+    matches: List[Dict[str, Any]] = []
+
+    for raw_key, lrpair in lr_norm.items():
+        # allow aliasing on the LR key too
+        key = norm_token(raw_key)
+        if key in ALIASES:
+            key = norm_token(ALIASES[key])
+
+        found = _match_key_to_token(key, user_tok)
+        if not found:
+            continue
+
+        lr = float(lrpair.get("lr_pos", 1.0))
+        lr = max(lr, 1e-6)
+        log_lr_sum += math.log(lr)
+        matches.append({"token": found, "lr": lr, "key": raw_key})
+
+    return {
+        "active_count": len(matches),
+        "log_lr_sum": log_lr_sum,
+        "matches": matches,
+    }

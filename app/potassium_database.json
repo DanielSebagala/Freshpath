@@ -1,0 +1,34 @@
+[
+  {
+    "tokens": ["diet_type_processed_foods", "sodium_intake_high", "physical_discomforts_muscle_weakness"],
+    "label": 1
+  },
+  {
+    "tokens": ["fruits_intake_low", "vegetables_intake_low", "physical_discomforts_fatigue"],
+    "label": 1
+  },
+  {
+    "tokens": ["bananas_daily", "leafy_greens_daily", "avocado_weekly"],
+    "label": 0
+  },
+  {
+    "tokens": ["medication_diuretics", "chronic_diseases_hypertension", "physical_discomforts_irregular_heartbeat"],
+    "label": 1
+  },
+  {
+    "tokens": ["sweet_potatoes_weekly", "spinach_daily", "coconut_water_regular"],
+    "label": 0
+  },
+  {
+    "tokens": ["processed_foods_daily", "fast_food_frequent", "physical_discomforts_muscle_cramps"],
+    "label": 1
+  },
+  {
+    "tokens": ["fruits_daily", "vegetables_daily", "whole_foods_diet"],
+    "label": 0
+  },
+  {
+    "tokens": ["gi_issues_chronic", "medication_laxatives", "physical_discomforts_constipation"],
+    "label": 1
+  }
+]
