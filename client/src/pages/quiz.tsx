@@ -615,6 +615,7 @@ export default function Quiz() {
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [showLoader, setShowLoader] = useState(false);
   const [startRedirect, setStartRedirect] = useState(false);
+  const [analysisResults, setAnalysisResults] = useState<any>(null);
   const [, setLocation] = useLocation();
   const [heightFeet, setHeightFeet] = useState("");
   const [heightInches, setHeightInches] = useState("");
@@ -673,26 +674,27 @@ export default function Quiz() {
   };
 
   useEffect(() => {
-    if (showLoader) {
+    if (showLoader && !analysisResults) {
       const sendFormToBackend = async () => {
         try {
-          await submitQuizMutation.mutateAsync({ responses: form });
+          const result = await submitQuizMutation.mutateAsync({ responses: form });
+          console.log("Analysis result:", result);
+          setAnalysisResults(result);
+          
+          // Show results for a bit, then allow redirect
+          setTimeout(() => setStartRedirect(true), 3000);
+          setTimeout(() => setLocation("/"), 8000);
         } catch (err) {
           console.error("Error sending data to backend:", err);
+          // Still redirect on error after a delay
+          setTimeout(() => setStartRedirect(true), 2500);
+          setTimeout(() => setLocation("/"), 5000);
         }
       };
 
       sendFormToBackend();
-      
-      const timeout = setTimeout(() => setStartRedirect(true), 2500);
-      const redirect = setTimeout(() => setLocation("/"), 5000);
-
-      return () => {
-        clearTimeout(timeout);
-        clearTimeout(redirect);
-      };
     }
-  }, [showLoader, form, setLocation, submitQuizMutation]);
+  }, [showLoader, form, setLocation, submitQuizMutation, analysisResults]);
 
   const renderQuestion = () => {
     if (current.type === "input") {
@@ -802,7 +804,7 @@ export default function Quiz() {
           initial={{ y: 0, opacity: 1 }}
           animate={{ y: startRedirect ? -50 : 0, opacity: startRedirect ? 0 : 1 }}
           transition={{ duration: 1 }}
-          className="flex flex-col items-center"
+          className="flex flex-col items-center max-w-md"
         >
           <motion.div
             className="mb-6"
@@ -811,25 +813,78 @@ export default function Quiz() {
           >
             <img src={freshpathIcon} alt="FreshPath Logo" width={80} height={80} />
           </motion.div>
-          <p className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-6" data-testid="text-loading">
-            Mapping your healthiest route...
-          </p>
-          <div className="relative w-8 h-8">
-            {[...Array(8)].map((_, i) => (
-              <motion.div
-                key={i}
-                className="absolute w-1.5 h-1.5 bg-primary rounded-full"
-                style={{
-                  top: "50%",
-                  left: "50%",
-                  transformOrigin: "0 -12px",
-                  rotate: `${i * 45}deg`,
-                }}
-                animate={{ rotate: [`${i * 45}deg`, `${i * 45 + 360}deg`] }}
-                transition={{ repeat: Infinity, duration: 3, ease: "linear" }}
-              />
-            ))}
-          </div>
+          
+          {!analysisResults ? (
+            <>
+              <p className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-6" data-testid="text-loading">
+                Mapping your healthiest route...
+              </p>
+              <div className="relative w-8 h-8">
+                {[...Array(8)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    className="absolute w-1.5 h-1.5 bg-primary rounded-full"
+                    style={{
+                      top: "50%",
+                      left: "50%",
+                      transformOrigin: "0 -12px",
+                      rotate: `${i * 45}deg`,
+                    }}
+                    animate={{ rotate: [`${i * 45}deg`, `${i * 45 + 360}deg`] }}
+                    transition={{ repeat: Infinity, duration: 3, ease: "linear" }}
+                  />
+                ))}
+              </div>
+            </>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="text-center space-y-6 w-full"
+              data-testid="text-result"
+            >
+              <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-4">
+                Your Nutritional Analysis
+              </h2>
+              
+              {analysisResults.analysis?.scores && (
+                <div className="space-y-4">
+                  {Object.entries(analysisResults.analysis.scores).map(([nutrient, result]: [string, any]) => (
+                    <div key={nutrient} className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
+                      <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-2">
+                        {nutrient} Deficiency
+                      </h3>
+                      <div className="flex items-center space-x-3">
+                        <div className="flex-1">
+                          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                            <div
+                              className={`h-3 rounded-full transition-all duration-1000 ${
+                                result.deficiency_probability > 0.7 ? 'bg-red-500' :
+                                result.deficiency_probability > 0.4 ? 'bg-yellow-500' : 'bg-green-500'
+                              }`}
+                              style={{ width: `${(result.deficiency_probability * 100)}%` }}
+                            />
+                          </div>
+                        </div>
+                        <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                          {(result.deficiency_probability * 100).toFixed(0)}%
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+                        {result.deficiency_probability > 0.7 ? 'High risk' :
+                         result.deficiency_probability > 0.4 ? 'Moderate risk' : 'Low risk'}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+              
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-6">
+                Redirecting to home page...
+              </p>
+            </motion.div>
+          )}
         </motion.div>
       </motion.div>
     );

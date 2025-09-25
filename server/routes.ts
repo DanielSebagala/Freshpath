@@ -4,6 +4,11 @@ import { storage } from "./storage";
 import { insertQuizResponseSchema } from "@shared/schema";
 import { spawn } from "child_process";
 import path from "path";
+import { fileURLToPath } from "url";
+
+// ES module equivalent of __dirname
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Function to run nutritional analysis using Python backend
 async function runNutritionalAnalysis(quizAnswers: any): Promise<any> {
