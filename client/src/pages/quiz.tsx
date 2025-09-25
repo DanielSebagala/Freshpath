@@ -680,18 +680,19 @@ export default function Quiz() {
         try {
           const result = await submitQuizMutation.mutateAsync({ responses: form });
           console.log("Analysis result:", result);
+          console.log("Analysis structure:", JSON.stringify(result, null, 2));
           setAnalysisResults(result);
           
-          // Show results for a bit, then allow redirect
-          setTimeout(() => setStartRedirect(true), 3000);
-          setTimeout(() => setLocation("/"), 8000);
+          // Show results for longer to let user see the analysis
+          setTimeout(() => setStartRedirect(true), 8000);
+          setTimeout(() => setLocation("/"), 15000);
         } catch (err) {
           console.error("Error sending data to backend:", err);
           setAnalysisError(err instanceof Error ? err.message : "Analysis failed. Please try again.");
           
           // Show error for a bit, then allow redirect
-          setTimeout(() => setStartRedirect(true), 3000);
-          setTimeout(() => setLocation("/"), 8000);
+          setTimeout(() => setStartRedirect(true), 5000);
+          setTimeout(() => setLocation("/"), 10000);
         }
       };
 
