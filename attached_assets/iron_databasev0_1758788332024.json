@@ -1,0 +1,144 @@
+[
+  {
+    "deficient": true,
+    "physical_discomforts_fatigue": true,
+    "physical_discomforts_cold_hands_and_feet": true,
+    "physical_discomforts_brittle_nails": true,
+    "cravings_pica": false,
+    "physical_discomforts_pallor": true
+  },
+  {
+    "deficient": true,
+    "physical_discomforts_fatigue": true,
+    "physical_discomforts_cold_hands_and_feet": true,
+    "physical_discomforts_brittle_nails": false,
+    "cravings_pica": false,
+    "physical_discomforts_pallor": true
+  },
+  {
+    "deficient": true,
+    "physical_discomforts_fatigue": true,
+    "physical_discomforts_cold_hands_and_feet": false,
+    "physical_discomforts_brittle_nails": false,
+    "cravings_pica": false,
+    "physical_discomforts_pallor": true
+  },
+  {
+    "deficient": true,
+    "physical_discomforts_fatigue": true,
+    "physical_discomforts_cold_hands_and_feet": false,
+    "physical_discomforts_brittle_nails": false,
+    "cravings_pica": false,
+    "physical_discomforts_pallor": true
+  },
+  {
+    "deficient": true,
+    "physical_discomforts_fatigue": true,
+    "physical_discomforts_cold_hands_and_feet": false,
+    "physical_discomforts_brittle_nails": false,
+    "cravings_pica": false,
+    "physical_discomforts_pallor": true
+  },
+  {
+    "deficient": true,
+    "physical_discomforts_fatigue": true,
+    "physical_discomforts_cold_hands_and_feet": true,
+    "physical_discomforts_brittle_nails": false,
+    "cravings_pica": false,
+    "physical_discomforts_pallor": true
+  },
+  {
+    "deficient": true,
+    "physical_discomforts_fatigue": true,
+    "physical_discomforts_cold_hands_and_feet": false,
+    "physical_discomforts_brittle_nails": false,
+    "cravings_pica": false,
+    "physical_discomforts_pallor": true
+  },
+  {
+    "deficient": true,
+    "physical_discomforts_fatigue": true,
+    "physical_discomforts_cold_hands_and_feet": false,
+    "physical_discomforts_brittle_nails": false,
+    "cravings_pica": false,
+    "physical_discomforts_pallor": true
+  },
+  {
+    "deficient": true,
+    "physical_discomforts_fatigue": true,
+    "physical_discomforts_cold_hands_and_feet": true,
+    "physical_discomforts_brittle_nails": false,
+    "cravings_pica": false,
+    "physical_discomforts_pallor": true
+  },
+  {
+    "deficient": true,
+    "physical_discomforts_fatigue": true,
+    "physical_discomforts_cold_hands_and_feet": false,
+    "physical_discomforts_brittle_nails": false,
+    "cravings_pica": false,
+    "physical_discomforts_pallor": true
+  },
+  {
+    "deficient": true,
+    "physical_discomforts_fatigue": true,
+    "physical_discomforts_cold_hands_and_feet": false,
+    "physical_discomforts_brittle_nails": false,
+    "cravings_pica": false,
+    "physical_discomforts_pallor": true
+  },
+  {
+    "deficient": true,
+    "physical_discomforts_fatigue": true,
+    "physical_discomforts_cold_hands_and_feet": false,
+    "physical_discomforts_brittle_nails": false,
+    "cravings_pica": false,
+    "physical_discomforts_pallor": true
+  },
+
+  {
+    "deficient": false,
+    "physical_discomforts_fatigue": true,
+    "physical_discomforts_cold_hands_and_feet": false,
+    "physical_discomforts_brittle_nails": false,
+    "cravings_pica": false,
+    "physical_discomforts_pallor": true
+  },
+  {
+    "deficient": false,
+    "physical_discomforts_fatigue": true,
+    "physical_discomforts_cold_hands_and_feet": false,
+    "physical_discomforts_brittle_nails": false,
+    "cravings_pica": false,
+    "physical_discomforts_pallor": true
+  },
+  {
+    "deficient": false,
+    "physical_discomforts_fatigue": false,
+    "physical_discomforts_cold_hands_and_feet": false,
+    "physical_discomforts_brittle_nails": false,
+    "cravings_pica": false,
+    "physical_discomforts_pallor": true
+  },
+  {
+    "deficient": false,
+    "physical_discomforts_fatigue": true,
+    "physical_discomforts_cold_hands_and_feet": true,
+    "physical_discomforts_brittle_nails": false,
+    "cravings_pica": false,
+    "physical_discomforts_pallor": true
+  },
+  {
+    "deficient": false,
+    "physical_discomforts_fatigue": true,
+    "physical_discomforts_cold_hands_and_feet": true,
+    "physical_discomforts_brittle_nails": false,
+    "cravings_pica": false,
+    "physical_discomforts_pallor": true
+  }
+  
+  
+  
+  
+  
+]

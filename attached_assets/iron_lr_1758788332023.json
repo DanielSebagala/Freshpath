@@ -1,0 +1,39 @@
+{
+  "biological_sex_female": { "sensitivity": 0.4, "specificity": 0.6958, "lr_pos": 1.3151, "lr_neg": 0.8623 },
+
+  "diet_type_vegetarian_diet": { "sensitivity": 0.45, "specificity": 0.725, "lr_pos": 1.6364, "lr_neg": 0.7586 },
+
+  "physical_or_emotional_discomforts_fatigue": { "sensitivity": 0.5, "specificity": 0.7542, "lr_pos": 2.0339, "lr_neg": 0.663 },
+  "physical_or_emotional_discomforts_cold_hands_and_feet": { "sensitivity": 0.45, "specificity": 0.725, "lr_pos": 1.6364, "lr_neg": 0.7586 },
+  "physical_or_emotional_discomforts_brittle_nails": { "sensitivity": 0.55, "specificity": 0.7833, "lr_pos": 2.5385, "lr_neg": 0.5745 },
+
+  "menses_flow_heavy": { "sensitivity": 0.65, "specificity": 0.8417, "lr_pos": 4.1053, "lr_neg": 0.4158 },
+  "menses_flow_light": 0.70,
+
+  "menses_duration_days_7plus": { "sensitivity": 0.45, "specificity": 0.725, "lr_pos": 1.6364, "lr_neg": 0.7586 },
+  "menses_duration_days_lt5": 0.80,
+
+  "postpartum_12mo_yes": { "sensitivity": 0.5, "specificity": 0.7542, "lr_pos": 2.0339, "lr_neg": 0.663 },
+  "postpartum_12mo_no": 0.98,
+
+  "pregnancy_status_current": { "sensitivity": 0.5, "specificity": 0.7542, "lr_pos": 2.0339, "lr_neg": 0.663 },
+  "pregnancy_status_recent": { "sensitivity": 0.4, "specificity": 0.6958, "lr_pos": 1.3151, "lr_neg": 0.8623 },
+
+  "blood_donation_12mo_yes": { "sensitivity": 0.6, "specificity": 0.8125, "lr_pos": 3.2, "lr_neg": 0.4923 },
+  "blood_donation_12mo_no": 0.95,
+
+  "gi_bleed_history_yes": { "sensitivity": 0.75, "specificity": 0.9, "lr_pos": 7.0, "lr_neg": 0.2778 },
+  "gi_bleed_history_no": 0.95,
+
+  "red_meat_frequency_never": { "sensitivity": 0.5, "specificity": 0.7542, "lr_pos": 2.0339, "lr_neg": 0.663 },
+  "red_meat_frequency_rarely": { "sensitivity": 0.4, "specificity": 0.6958, "lr_pos": 1.3151, "lr_neg": 0.8623 },
+  "red_meat_frequency_weekly": 0.85,
+
+  "tea_with_meals_daily": { "sensitivity": 0.3, "specificity": 0.6375, "lr_pos": 1.05, "lr_neg": 0.95 },
+  "tea_with_meals_weekly": { "sensitivity": 0.25, "specificity": 0.6083, "lr_pos": 1.05, "lr_neg": 0.95 },
+  "tea_with_meals_never": 0.95,
+
+  "ppi_use_yes": { "sensitivity": 0.35, "specificity": 0.6667, "lr_pos": 1.05, "lr_neg": 0.95 },
+
+  "celiac_or_ibd_yes": { "sensitivity": 0.55, "specificity": 0.7833, "lr_pos": 2.5385, "lr_neg": 0.5745 }
+}

@@ -1,0 +1,32 @@
+{
+  "physical_discomforts_fatigue": {
+    "sensitivity": 1.0,
+    "specificity": 0.2,
+    "lr_pos": 1.25,
+    "lr_neg": 0.01
+  },
+  "physical_discomforts_cold_hands_and_feet": {
+    "sensitivity": 0.333,
+    "specificity": 0.6,
+    "lr_pos": 0.833,
+    "lr_neg": 1.111
+  },
+  "physical_discomforts_brittle_nails": {
+    "sensitivity": 0.083,
+    "specificity": 1.0,
+    "lr_pos": 20.0,
+    "lr_neg": 0.917
+  },
+  "cravings_pica": {
+    "sensitivity": 0.5,
+    "specificity": 1.0,
+    "lr_pos": 20.0,
+    "lr_neg": 1.0
+  },
+  "physical_discomforts_pallor": {
+    "sensitivity": 1.0,
+    "specificity": 0.5,
+    "lr_pos": 1.0,
+    "lr_neg": 20.0
+  }
+}

@@ -1,0 +1,787 @@
+
+
+[
+    {
+      "deficient": true,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": true,
+      "physical_discomforts_slow_wound_healing": true,
+      "demographics": {
+        "age": 16,
+        "sex": "Female",
+        "region": "Rural"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": true
+      },
+      "lab_values": {
+        "serum_zinc": 68.7,
+        "alkaline_phosphatase": 89.9
+      },
+      "timestamp": "2024-05-16"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_hair_loss": true,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": true,
+      "demographics": {
+        "age": 33,
+        "sex": "Female",
+        "region": "Rural"
+      },
+      "risk_factors": {
+        "vegetarian_diet": true,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 94.3,
+        "alkaline_phosphatase": 71.2
+      },
+      "timestamp": "2024-12-06"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": true,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 47,
+        "sex": "Male",
+        "region": "Rural"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "gastrointestinal_issues": false,
+        "heavy_menstruation": false
+      },
+      "lab_values": {
+        "serum_zinc": 90.9,
+        "alkaline_phosphatase": 78.2
+      },
+      "timestamp": "2023-12-03"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": true,
+      "physical_discomforts_brittle_nails": true,
+      "physical_discomforts_loss_of_taste": true,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 2,
+        "sex": "Male",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "gastrointestinal_issues": true,
+        "heavy_menstruation": false
+      },
+      "lab_values": {
+        "serum_zinc": 20.0,
+        "alkaline_phosphatase": 23.8
+      },
+      "timestamp": "2024-08-04"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 65,
+        "sex": "Male",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": true,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 78.6,
+        "alkaline_phosphatase": 81.5
+      },
+      "timestamp": "2024-03-23"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 29,
+        "sex": "Male",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 84.9,
+        "alkaline_phosphatase": 79.7
+      },
+      "timestamp": "2024-04-21"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": true,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": true,
+      "demographics": {
+        "age": 27,
+        "sex": "Female",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": true
+      },
+      "lab_values": {
+        "serum_zinc": 52.4,
+        "alkaline_phosphatase": 33.3
+      },
+      "timestamp": "2024-03-08"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 34,
+        "sex": "Male",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 101.4,
+        "alkaline_phosphatase": 72.7
+      },
+      "timestamp": "2023-07-17"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_hair_loss": true,
+      "physical_discomforts_skin_rash": true,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": true,
+      "demographics": {
+        "age": 40,
+        "sex": "Male",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": true
+      },
+      "lab_values": {
+        "serum_zinc": 33.0,
+        "alkaline_phosphatase": 32.3
+      },
+      "timestamp": "2024-07-14"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_hair_loss": true,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": true,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 28,
+        "sex": "Female",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": true
+      },
+      "lab_values": {
+        "serum_zinc": 49.3,
+        "alkaline_phosphatase": 43.4
+      },
+      "timestamp": "2023-09-11"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 38,
+        "sex": "Male",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": true
+      },
+      "lab_values": {
+        "serum_zinc": 72.5,
+        "alkaline_phosphatase": 98.4
+      },
+      "timestamp": "2024-10-30"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_hair_loss": true,
+      "physical_discomforts_skin_rash": true,
+      "physical_discomforts_brittle_nails": true,
+      "physical_discomforts_loss_of_taste": true,
+      "physical_discomforts_slow_wound_healing": true,
+      "demographics": {
+        "age": 52,
+        "sex": "Female",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": true,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": true
+      },
+      "lab_values": {
+        "serum_zinc": 30.5,
+        "alkaline_phosphatase": 34.8
+      },
+      "timestamp": "2023-12-10"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_hair_loss": true,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": true,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": true,
+      "demographics": {
+        "age": 19,
+        "sex": "Female",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": true,
+        "heavy_menstruation": true,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 59.2,
+        "alkaline_phosphatase": 46.0
+      },
+      "timestamp": "2024-05-29"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 23,
+        "sex": "Female",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": true,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 86.0,
+        "alkaline_phosphatase": 67.9
+      },
+      "timestamp": "2023-06-18"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": true,
+      "demographics": {
+        "age": 60,
+        "sex": "Male",
+        "region": "Rural"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": true
+      },
+      "lab_values": {
+        "serum_zinc": 64.8,
+        "alkaline_phosphatase": 53.1
+      },
+      "timestamp": "2024-06-12"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_hair_loss": true,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": true,
+      "physical_discomforts_slow_wound_healing": true,
+      "demographics": {
+        "age": 45,
+        "sex": "Male",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": true
+      },
+      "lab_values": {
+        "serum_zinc": 41.7,
+        "alkaline_phosphatase": 36.0
+      },
+      "timestamp": "2023-11-08"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": true,
+      "physical_discomforts_brittle_nails": true,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": true,
+      "demographics": {
+        "age": 14,
+        "sex": "Male",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": true,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 57.9,
+        "alkaline_phosphatase": 48.5
+      },
+      "timestamp": "2024-11-07"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 21,
+        "sex": "Male",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": true
+      },
+      "lab_values": {
+        "serum_zinc": 79.1,
+        "alkaline_phosphatase": 91.4
+      },
+      "timestamp": "2024-12-21"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_hair_loss": true,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": true,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 35,
+        "sex": "Male",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": true,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 62.3,
+        "alkaline_phosphatase": 59.8
+      },
+      "timestamp": "2024-01-18"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": true,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": true,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 30,
+        "sex": "Female",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": true,
+        "heavy_menstruation": true,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 55.0,
+        "alkaline_phosphatase": 37.5
+      },
+      "timestamp": "2024-09-20"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 72,
+        "sex": "Female",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 88.1,
+        "alkaline_phosphatase": 69.3
+      },
+      "timestamp": "2024-02-11"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 55,
+        "sex": "Female",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 95.4,
+        "alkaline_phosphatase": 76.8
+      },
+      "timestamp": "2024-09-24"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": true,
+      "physical_discomforts_brittle_nails": true,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": true,
+      "demographics": {
+        "age": 72,
+        "sex": "Male",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 44.9,
+        "alkaline_phosphatase": 28.2
+      },
+      "timestamp": "2024-01-04"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 44,
+        "sex": "Male",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": true,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 76.3,
+        "alkaline_phosphatase": 66.1
+      },
+      "timestamp": "2023-02-05"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 51,
+        "sex": "Female",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": true
+      },
+      "lab_values": {
+        "serum_zinc": 85.1,
+        "alkaline_phosphatase": 58.4
+      },
+      "timestamp": "2024-07-02"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 70,
+        "sex": "Male",
+        "region": "Rural"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 92.0,
+        "alkaline_phosphatase": 105.7
+      },
+      "timestamp": "2024-09-10"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_hair_loss": true,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": true,
+      "physical_discomforts_slow_wound_healing": true,
+      "demographics": {
+        "age": 25,
+        "sex": "Male",
+        "region": "Rural"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 38.5,
+        "alkaline_phosphatase": 29.4
+      },
+      "timestamp": "2023-09-27"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 18,
+        "sex": "Female",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": true
+      },
+      "lab_values": {
+        "serum_zinc": 75.2,
+        "alkaline_phosphatase": 83.5
+      },
+      "timestamp": "2023-10-02"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_hair_loss": true,
+      "physical_discomforts_skin_rash": true,
+      "physical_discomforts_brittle_nails": true,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": true,
+      "demographics": {
+        "age": 45,
+        "sex": "Female",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": true,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": true
+      },
+      "lab_values": {
+        "serum_zinc": 42.8,
+        "alkaline_phosphatase": 35.6
+      },
+      "timestamp": "2024-08-19"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 52,
+        "sex": "Female",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": true,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 97.0,
+        "alkaline_phosphatase": 61.5
+      },
+      "timestamp": "2024-11-25"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": true,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 34,
+        "sex": "Female",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": true,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 66.1,
+        "alkaline_phosphatase": 55.0
+      },
+      "timestamp": "2024-06-07"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 17,
+        "sex": "Female",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": true,
+        "heavy_menstruation": true,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 80.3,
+        "alkaline_phosphatase": 54.2
+      },
+      "timestamp": "2024-10-05"
+    },
+    {
+      "deficient": true,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 68,
+        "sex": "Female",
+        "region": "Rural"
+      },
+      "risk_factors": {
+        "vegetarian_diet": false,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": false
+      },
+      "lab_values": {
+        "serum_zinc": 61.7,
+        "alkaline_phosphatase": 60.0
+      },
+      "timestamp": "2023-05-02"
+    },
+    {
+      "deficient": false,
+      "physical_discomforts_hair_loss": false,
+      "physical_discomforts_skin_rash": false,
+      "physical_discomforts_brittle_nails": false,
+      "physical_discomforts_loss_of_taste": false,
+      "physical_discomforts_slow_wound_healing": false,
+      "demographics": {
+        "age": 45,
+        "sex": "Female",
+        "region": "Urban"
+      },
+      "risk_factors": {
+        "vegetarian_diet": true,
+        "heavy_menstruation": false,
+        "gastrointestinal_issues": true
+      },
+      "lab_values": {
+        "serum_zinc": 107.5,
+        "alkaline_phosphatase": 30.8
+      },
+      "timestamp": "2024-12-19"
+    }
+  ]
+  

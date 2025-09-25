@@ -1,0 +1,119 @@
+{
+  "pregnancy_status_current": {
+    "sensitivity": 0.55,
+    "specificity": 0.8,
+    "lr_pos": 2.75,
+    "lr_neg": 0.56
+  },
+  "lactation_current": {
+    "sensitivity": 0.45,
+    "specificity": 0.78,
+    "lr_pos": 2.05,
+    "lr_neg": 0.7
+  },
+  "diet_type_vegetarian_diet": {
+    "sensitivity": 0.45,
+    "specificity": 0.72,
+    "lr_pos": 1.61,
+    "lr_neg": 0.76
+  },
+  "phytate_rich_diet_daily": {
+    "sensitivity": 0.5,
+    "specificity": 0.78,
+    "lr_pos": 2.27,
+    "lr_neg": 0.64
+  },
+  "red_meat_frequency_never": {
+    "sensitivity": 0.35,
+    "specificity": 0.72,
+    "lr_pos": 1.25,
+    "lr_neg": 0.9
+  },
+  "red_meat_frequency_rarely": {
+    "sensitivity": 0.4,
+    "specificity": 0.7,
+    "lr_pos": 1.33,
+    "lr_neg": 0.86
+  },
+  "oyster_consumption_weekly": 0.6,
+  "red_meat_frequency_weekly": 0.85,
+  "celiac_or_ibd_yes": {
+    "sensitivity": 0.55,
+    "specificity": 0.78,
+    "lr_pos": 2.5,
+    "lr_neg": 0.58
+  },
+  "chronic_diarrhea_yes": {
+    "sensitivity": 0.5,
+    "specificity": 0.75,
+    "lr_pos": 2.0,
+    "lr_neg": 0.67
+  },
+  "bariatric_surgery_yes": {
+    "sensitivity": 0.5,
+    "specificity": 0.85,
+    "lr_pos": 3.33,
+    "lr_neg": 0.59
+  },
+  "ppi_use_yes": {
+    "sensitivity": 0.3,
+    "specificity": 0.65,
+    "lr_pos": 0.86,
+    "lr_neg": 1.08
+  },
+  "alcohol_use_heavy": {
+    "sensitivity": 0.35,
+    "specificity": 0.78,
+    "lr_pos": 1.59,
+    "lr_neg": 0.83
+  },
+  "physical_or_emotional_discomforts_hair_loss": {
+    "sensitivity": 0.45,
+    "specificity": 0.75,
+    "lr_pos": 1.8,
+    "lr_neg": 0.73
+  },
+  "physical_or_emotional_discomforts_poor_wound_healing": {
+    "sensitivity": 0.5,
+    "specificity": 0.8,
+    "lr_pos": 2.5,
+    "lr_neg": 0.63
+  },
+  "physical_or_emotional_discomforts_skin_rash_dermatitis": {
+    "sensitivity": 0.4,
+    "specificity": 0.82,
+    "lr_pos": 2.22,
+    "lr_neg": 0.73
+  },
+  "physical_or_emotional_discomforts_loss_of_taste_or_smell": {
+    "sensitivity": 0.4,
+    "specificity": 0.78,
+    "lr_pos": 1.82,
+    "lr_neg": 0.77
+  },
+  "frequent_infections": {
+    "sensitivity": 0.45,
+    "specificity": 0.75,
+    "lr_pos": 1.8,
+    "lr_neg": 0.73,
+    "celiac_or_ibd_yes":                         {"sensitivity": 0.45, "specificity": 0.77, "lr_pos": 1.96, "lr_neg": 0.71},
+    "chronic_diarrhea_yes":                      {"sensitivity": 0.42, "specificity": 0.77, "lr_pos": 1.83, "lr_neg": 0.75},
+    "bariatric_surgery_yes":                     {"sensitivity": 0.35, "specificity": 0.84, "lr_pos": 2.19, "lr_neg": 0.77},
+    "phytate_rich_diet_daily":                   {"sensitivity": 0.30, "specificity": 0.80, "lr_pos": 1.50, "lr_neg": 0.88},
+    "diet_type_vegetarian_diet":                 {"sensitivity": 0.38, "specificity": 0.73, "lr_pos": 1.41, "lr_neg": 0.85},
+    "red_meat_frequency_never":                  {"sensitivity": 0.40, "specificity": 0.75, "lr_pos": 1.60, "lr_neg": 0.80},
+    "oyster_consumption_never":                  {"sensitivity": 0.50, "specificity": 0.58, "lr_pos": 1.19, "lr_neg": 0.86},
+    "pregnancy_status_current":                  {"sensitivity": 0.35, "specificity": 0.78, "lr_pos": 1.59, "lr_neg": 0.83},
+    "lactation_current":                         {"sensitivity": 0.28, "specificity": 0.79, "lr_pos": 1.33, "lr_neg": 0.91},
+    "alcohol_use_heavy":                         {"sensitivity": 0.33, "specificity": 0.77, "lr_pos": 1.43, "lr_neg": 0.87},
+    "physical_or_emotional_discomforts_hair_loss":{"sensitivity": 0.32, "specificity": 0.81, "lr_pos": 1.68, "lr_neg": 0.84},
+    "physical_or_emotional_discomforts_poor_wound_healing":{"sensitivity": 0.36, "specificity": 0.82, "lr_pos": 2.00, "lr_neg": 0.78},
+    "physical_or_emotional_discomforts_skin_rash_dermatitis":{"sensitivity": 0.31, "specificity": 0.81, "lr_pos": 1.63, "lr_neg": 0.85},
+    "physical_or_emotional_discomforts_loss_of_taste_or_smell":{"sensitivity": 0.25, "specificity": 0.83, "lr_pos": 1.47, "lr_neg": 0.90}
+  },
+
+
+  "supplement_use_zinc": 0.7,
+  "supplement_use_multivitamin": 0.85
+}
+
