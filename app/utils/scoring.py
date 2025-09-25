@@ -53,6 +53,12 @@ def score_single_nutrient(
     lr_result = apply_likelihoods(user_tokens, lr_map)
     log_lr_sum = lr_result.get("log_lr_sum", 0.0)
     
+    # Initialize scores
+    weight_score = 0.0
+    supp_score = 0.0
+    cross_score = 0.0
+    amp_score = 0.0
+    
     # Get nutrient-specific weights/suppressions from backend deficiency data
     nutrient_def = None
     for d in context.get("deficiencies", []):
@@ -111,10 +117,10 @@ def score_single_nutrient(
             "log_lr_sum": log_lr_sum,
             "boost_factor": boost_factor,
             "final_probability": final_prob,
-            "weight_score": weight_score if 'weight_score' in locals() else 0,
-            "suppression_score": supp_score if 'supp_score' in locals() else 0,
-            "cross_score": cross_score if 'cross_score' in locals() else 0,
-            "amplifier_score": amp_score if 'amp_score' in locals() else 0,
+            "weight_score": weight_score,
+            "suppression_score": supp_score,
+            "cross_score": cross_score,
+            "amplifier_score": amp_score,
         }
     }
 
