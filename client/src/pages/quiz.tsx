@@ -709,7 +709,7 @@ export default function Quiz() {
           onKeyDown={(e) =>
             e.key === "Enter" && handleInput((e.target as HTMLInputElement).value)
           }
-          className="w-full px-4 py-3 rounded-full border focus:outline-none focus:ring-2 focus:ring-primary text-black dark:text-white bg-white dark:bg-gray-900"
+          className="w-full max-w-sm mx-auto px-4 py-4 rounded-full border focus:outline-none focus:ring-2 focus:ring-primary text-black dark:text-white bg-white dark:bg-gray-900"
           data-testid={`input-${current.key}`}
         />
       );
@@ -717,13 +717,13 @@ export default function Quiz() {
     
     if (current.type === "select") {
       return (
-        <div className="space-y-3">
+        <div className="space-y-4 max-w-sm mx-auto">
           {current.options?.map((opt, index) => (
             <Button
               key={opt}
               onClick={() => handleInput(opt)}
               variant="outline"
-              className="w-full bg-white dark:bg-gray-900 text-black dark:text-white border border-primary rounded-full py-3 px-6 shadow-sm hover:bg-primary/10 dark:hover:bg-gray-800 transition"
+              className="w-full bg-white dark:bg-gray-900 text-black dark:text-white border border-primary rounded-full py-4 px-6 shadow-sm hover:bg-primary/10 dark:hover:bg-gray-800 transition text-center min-h-[52px]"
               data-testid={`button-option-${index}`}
             >
               {opt}
@@ -735,13 +735,13 @@ export default function Quiz() {
     
     if (current.type === "multi-select") {
       return (
-        <div className="space-y-3">
+        <div className="space-y-4 max-w-sm mx-auto">
           {current.options?.map((opt, index) => (
             <Button
               key={opt}
               onClick={() => toggleOption(opt)}
               variant="outline"
-              className={`w-full text-left border border-primary rounded-full py-3 px-6 transition ${
+              className={`w-full text-center border border-primary rounded-full py-4 px-6 transition min-h-[52px] ${
                 selectedOptions.includes(opt)
                   ? "bg-primary text-primary-foreground"
                   : "bg-white dark:bg-gray-900 text-black dark:text-white"
@@ -753,7 +753,7 @@ export default function Quiz() {
           ))}
           <Button
             onClick={submitMultiSelect}
-            className="w-full mt-4 py-3 rounded-full bg-gradient-to-r from-primary/80 to-primary text-primary-foreground font-semibold"
+            className="w-full mt-6 py-4 rounded-full bg-gradient-to-r from-primary/80 to-primary text-primary-foreground font-semibold"
             data-testid="button-submit-multi-select"
           >
             Continue
@@ -764,28 +764,34 @@ export default function Quiz() {
     
     if (current.component === "heightInput") {
       return (
-        <div className="flex flex-col gap-4">
-          <div className="flex gap-2">
-            <Input
-              type="number"
-              placeholder="ft"
-              value={heightFeet}
-              onChange={(e) => setHeightFeet(e.target.value)}
-              className="w-1/2 px-4 py-3 rounded-lg border text-center text-black dark:text-white bg-white dark:bg-gray-900"
-              data-testid="input-height-feet"
-            />
-            <Input
-              type="number"
-              placeholder="in"
-              value={heightInches}
-              onChange={(e) => setHeightInches(e.target.value)}
-              className="w-1/2 px-4 py-3 rounded-lg border text-center text-black dark:text-white bg-white dark:bg-gray-900"
-              data-testid="input-height-inches"
-            />
+        <div className="flex flex-col gap-6 max-w-sm mx-auto">
+          <div className="flex gap-3 justify-center">
+            <div className="flex flex-col items-center space-y-2">
+              <Input
+                type="number"
+                placeholder="5"
+                value={heightFeet}
+                onChange={(e) => setHeightFeet(e.target.value)}
+                className="w-20 px-3 py-4 rounded-lg border text-center text-black dark:text-white bg-white dark:bg-gray-900"
+                data-testid="input-height-feet"
+              />
+              <span className="text-sm text-gray-600 dark:text-gray-400">feet</span>
+            </div>
+            <div className="flex flex-col items-center space-y-2">
+              <Input
+                type="number"
+                placeholder="6"
+                value={heightInches}
+                onChange={(e) => setHeightInches(e.target.value)}
+                className="w-20 px-3 py-4 rounded-lg border text-center text-black dark:text-white bg-white dark:bg-gray-900"
+                data-testid="input-height-inches"
+              />
+              <span className="text-sm text-gray-600 dark:text-gray-400">inches</span>
+            </div>
           </div>
           <Button
             onClick={submitHeight}
-            className="w-full py-3 rounded-full bg-gradient-to-r from-primary/80 to-primary text-primary-foreground font-semibold"
+            className="w-full py-4 rounded-full bg-gradient-to-r from-primary/80 to-primary text-primary-foreground font-semibold"
             data-testid="button-submit-height"
           >
             Continue
@@ -926,12 +932,12 @@ export default function Quiz() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#FFFDF8] to-[#f8f9fa] dark:from-[#1a1a1a] dark:to-[#111] flex flex-col">
       <Navigation />
-      <div className="flex-1 flex flex-col justify-between items-center px-6 pt-10 pb-6">
-        <div className="w-full max-w-md text-center space-y-6">
+      <div className="flex-1 flex flex-col justify-center items-center px-6 py-8">
+        <div className="w-full max-w-lg text-center space-y-8">
           <p className="uppercase text-xs tracking-wide text-gray-400" data-testid="text-section">
             Question {step + 1} of {total}
           </p>
-          <h1 className="text-2xl font-bold text-black dark:text-white" data-testid="text-question-label">
+          <h1 className="text-2xl md:text-3xl font-bold text-black dark:text-white leading-tight px-4" data-testid="text-question-label">
             {current.label}
           </h1>
           <AnimatePresence mode="wait">
@@ -941,7 +947,7 @@ export default function Quiz() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.3 }}
-              className="w-full"
+              className="w-full px-4"
             >
               {renderQuestion()}
             </motion.div>
@@ -950,14 +956,14 @@ export default function Quiz() {
             <Button 
               onClick={handleBack} 
               variant="ghost"
-              className="text-sm text-gray-400 hover:text-gray-600 hover:underline"
+              className="text-sm text-gray-400 hover:text-gray-600 hover:underline mt-4"
               data-testid="button-back"
             >
               ← Back
             </Button>
           )}
         </div>
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-lg px-8 mt-8">
           <Progress 
             value={progress} 
             className="h-2 rounded-full bg-gray-200 dark:bg-gray-800"
