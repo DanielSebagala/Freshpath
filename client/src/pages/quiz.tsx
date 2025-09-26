@@ -798,16 +798,13 @@ export default function Quiz() {
           console.log("Analysis structure:", JSON.stringify(result, null, 2));
           setAnalysisResults(result);
           
-          // Show results for longer to let user see the analysis
-          setTimeout(() => setStartRedirect(true), 8000);
-          setTimeout(() => setLocation("/"), 15000);
+          // Results will stay visible until user clicks continue button
         } catch (err) {
           console.error("Error sending data to backend:", err);
           setAnalysisError(err instanceof Error ? err.message : "Analysis failed. Please try again.");
           
-          // Show error for a bit, then allow redirect
+          // Show error, then allow user to return home
           setTimeout(() => setStartRedirect(true), 5000);
-          setTimeout(() => setLocation("/"), 10000);
         }
       };
 
@@ -1011,9 +1008,13 @@ export default function Quiz() {
                 </div>
               )}
               
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-6">
-                Redirecting to home page...
-              </p>
+              <Button 
+                onClick={() => setLocation("/")}
+                className="mt-6 py-3 px-8 rounded-full bg-gradient-to-r from-primary/80 to-primary text-primary-foreground font-semibold"
+                data-testid="button-continue"
+              >
+                Continue to Home
+              </Button>
             </motion.div>
           )}
           
@@ -1034,9 +1035,14 @@ export default function Quiz() {
                 </p>
               </div>
               
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-4">
-                Redirecting to home page...
-              </p>
+              <Button 
+                onClick={() => setLocation("/")}
+                variant="outline"
+                className="mt-4"
+                data-testid="button-return-home"
+              >
+                Return to Home
+              </Button>
             </motion.div>
           )}
         </motion.div>
