@@ -120,34 +120,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Nutritional Analysis endpoint - processes quiz answers through Python backend
   app.post("/api/analyze", async (req, res) => {
-    console.log("🔬 Received analysis request at", new Date().toISOString());
-    console.log("Request body keys:", Object.keys(req.body || {}));
-    
     try {
       // Validate the request body using existing quiz response schema
       const validatedData = insertQuizResponseSchema.parse(req.body);
       const quizAnswers = validatedData.responses;
-      console.log("📝 Processing quiz answers:", Object.keys(quizAnswers));
       
       // Call Python analysis system with timeout
       const analysisResult = await runNutritionalAnalysis(quizAnswers);
-      console.log("📊 Analysis result keys:", Object.keys(analysisResult || {}));
       
       // Save the original quiz responses (analysis results stored separately in response)
       const quizData = insertQuizResponseSchema.parse({ responses: quizAnswers });
       const savedResponse = await storage.createQuizResponse(quizData);
       
-      const responseData = {
+      res.json({
         success: true,
         id: savedResponse.id,
         analysis: analysisResult,
         message: "Analysis completed successfully"
-      };
-      
-      console.log("✅ Sending response with analysis keys:", Object.keys(responseData.analysis || {}));
-      res.json(responseData);
+      });
     } catch (error) {
-      console.error("❌ Error during nutritional analysis:", error);
+      console.error("Error during nutritional analysis:", error);
       res.status(500).json({
         success: false,
         message: "Failed to complete nutritional analysis",
