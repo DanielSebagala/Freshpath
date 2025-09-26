@@ -694,8 +694,14 @@ export default function Quiz() {
   const [heightInches, setHeightInches] = useState("");
 
   const submitQuizMutation = useMutation({
-    mutationFn: (data: { responses: Record<string, any> }) => 
-      apiRequest('POST', '/api/analyze', data),
+    mutationFn: async (data: { responses: Record<string, any> }) => {
+      console.log("🚀 Frontend: Starting API call to /api/analyze");
+      console.log("📝 Frontend: Sending data keys:", Object.keys(data.responses));
+      
+      const result = await apiRequest('POST', '/api/analyze', data);
+      console.log("✅ Frontend: Received API response:", result);
+      return result;
+    },
   });
 
   // Filter questions based on conditional logic
@@ -796,7 +802,11 @@ export default function Quiz() {
           const result = await submitQuizMutation.mutateAsync({ responses: form });
           console.log("Analysis result:", result);
           console.log("Analysis structure:", JSON.stringify(result, null, 2));
-          setAnalysisResults(result);
+          
+          // Extract the analysis data correctly
+          const analysisData = result?.analysis || result;
+          console.log("Extracted analysis data:", analysisData);
+          setAnalysisResults(analysisData);
           
           // Results will stay visible until user clicks continue button
         } catch (err) {
@@ -1010,7 +1020,7 @@ export default function Quiz() {
               
               <Button 
                 onClick={() => setLocation("/")}
-                className="mt-6 py-3 px-8 rounded-full bg-orange-100 text-orange-800 border border-orange-200 font-semibold hover:bg-gradient-to-r hover:from-primary hover:to-orange-600 hover:text-white hover:border-primary transition-all duration-300 shadow-sm hover:shadow-md"
+                className="mt-6 py-3 px-8 rounded-full bg-primary text-white border border-primary font-semibold hover:bg-primary/90 hover:border-primary/90 transition-all duration-300 shadow-md hover:shadow-lg"
                 data-testid="button-continue"
               >
                 Continue to Home
@@ -1037,7 +1047,7 @@ export default function Quiz() {
               
               <Button 
                 onClick={() => setLocation("/")}
-                className="mt-4 py-3 px-8 rounded-full bg-orange-100 text-orange-800 border border-orange-200 font-semibold hover:bg-gradient-to-r hover:from-primary hover:to-orange-600 hover:text-white hover:border-primary transition-all duration-300 shadow-sm hover:shadow-md"
+                className="mt-4 py-3 px-8 rounded-full bg-primary text-white border border-primary font-semibold hover:bg-primary/90 hover:border-primary/90 transition-all duration-300 shadow-md hover:shadow-lg"
                 data-testid="button-return-home"
               >
                 Return to Home
