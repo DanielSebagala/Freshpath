@@ -694,8 +694,11 @@ export default function Quiz() {
   const [heightInches, setHeightInches] = useState("");
 
   const submitQuizMutation = useMutation({
-    mutationFn: (data: { responses: Record<string, any> }) => 
-      apiRequest('POST', '/api/analyze', data),
+    mutationFn: async (data: { responses: Record<string, any> }) => {
+      const response = await apiRequest('POST', '/api/analyze', data);
+      const result = await response.json();
+      return result;
+    },
   });
 
   // Filter questions based on conditional logic
