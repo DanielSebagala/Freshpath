@@ -1010,7 +1010,7 @@ export default function Quiz() {
               
               <Button 
                 onClick={() => setLocation("/")}
-                className="mt-6 py-3 px-8 rounded-full bg-gradient-to-r from-primary/80 to-primary text-primary-foreground font-semibold"
+                className="mt-6 py-3 px-8 rounded-full bg-orange-100 text-orange-800 border border-orange-200 font-semibold hover:bg-gradient-to-r hover:from-primary hover:to-orange-600 hover:text-white hover:border-primary transition-all duration-300 shadow-sm hover:shadow-md"
                 data-testid="button-continue"
               >
                 Continue to Home
@@ -1037,8 +1037,7 @@ export default function Quiz() {
               
               <Button 
                 onClick={() => setLocation("/")}
-                variant="outline"
-                className="mt-4"
+                className="mt-4 py-3 px-8 rounded-full bg-orange-100 text-orange-800 border border-orange-200 font-semibold hover:bg-gradient-to-r hover:from-primary hover:to-orange-600 hover:text-white hover:border-primary transition-all duration-300 shadow-sm hover:shadow-md"
                 data-testid="button-return-home"
               >
                 Return to Home
