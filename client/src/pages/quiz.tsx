@@ -978,34 +978,140 @@ export default function Quiz() {
               </h2>
               
               {analysisResults?.analysis?.scores ? (
-                <div className="space-y-4">
-                  {Object.entries(analysisResults.analysis.scores).map(([nutrient, result]: [string, any]) => (
-                    <div key={nutrient} className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
-                      <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-2">
-                        {nutrient} Deficiency
-                      </h3>
-                      <div className="flex items-center space-x-3">
-                        <div className="flex-1">
-                          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
-                            <div
-                              className={`h-3 rounded-full transition-all duration-1000 ${
-                                result.deficiency_probability > 0.7 ? 'bg-red-500' :
-                                result.deficiency_probability > 0.4 ? 'bg-yellow-500' : 'bg-green-500'
-                              }`}
-                              style={{ width: `${(result.deficiency_probability * 100)}%` }}
-                            />
+                <div className="space-y-6">
+                  {Object.entries(analysisResults.analysis.scores).map(([nutrient, result]: [string, any]) => {
+                    const riskLevel = result.deficiency_probability > 0.7 ? 'high' : 
+                                     result.deficiency_probability > 0.4 ? 'moderate' : 'low';
+                    
+                    const nutrientInfo = {
+                      'Iron': {
+                        emoji: '🩸',
+                        purpose: 'carries oxygen through your body and supports energy levels',
+                        lowSymptoms: 'You\'re likely getting enough iron from your diet.',
+                        moderateSymptoms: 'You might experience occasional fatigue or feel tired more easily.',
+                        highSymptoms: 'You may feel persistently tired, weak, or notice pale skin and brittle nails.'
+                      },
+                      'Zinc': {
+                        emoji: '⚡',
+                        purpose: 'strengthens your immune system and helps wounds heal',
+                        lowSymptoms: 'Your zinc levels appear adequate.',
+                        moderateSymptoms: 'You might get sick more often or notice slower healing.',
+                        highSymptoms: 'You may experience frequent infections, hair loss, or skin problems.'
+                      },
+                      'Vitamin D': {
+                        emoji: '☀️',
+                        purpose: 'keeps your bones strong and supports your immune system',
+                        lowSymptoms: 'You\'re likely getting adequate vitamin D.',
+                        moderateSymptoms: 'You might feel more tired in winter or have achy bones.',
+                        highSymptoms: 'You may experience muscle weakness, bone pain, or frequent illness.'
+                      },
+                      'Vitamin B12': {
+                        emoji: '🧠',
+                        purpose: 'supports your nervous system and helps make red blood cells',
+                        lowSymptoms: 'Your B12 levels appear sufficient.',
+                        moderateSymptoms: 'You might notice some memory issues or feel occasionally foggy.',
+                        highSymptoms: 'You may experience memory problems, numbness, or persistent fatigue.'
+                      }
+                    };
+
+                    const info = nutrientInfo[nutrient as keyof typeof nutrientInfo];
+                    
+                    return (
+                      <div key={nutrient} className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
+                        <div className="flex items-start space-x-4">
+                          <div className="text-3xl">{info.emoji}</div>
+                          <div className="flex-1">
+                            <div className="flex items-center justify-between mb-3">
+                              <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200">
+                                {nutrient}
+                              </h3>
+                              <div className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                                riskLevel === 'high' ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' :
+                                riskLevel === 'moderate' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300' :
+                                'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+                              }`}>
+                                {riskLevel === 'high' ? 'High Risk' : 
+                                 riskLevel === 'moderate' ? 'Watch This' : 'Looking Good'}
+                              </div>
+                            </div>
+                            
+                            <p className="text-gray-600 dark:text-gray-300 mb-4">
+                              {nutrient} {info.purpose}.
+                            </p>
+                            
+                            <div className="mb-4">
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm text-gray-500 dark:text-gray-400">Deficiency Risk</span>
+                                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                  {(result.deficiency_probability * 100).toFixed(0)}%
+                                </span>
+                              </div>
+                              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                <div
+                                  className={`h-2 rounded-full transition-all duration-1000 ${
+                                    riskLevel === 'high' ? 'bg-red-500' :
+                                    riskLevel === 'moderate' ? 'bg-yellow-500' : 'bg-green-500'
+                                  }`}
+                                  style={{ width: `${(result.deficiency_probability * 100)}%` }}
+                                />
+                              </div>
+                            </div>
+
+                            <div className="mb-4">
+                              <h4 className="font-semibold text-gray-800 dark:text-gray-200 mb-2">What this means for you:</h4>
+                              <p className="text-gray-600 dark:text-gray-300 text-sm">
+                                {riskLevel === 'high' ? info.highSymptoms :
+                                 riskLevel === 'moderate' ? info.moderateSymptoms :
+                                 info.lowSymptoms}
+                              </p>
+                            </div>
+
+                            {result.risk_factors && result.risk_factors.length > 0 && (
+                              <div className="mb-4">
+                                <h4 className="font-semibold text-gray-800 dark:text-gray-200 mb-2">Why you might be at risk:</h4>
+                                <ul className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
+                                  {result.risk_factors.map((factor: string, index: number) => (
+                                    <li key={index} className="flex items-center space-x-2">
+                                      <span className="w-1.5 h-1.5 bg-orange-500 rounded-full"></span>
+                                      <span>{factor}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+
+                            {result.recommendations && result.recommendations.length > 0 && (
+                              <div>
+                                <h4 className="font-semibold text-gray-800 dark:text-gray-200 mb-2">What you can do:</h4>
+                                <ul className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
+                                  {result.recommendations.map((rec: string, index: number) => (
+                                    <li key={index} className="flex items-center space-x-2">
+                                      <span className="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+                                      <span>{rec}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
                           </div>
                         </div>
-                        <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                          {(result.deficiency_probability * 100).toFixed(0)}%
-                        </span>
                       </div>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-                        {result.deficiency_probability > 0.7 ? 'High risk' :
-                         result.deficiency_probability > 0.4 ? 'Moderate risk' : 'Low risk'}
-                      </p>
+                    );
+                  })}
+                  
+                  <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6 mt-8">
+                    <div className="flex items-start space-x-3">
+                      <div className="text-2xl">💡</div>
+                      <div>
+                        <h3 className="font-bold text-blue-800 dark:text-blue-300 mb-2">Important Note</h3>
+                        <p className="text-blue-700 dark:text-blue-400 text-sm leading-relaxed">
+                          This analysis is for educational purposes and shouldn't replace professional medical advice. 
+                          If you're concerned about nutritional deficiencies, consider consulting with a healthcare 
+                          provider or registered dietitian for personalized guidance and blood tests.
+                        </p>
+                      </div>
                     </div>
-                  ))}
+                  </div>
                 </div>
               ) : (
                 <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
