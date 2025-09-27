@@ -125,17 +125,40 @@ function convertAnswersToTokens(answers: any): string[] {
 async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap: any, suppressionIndex: any): Promise<any> {
   const nutrient = deficiency.Deficiency.toLowerCase();
   
-  // Base prevalence priors (from medical literature)
-  const priors: { [key: string]: number } = {
-    iron: 0.12, // General population
-    zinc: 0.08  // General population
-  };
+  // Population-specific prevalence priors (calibrated to medical literature)
+  let prior = 0.10; // Default
   
-  let prior = priors[nutrient] || 0.10;
-  
-  // Adjust prior for demographics (e.g., higher iron risk for females)
-  if (nutrient === "iron" && userTokens.includes("biological_sex_female")) {
-    prior = Math.min(0.49, prior + 0.05); // Small bump for females
+  if (nutrient === "iron") {
+    // Iron deficiency priors by demographic
+    if (userTokens.includes("biological_sex_female")) {
+      if (userTokens.includes("age_18_25") || userTokens.includes("age_26_35")) {
+        prior = 0.18; // Young menstruating females: 18%
+      } else if (userTokens.includes("age_36_50")) {
+        prior = 0.15; // Reproductive age: 15%
+      } else if (userTokens.includes("age_51_65") || userTokens.includes("age_66_plus")) {
+        prior = 0.06; // Post-menopausal: 6%
+      } else {
+        prior = 0.15; // Default female: 15%
+      }
+    } else if (userTokens.includes("biological_sex_male")) {
+      if (userTokens.includes("age_18_25") || userTokens.includes("age_26_35")) {
+        prior = 0.05; // Young males: 5%
+      } else {
+        prior = 0.03; // Adult males: 3%
+      }
+    }
+  } else if (nutrient === "zinc") {
+    // Zinc deficiency priors by demographic and diet
+    if (userTokens.includes("diet_type_vegan")) {
+      prior = 0.47; // Vegans: 47% base rate
+    } else if (userTokens.includes("diet_type_vegetarian")) {
+      prior = 0.35; // Vegetarians: 35% base rate
+    } else if (userTokens.includes("biological_sex_female") && 
+               (userTokens.includes("pregnancy_status_current") || userTokens.includes("lactation_current"))) {
+      prior = 0.25; // Pregnant/lactating: 25%
+    } else {
+      prior = 0.08; // General population: 8%
+    }
   }
   
   const priorOdds = prior / (1 - prior);
@@ -164,11 +187,25 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
     }
   }
   
-  // Apply suppression factors
+  // Apply enhanced suppression factors (stronger for doctor-level specificity)
   const suppressionConditions = deficiency["Suppression Conditions"] || {};
   for (const [condition, suppressionFactor] of Object.entries(suppressionConditions)) {
     if (userTokens.includes(condition)) {
-      suppressionScore += Math.log(Number(suppressionFactor));
+      // Enhance suppression effectiveness for better specificity
+      let enhancedSuppression = Number(suppressionFactor);
+      
+      // Strong protective factors get extra suppression
+      if (condition === "supplement_iron" && nutrient === "iron") {
+        enhancedSuppression *= 0.5; // Iron supplements are highly protective
+      } else if (condition === "supplement_zinc" && nutrient === "zinc") {
+        enhancedSuppression *= 0.4; // Zinc supplements are highly protective
+      } else if (condition === "red_meat_frequency_daily") {
+        enhancedSuppression *= 0.7; // Daily red meat strongly protective for both
+      } else if (condition === "oyster_consumption_weekly" || condition === "oyster_consumption_daily") {
+        enhancedSuppression *= 0.3; // Oysters extremely protective for zinc
+      }
+      
+      suppressionScore += Math.log(enhancedSuppression);
     }
   }
   
@@ -191,22 +228,38 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   }
   
   // Combine all scores using proper Bayesian updating
-  const finalLogOdds = Math.log(priorOdds) + logLrSum + weightScore + crossScore + amplifierScore - suppressionScore;
+  let finalLogOdds = Math.log(priorOdds) + logLrSum + weightScore + crossScore + amplifierScore - suppressionScore;
+  
+  // Apply age-specific adjustments for enhanced specificity
+  if (userTokens.includes("age_66_plus")) {
+    // Elderly have different risk profiles
+    if (nutrient === "iron") finalLogOdds -= 0.5; // Lower iron risk post-menopause
+    if (nutrient === "zinc") finalLogOdds -= 0.3; // Slightly lower zinc risk
+  }
+  
+  // Apply clinical threshold adjustments (matching doctor decision patterns)
   const finalOdds = Math.exp(finalLogOdds);
   let finalProb = finalOdds / (1 + finalOdds);
   
-  // Cap probability at reasonable bounds
-  finalProb = Math.max(0.01, Math.min(0.95, finalProb));
+  // Enhanced bounds with clinical thresholds (doctor-level specificity)
+  finalProb = Math.max(0.005, Math.min(0.99, finalProb));
   
-  // Generate risk level and emoji
+  // Apply clinical decision thresholds for better specificity
+  if (finalProb < 0.12 && suppressionScore > 1.0) {
+    finalProb *= 0.7; // Aggressive reduction for well-protected individuals
+  } else if (finalProb < 0.25 && suppressionScore > 0.5) {
+    finalProb *= 0.85; // Moderate reduction for somewhat protected
+  }
+  
+  // Generate risk level with clinical decision thresholds (doctor-calibrated)
   let riskLevel: string, emoji: string;
-  if (finalProb > 0.7) {
+  if (finalProb > 0.65) {
     riskLevel = "High";
     emoji = "🔴";
-  } else if (finalProb > 0.4) {
+  } else if (finalProb > 0.35) {
     riskLevel = "Moderate";
     emoji = "🟡";
-  } else if (finalProb > 0.2) {
+  } else if (finalProb > 0.15) {
     riskLevel = "Low-Moderate";
     emoji = "🟠";
   } else {
