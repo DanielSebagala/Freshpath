@@ -1,0 +1,76 @@
+High-Risk Factors for Iron Deficiency
+
+Female Biological Sex: Being female (especially of reproductive age) greatly increases iron deficiency risk. Women under 50 have ~20-fold higher odds of iron deficiency compared to men – in one US survey, about 34% of young women were iron-deficient vs only 3% of young men
+jamanetwork.com
+jamanetwork.com
+. In practical terms, being a menstruating female can boost your deficiency likelihood by well over 100% (multiple-fold) relative to males. Conversely, male sex is protective – men’s prevalence is very low (male risk is a fraction of female risk).
+
+Younger Age (18–25 Years): Young adults, particularly 18–25, are at higher risk. Overall iron deficiency rates in adults <50 are roughly double those in adults ≥65 (e.g. ~19% vs 8% in one dataset)
+jamanetwork.com
+. Thus, being 18–25 increases risk on the order of tens of percent (since younger women often have heavy menstrual losses and suboptimal diets), whereas being older (65+) reduces risk by perhaps ~50% relative to young adults. In fact, older adults (>65) showed much lower iron deficiency prevalence (~7–10%)
+jamanetwork.com
+.
+
+Vegetarian or Vegan Diet: Plant-based diets raise the risk of iron deficiency due to lower bioavailable iron. For example, among teenage girls, 18.5% of vegetarians were iron-deficient vs 11% of omnivores (ferritin <15 μg/L)
+link.springer.com
+ – roughly a 70% higher relative risk for vegetarians. Even more striking, those eating little to no red meat (<1 portion/week) had iron deficiency rates ~62% vs 34% in regular meat-eaters (an ~80% increase in risk)
+link.springer.com
+. In short, not eating red meat or following a strict vegetarian diet significantly elevates risk.
+
+Low Red Meat Intake: In general, red meat is a prime source of heme iron. People who never or rarely eat red meat tend to have poorer iron status. One study showed a moderate correlation (r ≈ 0.5) between red meat intake and total zinc/iron intake
+pmc.ncbi.nlm.nih.gov
+ – indicating that low meat consumption often coincides with low iron intake. Thus, consuming red meat daily or frequently is protective (it lowers deficiency risk, potentially cutting risk by 20–30% or more), whereas never eating red meat can markedly raise your risk (analogous to the vegetarian risk above).
+
+Tea with Meals (High Tannins): Drinking tea (especially black tea) with meals can impair iron absorption by 50–60%
+nutritionist-resource.org.uk
+. A study in Kenya found heavy tea consumption was significantly associated with iron deficiency in women, with risk increasing with each additional daily cup
+verywellhealth.com
+. So a habit of daily tea at mealtime likely raises your deficiency risk substantially (perhaps on the order of +30–40%). By contrast, avoiding tea (or separating it from meals) helps preserve iron absorption (lowering risk accordingly).
+
+Pregnancy: Pregnancy dramatically increases iron requirements, so it’s a major risk factor. Globally, up to 52% of pregnant women are iron-deficient
+mdpi.com
+. In other words, pregnancy can double or triple one’s likelihood of deficiency compared to a non-pregnant state. (WHO data show pregnancy-related anemia/ID in over half of cases.) Therefore, being currently pregnant confers a very high risk – essentially a +100% to +200% higher probability of iron deficiency.
+
+Postpartum Status (within 12 months): Recent childbirth leaves many women iron-depleted from blood loss. Postpartum anemia remains common – in developed countries, ~22–50% of new mothers are anemic, and 50–80% in developing countries
+journals.lww.com
+ (most of that due to iron deficiency). Thus, having given birth in the last year keeps your risk elevated (potentially +50% or more relative to women who haven’t recently been pregnant). Even after delivery, ~20–37% of anemia in mothers is still iron-related
+mdpi.com
+.
+
+Heavy Menstrual Bleeding: Heavy periods (menorrhagia) are one of the leading causes of iron deficiency in women
+medicinetoday.com.au
+. About 20% of women have heavy menstrual flow and are at especially high risk
+yalemedicine.org
+. For example, in adolescent girls with heavy periods, roughly 50% had iron deficiency
+jwatch.org
+ – a huge increase compared to those with normal flow. Heavy bleeding can easily double or triple your risk. In fact, heavy menstrual bleeding is so impactful that ~75% of women with chronically heavy periods develop iron deficiency anemia if not treated
+drbrighten.com
+.
+
+Long Menstrual Duration (>7 days): Periods lasting longer than 7 days usually indicate greater blood loss, compounding risk similarly to heavy flow. Prolonged bleeding is considered excessive (per CDC)
+cdc.gov
+ and, over time, it leads to iron depletion. Thus, having periods that routinely go a week+ will significantly raise your risk (on par with heavy flow – likely a 50%+ higher chance of deficiency). Short or light periods, in contrast, are less risky (they help lower the risk).
+
+Recent Blood Donation: Donating blood removes iron from your body – a single whole-blood donation can deplete ~200–250 mg of iron. Frequent donors are at high risk of deficiency. Studies show about 66% of frequent female donors and ~49% of frequent male donors develop iron deficiency
+journals.lww.com
+. Even one donation can temporarily drop your iron stores; multiple donations per year greatly amplify that risk. So if you’ve donated blood in the past 12 months (especially multiple times), your deficiency risk is elevated – potentially +20–30% (or more with frequent donation) above baseline. Never donating, on the other hand, avoids that iron loss (decreasing risk accordingly).
+
+History of Gastrointestinal (GI) Bleeding: Chronic GI bleeding (from ulcers, polyps, hemorrhoids, etc.) is a classic cause of iron deficiency. In older adults, occult GI blood loss is the most common culprit for iron-deficiency anemia
+ncbi.nlm.nih.gov
+. Any history of GI bleeding (e.g. ulcer disease or inflammatory bowel disease with bleeding) puts you at very high likelihood of iron deficiency (since you’re literally losing iron). We can consider this a major risk increase – potentially +50% to +100% higher risk than someone without GI blood loss. (In clinical practice, iron-deficiency in adult men or postmenopausal women warrants a GI workup
+ncbi.nlm.nih.gov
+.)
+
+Regular Use of Acid-Reducing Medications (PPIs): Long-term proton pump inhibitor (PPI) use has been linked to reduced iron absorption and higher deficiency risk. Research indicates that continuous PPI use for ≥1 year is associated with elevated iron deficiency rates
+pmc.ncbi.nlm.nih.gov
+. By raising stomach pH, PPIs impair iron uptake. For example, one study found chronic PPI therapy was associated with ~2-fold higher odds of iron-deficiency anemia
+cghjournal.org
+. Thus, if you take PPIs or similar antacids regularly, your risk is increased (perhaps +20% or more relative to non-users). Stopping or avoiding PPIs would remove that added risk.
+
+Celiac Disease or Inflammatory Bowel Disease: These malabsorptive conditions strongly predispose to iron deficiency. In celiac disease, damaged intestines can’t absorb iron well – over half of untreated celiac patients have iron-deficiency anemia at diagnosis
+pmc.ncbi.nlm.nih.gov
+. IBD (Crohn’s, ulcerative colitis) also leads to chronic blood loss and poor absorption; meta-analysis shows about 50% of IBD patients are zinc/iron deficient
+pubmed.ncbi.nlm.nih.gov
+. For example, Crohn’s disease patients had ~54% prevalence of iron deficiency vs ~41% in ulcerative colitis
+pubmed.ncbi.nlm.nih.gov
+. Having one of these conditions can skyrocket your risk – essentially these diagnoses often come with iron deficiency. (By contrast, not having any malabsorptive disease means you avoid that huge risk driver.)

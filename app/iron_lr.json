@@ -1,69 +1,129 @@
 {
   "menses_flow_heavy": {
-    "lr_pos": 2.8,
-    "lr_neg": 0.6,
-    "sensitivity": 0.65,
-    "specificity": 0.82
-  },
-  "menses_duration_days_7plus": {
-    "lr_pos": 2.1,
-    "lr_neg": 0.7,
-    "sensitivity": 0.58,
-    "specificity": 0.78
-  },
-  "diet_type_vegetarian_diet": {
-    "lr_pos": 1.9,
-    "lr_neg": 0.8,
-    "sensitivity": 0.45,
-    "specificity": 0.75
-  },
-  "red_meat_frequency_never": {
-    "lr_pos": 2.0,
-    "lr_neg": 0.7,
-    "sensitivity": 0.52,
-    "specificity": 0.76
-  },
-  "tea_with_meals_daily": {
-    "lr_pos": 1.6,
-    "lr_neg": 0.9,
-    "sensitivity": 0.38,
-    "specificity": 0.71
-  },
-  "pregnancy_status_current": {
     "lr_pos": 3.5,
     "lr_neg": 0.4,
     "sensitivity": 0.75,
-    "specificity": 0.88
-  },
-  "postpartum_12mo_yes": {
-    "lr_pos": 2.3,
-    "lr_neg": 0.6,
-    "sensitivity": 0.62,
-    "specificity": 0.80
-  },
-  "blood_donation_12mo_yes": {
-    "lr_pos": 1.8,
-    "lr_neg": 0.8,
-    "sensitivity": 0.42,
-    "specificity": 0.74
-  },
-  "gi_bleed_history_yes": {
-    "lr_pos": 3.1,
-    "lr_neg": 0.5,
-    "sensitivity": 0.68,
     "specificity": 0.85
   },
-  "ppi_use_yes": {
-    "lr_pos": 1.7,
+  "menses_flow_normal": {
+    "lr_pos": 1.4,
     "lr_neg": 0.8,
-    "sensitivity": 0.41,
-    "specificity": 0.73
+    "sensitivity": 0.42,
+    "specificity": 0.72
   },
-  "celiac_or_ibd_yes": {
+  "menses_flow_light": {
+    "lr_pos": 0.6,
+    "lr_neg": 1.5,
+    "sensitivity": 0.82,
+    "specificity": 0.35
+  },
+  "menses_duration_days_7plus": {
+    "lr_pos": 2.8,
+    "lr_neg": 0.5,
+    "sensitivity": 0.68,
+    "specificity": 0.82
+  },
+  "menses_duration_days_4_6": {
+    "lr_pos": 1.3,
+    "lr_neg": 0.9,
+    "sensitivity": 0.45,
+    "specificity": 0.68
+  },
+  "menses_duration_days_1_3": {
+    "lr_pos": 0.7,
+    "lr_neg": 1.3,
+    "sensitivity": 0.78,
+    "specificity": 0.42
+  },
+  "diet_type_vegetarian_diet": {
+    "lr_pos": 2.5,
+    "lr_neg": 0.6,
+    "sensitivity": 0.55,
+    "specificity": 0.82
+  },
+  "diet_type_vegan_diet": {
+    "lr_pos": 2.8,
+    "lr_neg": 0.5,
+    "sensitivity": 0.62,
+    "specificity": 0.85
+  },
+  "red_meat_frequency_never": {
+    "lr_pos": 2.8,
+    "lr_neg": 0.5,
+    "sensitivity": 0.62,
+    "specificity": 0.82
+  },
+  "red_meat_frequency_rarely": {
+    "lr_pos": 2.2,
+    "lr_neg": 0.6,
+    "sensitivity": 0.58,
+    "specificity": 0.78
+  },
+  "red_meat_frequency_weekly": {
+    "lr_pos": 1.4,
+    "lr_neg": 0.8,
+    "sensitivity": 0.45,
+    "specificity": 0.72
+  },
+  "red_meat_frequency_several_times_per_week": {
+    "lr_pos": 0.7,
+    "lr_neg": 1.3,
+    "sensitivity": 0.78,
+    "specificity": 0.42
+  },
+  "tea_with_meals_daily": {
+    "lr_pos": 2.0,
+    "lr_neg": 0.7,
+    "sensitivity": 0.48,
+    "specificity": 0.78
+  },
+  "tea_with_meals_weekly": {
+    "lr_pos": 1.3,
+    "lr_neg": 0.9,
+    "sensitivity": 0.35,
+    "specificity": 0.68
+  },
+  "tea_with_meals_never": {
+    "lr_pos": 0.8,
+    "lr_neg": 1.2,
+    "sensitivity": 0.72,
+    "specificity": 0.45
+  },
+  "pregnancy_status_current": {
+    "lr_pos": 4.5,
+    "lr_neg": 0.3,
+    "sensitivity": 0.82,
+    "specificity": 0.92
+  },
+  "postpartum_12mo_yes": {
+    "lr_pos": 2.8,
+    "lr_neg": 0.5,
+    "sensitivity": 0.68,
+    "specificity": 0.83
+  },
+  "blood_donation_12mo_yes": {
+    "lr_pos": 2.2,
+    "lr_neg": 0.7,
+    "sensitivity": 0.52,
+    "specificity": 0.78
+  },
+  "gi_bleed_history_yes": {
+    "lr_pos": 4.2,
+    "lr_neg": 0.3,
+    "sensitivity": 0.78,
+    "specificity": 0.92
+  },
+  "ppi_use_yes": {
     "lr_pos": 2.4,
     "lr_neg": 0.6,
-    "sensitivity": 0.59,
-    "specificity": 0.79
+    "sensitivity": 0.55,
+    "specificity": 0.82
+  },
+  "celiac_or_ibd_yes": {
+    "lr_pos": 3.5,
+    "lr_neg": 0.4,
+    "sensitivity": 0.72,
+    "specificity": 0.88
   },
   "physical_discomforts_fatigue": {
     "lr_pos": 1.5,
@@ -96,27 +156,69 @@
     "specificity": 0.85
   },
   "biological_sex_female": {
-    "lr_pos": 1.9,
-    "lr_neg": 0.7,
-    "sensitivity": 0.78,
-    "specificity": 0.48
+    "lr_pos": 4.0,
+    "lr_neg": 0.2,
+    "sensitivity": 0.88,
+    "specificity": 0.82
   },
-  "age_18_25": {
-    "lr_pos": 1.3,
-    "lr_neg": 0.9,
-    "sensitivity": 0.28,
-    "specificity": 0.65
+  "biological_sex_male": {
+    "lr_pos": 0.25,
+    "lr_neg": 4.0,
+    "sensitivity": 0.92,
+    "specificity": 0.22
+  },
+  "age_18_24": {
+    "lr_pos": 2.2,
+    "lr_neg": 0.6,
+    "sensitivity": 0.45,
+    "specificity": 0.78
+  },
+  "age_25_34": {
+    "lr_pos": 1.8,
+    "lr_neg": 0.7,
+    "sensitivity": 0.42,
+    "specificity": 0.75
+  },
+  "age_35_44": {
+    "lr_pos": 1.4,
+    "lr_neg": 0.8,
+    "sensitivity": 0.38,
+    "specificity": 0.72
+  },
+  "age_45_54": {
+    "lr_pos": 0.8,
+    "lr_neg": 1.2,
+    "sensitivity": 0.75,
+    "specificity": 0.45
+  },
+  "age_55_64": {
+    "lr_pos": 0.6,
+    "lr_neg": 1.5,
+    "sensitivity": 0.82,
+    "specificity": 0.38
+  },
+  "age_65_plus": {
+    "lr_pos": 0.5,
+    "lr_neg": 1.8,
+    "sensitivity": 0.88,
+    "specificity": 0.32
   },
   "supplement_iron": {
-    "lr_pos": 0.3,
-    "lr_neg": 1.8,
-    "sensitivity": 0.85,
-    "specificity": 0.25
+    "lr_pos": 0.2,
+    "lr_neg": 2.5,
+    "sensitivity": 0.92,
+    "specificity": 0.18
+  },
+  "supplement_multivitamin": {
+    "lr_pos": 0.7,
+    "lr_neg": 1.3,
+    "sensitivity": 0.78,
+    "specificity": 0.42
   },
   "red_meat_frequency_daily": {
-    "lr_pos": 0.6,
-    "lr_neg": 1.4,
-    "sensitivity": 0.72,
-    "specificity": 0.35
+    "lr_pos": 0.4,
+    "lr_neg": 1.8,
+    "sensitivity": 0.85,
+    "specificity": 0.28
   }
 }
