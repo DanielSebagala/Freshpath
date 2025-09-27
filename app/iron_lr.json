@@ -60,10 +60,10 @@
     "specificity": 0.78
   },
   "red_meat_frequency_weekly": {
-    "lr_pos": 1.4,
-    "lr_neg": 0.8,
-    "sensitivity": 0.45,
-    "specificity": 0.72
+    "lr_pos": 0.8,
+    "lr_neg": 1.3,
+    "sensitivity": 0.75,
+    "specificity": 0.45
   },
   "red_meat_frequency_several_times_per_week": {
     "lr_pos": 0.7,
