@@ -1,0 +1,80 @@
+Geographic / cultural diet patterns
+
+Asian diet patterns → higher soy/tofu → ↑ phytate load → ↓ zinc absorption
+Soy foods are phytate-rich; phytate is a well-documented inhibitor of zinc absorption. De-phytinizing soy formulas markedly increases zinc absorption (e.g., ~27% → 45% in animal models), and human/animal data consistently show phytate suppression of Zn uptake. Model: +15–30% zinc-deficiency risk when soy/legumes are frequent and un-fermented (larger end if whole grains/legumes dominate). 
+PubMed
++2
+SAGE Journals
++2
+
+Mediterranean diet → frequent nuts/seeds/legumes (some Zn, also phytate)
+Med-style eating supplies some zinc via nuts/legumes but also raises phytate exposure; typical Mediterranean foods contain ~1–5% phytic acid by weight. Net effect for zinc status is modestly protective or neutral vs a processed Western pattern if seafood/meat are present; otherwise the phytate can blunt Zn. Model: 0 to −10% risk change (lean protective if seafood/meat included; neutral if mostly plant and un-fermented). 
+PMC
++1
+
+Indian/South Asian patterns → high legumes/grains (dal, chapati) → high phytate
+South Asia shows high population prevalence of inadequate absorbable zinc; national analyses for India indicate rising inadequacy over time, largely in cereal/legume-heavy diets. Model: +20–35% zinc-deficiency risk if staples are high-phytate with little animal seafood/meat and minimal fermentation. 
+PMC
++1
+
+Sweat-related zinc losses
+
+Daily intense exercise (endurance) → sweat Zn loss
+Exercise/heat increase urinary and sweat losses; reported sweat-Zn concentrations ~0.56–0.90 mg/L and ~0.33–0.50 mg per hour in field studies, with serum Zn dips after acute endurance work. Model: +10–25% risk for daily hard training (upper end in heavy sweaters/endurance athletes). 
+PMC
++2
+Human Kinetics Journals
++2
+
+Hot climate / outdoor work → chronic sweating
+Classic work shows that at ~0.5 mg Zn/L sweat, very high sweat volumes (multiple liters/day) can materially deplete Zn over time; outdoor laborers in heat are plausible high-loss groups. Model: +10–20% risk in year-round hot climates or heavy outdoor labor. 
+NCBI
+
+Food processing / preparation
+
+Sourdough / fermented bread → phytate breakdown → ↑ zinc bioavailability
+Sourdough fermentation lowers phytic acid and improves Zn bioavailability indices in breads; broader reviews confirm fermentation increases mineral bioavailability. Model: −10–20% risk if sourdough/fermentation is a routine part of grain intake (vs unleavened/rapid-yeast bread). 
+SpringerLink
++2
+ScienceDirect
++2
+
+Raw-food pattern (uncooked grains/legumes) → maximal phytate
+With little soaking/cooking/fermentation, phytate remains high, limiting Zn absorption. Model: +15–30% risk if raw/underprocessed grains/legumes are frequent staples. (Mechanistic basis: phytate inhibition; magnitude extrapolated from soy/phytate removal studies.) 
+SAGE Journals
++1
+
+Supplement interactions
+
+High-dose iron supplements with zinc (co-taken) → competition
+Classic and modern data: when total ionic load is ≥ ~25 mg and Fe:Zn ratio ≥ 2:1, zinc absorption falls; guidance recommends separating doses. Model: +10–20% zinc-risk penalty when ≥25 mg iron is routinely taken with zinc/food (set to 0% if separated by several hours). 
+PubMed
++1
+
+Antacids / PPIs → hypochlorhydria → reduced Zn absorption
+Long-term daily PPI use interferes with absorption of supplemental zinc and is linked to reduced zinc stores; case series and controlled work support diminished Zn uptake on PPIs. Model: +10–20% zinc-deficiency risk with chronic PPI therapy. 
+PMC
++1
+
+Age-specific lifestyle patterns
+
+College students → ramen/processed, meat-light diets
+Evidence is mixed: some cohorts show most students meet Zn recommendations, others show notable shortfalls depending on diet quality and budget. Treat “processed, grain-heavy, low-meat” patterns as a modest risk amplifier. Model: +5–15% risk for students with low-protein/low-seafood/meat intake; 0% change if intake is balanced. 
+PMC
++1
+
+Economic status
+
+Income → access to meat/shellfish → zinc intake
+Higher education/income correlates with higher meat intake and better odds of meeting Zn EAR in population data; seafood purchasing and choices are also affordability-sensitive. Model: −10–20% risk modifier for higher income (more quality protein/seafood), +10–20% for low income with grain-heavy patterns. 
+MDPI
++2
+ScienceDirect
++2
+
+Beverage–meal timing
+
+Coffee/tea with zinc-rich meals → polyphenols can inhibit minerals
+Polyphenols can complex minerals; narrative/observational work notes potential inhibition for Zn, but a controlled human balance study found no statistically significant effect of tea on overall Zn balance. Practical takeaway: if someone routinely drinks strong tea/coffee with mineral-rich meals/supps, a small penalty is reasonable; if they separate by >1 h, set to 0. Model: 0 to +5% risk if coffee/tea with meals is habitual; 0% if separated. 
+PMC
++1

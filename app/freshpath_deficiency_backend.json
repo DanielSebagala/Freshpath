@@ -59,27 +59,29 @@
       "tea_with_meals_never": 0.8
     },
     "Cross Weights": {
-      "menses_flow_heavy|menses_duration_days_7plus": 1.8,
-      "diet_type_vegetarian_diet|red_meat_frequency_never": 1.5,
-      "pregnancy_status_current|biological_sex_female": 2.0,
-      "tea_with_meals_daily|diet_type_vegetarian_diet": 1.4,
-      "tea_with_meals_daily|diet_type_pescatarian": 1.3,
-      "exercise_level_daily|biological_sex_female": 1.7,
-      "stress_level_often|celiac_or_ibd_yes": 1.5,
-      "stress_level_always|ppi_use_yes": 1.4
+      "diet_type_vegetarian_diet|diet_pattern_asian_high_soy": 1.4,
+      "diet_type_vegan_diet|diet_pattern_indian_high_legume_grain": 1.5,
+      "phytate_rich_diet_daily|diet_pattern_raw_food_frequent": 1.6,
+      "exercise_level_daily_intense|region_hot_climate_outdoor_work": 1.3,
+      "age_18_24|lifestyle_college_processed_diet": 1.3,
+      "biological_sex_female|economic_status_low_income_grain_heavy": 1.2,
+      "supplement_iron_with_zinc|supplement_high_dose_iron_with_zinc": 1.4,
+      "celiac_or_ibd_yes|ppi_antacid_chronic_use": 1.3
     },
     "Cross Suppressions": {
-      "diet_type_pescatarian|red_meat_frequency_never": 0.4,
-      "oyster_consumption_weekly|diet_type_pescatarian": 0.25,
-      "oyster_consumption_daily|diet_type_pescatarian": 0.15,
-      "favorite_foods_fish_seafood|red_meat_frequency_never": 0.6,
-      "fruit_intake_citrus_berries_daily|phytate_rich_diet_daily": 0.5,
-      "favorite_foods_fish_seafood|region_coastal": 0.4
+      "diet_pattern_mediterranean_with_seafood|favorite_foods_fish_seafood": 0.7,
+      "bread_consumption_sourdough_fermented|phytate_rich_diet_daily": 0.75,
+      "economic_status_high_income_quality_protein|red_meat_frequency_daily": 0.7,
+      "economic_status_high_income_quality_protein|oyster_consumption_weekly": 0.6,
+      "supplement_timing_iron_zinc_separated|supplement_iron_with_zinc": 0.8,
+      "region_coastal|favorite_foods_fish_seafood": 0.75
     },
     "Cross Amplifiers": {
-      "physical_discomforts_fatigue|physical_discomforts_cold_hands_and_feet": 1.3,
-      "celiac_or_ibd_yes|gi_bleed_history_yes": 1.6,
-      "ppi_use_yes|celiac_or_ibd_yes": 1.4
+      "physical_discomforts_slow_wound_healing|physical_discomforts_frequent_infections": 1.3,
+      "diet_pattern_asian_high_soy|phytate_rich_diet_unleavened_grains": 1.4,
+      "diet_pattern_indian_high_legume_grain|red_meat_frequency_never": 1.5,
+      "exercise_level_daily_intense|biological_sex_female": 1.2,
+      "lifestyle_college_processed_diet|economic_status_low_income_grain_heavy": 1.3
     }
   },
   {
@@ -109,7 +111,17 @@
       "physical_discomforts_skin_problems": 1.5,
       "age_18_24": 1.6,
       "age_25_29": 1.4,
-      "biological_sex_female": 1.8
+      "biological_sex_female": 1.8,
+      "diet_pattern_asian_high_soy": 1.25,
+      "diet_pattern_indian_high_legume_grain": 1.35,
+      "exercise_level_daily_intense": 1.2,
+      "region_hot_climate_outdoor_work": 1.15,
+      "diet_pattern_raw_food_frequent": 1.25,
+      "supplement_high_dose_iron_with_zinc": 1.15,
+      "ppi_antacid_chronic_use": 1.15,
+      "lifestyle_college_processed_diet": 1.1,
+      "economic_status_low_income_grain_heavy": 1.15,
+      "coffee_tea_with_zinc_meals_habitual": 1.05
     },
     "Suppression Conditions": {
       "supplement_zinc": 0.3,
@@ -130,7 +142,11 @@
       "taste_smell_normal": 0.7,
       "biological_sex_male": 0.5,
       "age_65_plus": 0.7,
-      "age_55_64": 0.8
+      "age_55_64": 0.8,
+      "diet_pattern_mediterranean_with_seafood": 0.9,
+      "bread_consumption_sourdough_fermented": 0.85,
+      "economic_status_high_income_quality_protein": 0.85,
+      "supplement_timing_iron_zinc_separated": 0.95
     },
     "Cross Weights": {
       "diet_type_vegetarian_diet|phytate_rich_diet_daily": 1.4,

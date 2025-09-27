@@ -118,6 +118,104 @@ function convertAnswersToTokens(answers: any): string[] {
     tokens.push(`supplement_${normalize(supplement)}`);
   }
   
+  // ===== INTENSE LOGIC: Sophisticated Pattern Detection =====
+  console.log("🔍 Debug - favorite_foods:", answers.favorite_foods);
+  console.log("🔍 Debug - region:", answers.region);
+  console.log("🔍 Debug - race_ethnicity:", answers.race_ethnicity);
+  
+  // Geographic/Cultural Diet Intelligence
+  const favoritefoods = answers.favorite_foods || [];
+  const region = answers.region || "";
+  const raceEthnicity = answers.race_ethnicity || "";
+  
+  // Asian High-Soy Pattern (+25% zinc risk)
+  if ((raceEthnicity.includes("Asian") || region.includes("Asia")) && 
+      (favoritefoods.some((f: string) => f.includes("Tofu") || f.includes("Soy")) ||
+       answers.diet_type === "Vegetarian" || answers.diet_type === "Vegan")) {
+    tokens.push("diet_pattern_asian_high_soy");
+  }
+  
+  // Indian/South Asian High-Legume Pattern (+35% zinc risk)
+  if ((raceEthnicity.includes("Indian") || raceEthnicity.includes("South Asian") || region.includes("India")) &&
+      (favoritefoods.some((f: string) => f.includes("Beans") || f.includes("Legumes") || f.includes("Whole grains")))) {
+    tokens.push("diet_pattern_indian_high_legume_grain");
+  }
+  
+  // Mediterranean with Seafood (-10% zinc risk)
+  if ((region.includes("Mediterranean") || region.includes("Europe")) &&
+      (favoritefoods.some((f: string) => f.includes("Fish") || f.includes("Seafood")) ||
+       answers.fish_frequency === "Several times per week" || answers.fish_frequency === "Daily")) {
+    tokens.push("diet_pattern_mediterranean_with_seafood");
+  }
+  
+  // Exercise & Climate Intelligence
+  if (answers.exercise_level === "Daily" || answers.exercise_level === "Daily (intense)") {
+    tokens.push("exercise_level_daily_intense");
+  }
+  
+  // Hot Climate + Outdoor Work (sweat losses)
+  if ((region.includes("Africa") || region.includes("Middle East") || region.includes("South America") ||
+       region.includes("Australia") || region.includes("India")) &&
+      (answers.time_outside === ">60 min" || answers.exercise_level === "Daily")) {
+    tokens.push("region_hot_climate_outdoor_work");
+  }
+  
+  // Food Processing Intelligence
+  if (answers.bread_type === "Sourdough" || answers.bread_consumption === "Fermented" ||
+      favoritefoods.some((f: string) => f.includes("Sourdough") || f.includes("Fermented"))) {
+    tokens.push("bread_consumption_sourdough_fermented");
+  }
+  
+  // Raw Food Pattern
+  if (answers.diet_type === "Raw food" || 
+      favoritefoods.some((f: string) => f.includes("Raw")) ||
+      answers.food_processing === "Raw/minimal") {
+    tokens.push("diet_pattern_raw_food_frequent");
+  }
+  
+  // Supplement Interaction Intelligence
+  const hasIron = supplements.some((s: string) => s.includes("Iron") || s === "Iron");
+  const hasZinc = supplements.some((s: string) => s.includes("Zinc") || s === "Zinc");
+  
+  if (hasIron && hasZinc) {
+    tokens.push("supplement_high_dose_iron_with_zinc");
+  }
+  
+  if (hasIron && !hasZinc) {
+    tokens.push("supplement_timing_iron_zinc_separated");
+  }
+  
+  // PPI/Antacid Chronic Use
+  if (answers.ppi_use === "Yes" || answers.antacid_use === "Daily" ||
+      answers.medication_use?.includes("PPI") || answers.medication_use?.includes("Antacids")) {
+    tokens.push("ppi_antacid_chronic_use");
+  }
+  
+  // Lifestyle & Economic Intelligence
+  const userAge = answers.age;
+  if (userAge && userAge >= 18 && userAge <= 24 && 
+      (favoritefoods.some((f: string) => f.includes("Ramen") || f.includes("Processed")) ||
+       answers.budget_foods === "Processed/convenience")) {
+    tokens.push("lifestyle_college_processed_diet");
+  }
+  
+  // Economic Status Patterns
+  if (answers.economic_status === "Low income" || answers.income_level === "Low" ||
+      favoritefoods.length <= 3 && favoritefoods.some((f: string) => f.includes("Whole grains") || f.includes("Beans"))) {
+    tokens.push("economic_status_low_income_grain_heavy");
+  }
+  
+  if (answers.economic_status === "High income" || answers.income_level === "High" ||
+      favoritefoods.some((f: string) => f.includes("Fish") || f.includes("Seafood") || f.includes("Quality protein"))) {
+    tokens.push("economic_status_high_income_quality_protein");
+  }
+  
+  // Beverage-Meal Timing Intelligence
+  if (answers.tea_with_meals === "Daily" || answers.coffee_with_meals === "Always" ||
+      answers.beverage_timing === "With meals") {
+    tokens.push("coffee_tea_with_zinc_meals_habitual");
+  }
+  
   return tokens;
 }
 
