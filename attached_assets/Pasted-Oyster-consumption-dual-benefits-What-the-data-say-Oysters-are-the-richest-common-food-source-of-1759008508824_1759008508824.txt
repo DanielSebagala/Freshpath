@@ -1,0 +1,151 @@
+Oyster consumption (dual benefits)
+
+What the data say: Oysters are the richest common food source of zinc and also contain meaningful heme iron. U.S. Dietary Guidelines tables list ~6.9 mg iron in 3 oysters and NIH lists ~28–32 mg zinc per 3 oz (even higher in some species/ preparations). Heme iron is well absorbed. 
+Dietary Guidelines
++1
+
+Risk impact (iron): Regular oysters add several milligrams of heme iron per serving, which is absorbed far better than plant iron. As an evidence-informed input for your model, I’d credit −15% to −30% iron-deficiency risk for weekly oyster eaters and −30% to −40% for near-daily eaters (bigger effect in plant-heavy diets). (Basis: high heme iron per serving and the strong absorption advantage.) 
+Dietary Guidelines
+
+Risk impact (zinc): Because oysters deliver an entire day’s zinc (or more) in one serving, frequent intake is strongly protective; use −30% to −50% with weekly+ intake, larger reductions for daily. (NIH: 28–32 mg Zn/3 oz; some USDA tables report even higher values for certain oysters). 
+Office of Dietary Supplements
++1
+
+Vitamin-C–rich fruit with meals (iron absorption enhancer)
+
+What the data say: Vitamin C markedly increases non-heme iron absorption in single-meal studies (dose-dependent; especially when phytates/tannins are present). Classic human studies show large boosts—often 2–3×—at the meal where vitamin C is co-ingested. But long-term trials show little to no added benefit from routine vitamin C supplements on top of oral iron therapy. 
+PMC
++3
+PubMed
++3
+PubMed
++3
+
+Risk impact (iron): If the person daily pairs vitamin-C foods (citrus/berries/peppers) with their iron-containing meals, I’d model a −10% to −20% risk (modest long-term effect despite big meal-level boosts). If the diet is high-phytate or tea/coffee is used, vitamin C’s per-meal effect can be much larger (2–3× absorption), so you could use the low end (−10%) for mixed diets and the high end (−20%) for plant-heavy diets that leverage vitamin C every meal. 
+PubMed
++1
+
+Note: tea/coffee with meals can cut non-heme iron absorption ~40–60% per meal; spacing them away from meals prevents that hit (a separate lever in your model). 
+PubMed
+
+Daily intense exercise (athletes)
+
+What the data say: Endurance exercise increases iron loss via sweat, foot-strike hemolysis, hematuria, and inflammation-mediated sequestration. Sweat losses ~1–2 mg iron per ~2 h are reported; female athletes show high prevalence of iron deficiency (≈35%; adolescents up to 52%). Scoping reviews confirm the hemolysis/hematuria mechanisms in runners. 
+PMC
++2
+Cleveland Clinic
++2
+
+Risk impact (iron): For daily hard training, use +20% to +40% (higher if menstruating or if training involves heavy running/impact). For recreational/light exercise, use a smaller bump (e.g., +5–10%). 
+MDPI
++1
+
+Fish/seafood (broader than oysters)
+
+What the data say: Many seafoods provide some zinc and heme iron; shellfish (oysters, crab, clams) are especially rich in zinc/iron, while fin-fish tend to be moderate. Reviews and nutrient tables (NIH and NASEM/NCBI) document seafood as meaningful sources of these minerals. 
+Office of Dietary Supplements
++1
+
+Risk impact (zinc): For regular fish (no shellfish) use −10% to −15%; if shellfish weekly, upgrade to −25% to −35%.
+
+Risk impact (iron): Regular fish moderately helps iron status (heme iron + MFP factor); use −5% to −15% (larger with shellfish). 
+NCBI
+
+Heavy alcohol use (zinc depletion)
+
+What the data say: Alcoholism increases urinary zinc excretion and impairs absorption; zinc deficiency is common in alcohol use disorders. 
+PMC
++1
+
+Risk impact (zinc): +30% to +50% risk for chronic heavy use. (Alcohol can also worsen iron status via gastritis/bleeding in some, but the most consistent signal is zinc.) 
+PMC
+
+Supplement timing conflicts (cross-mineral interactions)
+
+Calcium + iron (same meal): Acute studies show reduced iron absorption when calcium (foods or salts) is co-ingested, but longer-term trials generally don’t show worse iron status. Still, NIH suggests taking calcium and iron at different times as a precaution. Model a +5% to +10% penalty to iron benefit if someone habitually co-takes high-dose calcium with iron (and 0% if they separate). 
+PubMed
++2
+Cambridge University Press & Assessment
++2
+
+Iron + zinc (same dose): When supplements are taken together, ≥25 mg elemental iron can reduce zinc absorption and plasma zinc; classic work shows competition when total ionic load is high or Fe:Zn ≥2:1. Advise separating by 2–4 hours. Model a +10% to +20% zinc-risk penalty if high-dose iron and zinc are routinely co-taken. 
+Office of Dietary Supplements
++1
+
+Geographic / cultural diet patterns
+
+Coastal / seafood-centric diets: Coastal populations and small-scale fisheries meaningfully contribute zinc and iron intake; aquatic foods are highlighted as key sources closing micronutrient gaps. Model −10% to −30% risk for zinc (and −5% to −15% for iron) if seafood intake is culturally high. 
+PMC
++1
+
+Mediterranean patterns: Benefits for overall diet quality are strong, but iron and zinc intakes can still be marginal in some subgroups (e.g., pregnant women in parts of North Africa). Treat Med-style diets as neutral to mildly protective for minerals unless seafood and red meat are present. Model 0 to −10%. 
+MDPI
+
+High-soy/high-phytate patterns: Phytate in soy, whole grains, and legumes inhibits iron and zinc absorption (dose-dependent). Processing (soaking/fermenting) and vitamin C can mitigate but not always fully. Model +10% to +25% risk for iron and +10% to +20% for zinc when unmitigated high-phytate staples dominate. 
+ScienceDirect
++2
+Academic Oxford
++2
+
+Lifestyle amplifiers
+
+Chronic stress / low stomach acid: Chronic stress is linked to micronutrient depletion and can contribute to hypochlorhydria, which reduces iron absorption (similar to the PPI mechanism). Evidence is mixed but plausible biologically. Model +10% iron-risk (and +5–10% zinc-risk) for chronic high stress, especially if paired with PPIs/antacids. 
+PMC
++1
+
+Home cooking / cast-iron cookware: Cooking acidic, moist foods in cast iron measurably increases food iron content (e.g., pasta sauce gains several mg; RCTs show improved hemoglobin in users of iron pots). Model −5% to −15% iron-risk if cast-iron cooking is frequent for sauces/stews. 
+PubMed
++1
+
+Quick table of suggested model adjustments (evidence-informed)
+
+Oysters weekly/daily: Iron −15–40%; Zinc −30–50%. 
+Dietary Guidelines
++1
+
+Daily vitamin-C with iron-containing meals: Iron −10–20% (meal-level boost 2–3×, status effect modest). 
+PubMed
++1
+
+Daily intense exercise (endurance/impact): Iron +20–40% (higher in menstruating athletes). 
+ScienceDirect
++1
+
+Regular fish (no shellfish): Zinc −10–15%; Iron −5–15%. Add shellfish weekly: Zinc −25–35%; Iron −10–20%. 
+Office of Dietary Supplements
++1
+
+Heavy alcohol use: Zinc +30–50%. 
+PMC
+
+Calcium + iron together (habitually): apply +5–10% iron-risk penalty (use 0% if doses are separated). 
+PubMed
++1
+
+High-dose iron + zinc together: apply +10–20% zinc-risk penalty (separate doses). 
+Office of Dietary Supplements
+
+Coastal/seafood-heavy diet: Zinc −10–30%; Iron −5–15%. 
+PMC
++1
+
+High-soy/high-phytate diet (unmitigated): Iron +10–25%; Zinc +10–20%. 
+ScienceDirect
++1
+
+Chronic high stress / low stomach acid: Iron +10%; Zinc +5–10%. 
+PMC
++1
+
+Frequent cast-iron cookware (sauces/stews): Iron −5–15%. 
+PubMed
+
+Nuance to keep in your scoring logic
+
+Meal-level vs long-term: Vitamin C’s 2–3× enhancement is a per-meal effect; long-term status change is smaller if the whole diet doesn’t change. Keep your model conservative unless the behavior is habitual and meal-timed. 
+PubMed
+
+Inhibitors/boosters cluster: Tea/coffee with meals can reduce non-heme iron absorption ~40–60%; MFP (meat/fish/poultry) and vitamin C counteract inhibitors. Consider additive/subtractive stacking for the same meal pattern. 
+PubMed
+
+Separate competing supplements: High-dose Fe with Zn blunts Zn absorption; calcium co-taken blunts acute Fe absorption—timing fixes both.

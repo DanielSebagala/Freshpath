@@ -24,16 +24,16 @@
     "specificity": 0.58
   },
   "oyster_consumption_weekly": {
-    "lr_pos": 0.5,
-    "lr_neg": 1.6,
-    "sensitivity": 0.82,
-    "specificity": 0.35
+    "lr_pos": 0.3,
+    "lr_neg": 2.0,
+    "sensitivity": 0.85,
+    "specificity": 0.28
   },
   "oyster_consumption_daily": {
-    "lr_pos": 0.3,
-    "lr_neg": 2.2,
-    "sensitivity": 0.88,
-    "specificity": 0.25
+    "lr_pos": 0.2,
+    "lr_neg": 2.5,
+    "sensitivity": 0.92,
+    "specificity": 0.22
   },
   "fish_frequency_several_times_per_week": {
     "lr_pos": 0.8,
@@ -60,16 +60,22 @@
     "specificity": 0.75
   },
   "alcohol_use_heavy": {
-    "lr_pos": 2.2,
-    "lr_neg": 0.6,
-    "sensitivity": 0.52,
-    "specificity": 0.82
+    "lr_pos": 2.8,
+    "lr_neg": 0.5,
+    "sensitivity": 0.62,
+    "specificity": 0.85
   },
   "alcohol_use_daily": {
-    "lr_pos": 1.8,
-    "lr_neg": 0.7,
-    "sensitivity": 0.45,
-    "specificity": 0.78
+    "lr_pos": 2.2,
+    "lr_neg": 0.6,
+    "sensitivity": 0.55,
+    "specificity": 0.82
+  },
+  "supplement_iron_with_zinc": {
+    "lr_pos": 1.6,
+    "lr_neg": 0.8,
+    "sensitivity": 0.32,
+    "specificity": 0.72
   },
   "pregnancy_status_current": {
     "lr_pos": 1.8,
@@ -178,5 +184,11 @@
     "lr_neg": 1.2,
     "sensitivity": 0.75,
     "specificity": 0.35
+  },
+  "region_coastal": {
+    "lr_pos": 0.5,
+    "lr_neg": 1.6,
+    "sensitivity": 0.78,
+    "specificity": 0.42
   }
 }
