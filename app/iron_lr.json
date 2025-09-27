@@ -220,5 +220,29 @@
     "lr_neg": 1.8,
     "sensitivity": 0.85,
     "specificity": 0.28
+  },
+  "diet_type_pescatarian": {
+    "lr_pos": 0.7,
+    "lr_neg": 1.2,
+    "sensitivity": 0.75,
+    "specificity": 0.45
+  },
+  "fish_frequency_several_times_per_week": {
+    "lr_pos": 0.5,
+    "lr_neg": 1.6,
+    "sensitivity": 0.82,
+    "specificity": 0.35
+  },
+  "fish_frequency_daily": {
+    "lr_pos": 0.4,
+    "lr_neg": 1.7,
+    "sensitivity": 0.86,
+    "specificity": 0.32
+  },
+  "exercise_level_daily": {
+    "lr_pos": 1.6,
+    "lr_neg": 0.8,
+    "sensitivity": 0.42,
+    "specificity": 0.75
   }
 }
