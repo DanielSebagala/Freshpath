@@ -205,7 +205,8 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
         enhancedSuppression *= 0.3; // Oysters extremely protective for zinc
       }
       
-      suppressionScore += Math.log(enhancedSuppression);
+      // Store as negative log (suppression reduces risk)
+      suppressionScore -= Math.log(enhancedSuppression);
     }
   }
   
@@ -228,7 +229,7 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   }
   
   // Combine all scores using proper Bayesian updating
-  let finalLogOdds = Math.log(priorOdds) + logLrSum + weightScore + crossScore + amplifierScore - suppressionScore;
+  let finalLogOdds = Math.log(priorOdds) + logLrSum + weightScore + crossScore + amplifierScore + suppressionScore;
   
   // Apply age-specific adjustments for enhanced specificity
   if (userTokens.includes("age_66_plus")) {
