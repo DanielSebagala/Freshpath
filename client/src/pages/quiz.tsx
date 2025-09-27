@@ -974,13 +974,16 @@ export default function Quiz() {
               data-testid="text-result"
             >
               <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-4">
-                Your Nutritional Analysis
+                Your Iron & Zinc Analysis
               </h2>
               
               {analysisResults?.scores ? (
                 <div className="space-y-6">
                   {Object.entries(analysisResults.scores)
-                    .filter(([_, result]: [string, any]) => typeof result?.deficiency_probability === 'number')
+                    .filter(([nutrient, result]: [string, any]) => 
+                      (nutrient === 'Iron' || nutrient === 'Zinc') && 
+                      typeof result?.deficiency_probability === 'number'
+                    )
                     .map(([nutrient, result]: [string, any]) => {
                     const riskLevel = result.deficiency_probability > 0.7 ? 'high' : 
                                      result.deficiency_probability > 0.4 ? 'moderate' : 'low';
