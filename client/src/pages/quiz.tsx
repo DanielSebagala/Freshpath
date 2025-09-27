@@ -977,9 +977,11 @@ export default function Quiz() {
                 Your Nutritional Analysis
               </h2>
               
-              {analysisResults?.analysis?.scores ? (
+              {analysisResults?.scores ? (
                 <div className="space-y-6">
-                  {Object.entries(analysisResults.analysis.scores).map(([nutrient, result]: [string, any]) => {
+                  {Object.entries(analysisResults.scores)
+                    .filter(([_, result]: [string, any]) => typeof result?.deficiency_probability === 'number')
+                    .map(([nutrient, result]: [string, any]) => {
                     const riskLevel = result.deficiency_probability > 0.7 ? 'high' : 
                                      result.deficiency_probability > 0.4 ? 'moderate' : 'low';
                     
@@ -1014,7 +1016,14 @@ export default function Quiz() {
                       }
                     };
 
-                    const info = nutrientInfo[nutrient as keyof typeof nutrientInfo];
+                    // Fallback for unknown nutrients
+                    const info = nutrientInfo[nutrient as keyof typeof nutrientInfo] || {
+                      emoji: '🧪',
+                      purpose: 'plays an important role in your overall health and wellbeing',
+                      lowSymptoms: 'Your levels appear adequate.',
+                      moderateSymptoms: 'You might experience some related health effects.',
+                      highSymptoms: 'You may benefit from addressing this nutritional need.'
+                    };
                     
                     return (
                       <div key={nutrient} className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
