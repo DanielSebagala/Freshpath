@@ -156,11 +156,13 @@ function convertAnswersToTokens(answers: any): string[] {
     tokens.push("menses_flow_light");
   }
   
-  if (answers.menses_duration_days === "7+" || answers.menses_duration_days === "7 or more") {
+  // Handle both menses_duration and menses_duration_days field names
+  const mensesDuration = answers.menses_duration || answers.menses_duration_days;
+  if (mensesDuration === "7+" || mensesDuration === "7 or more" || mensesDuration === "7+ days") {
     tokens.push("menses_duration_days_7plus");
-  } else if (answers.menses_duration_days === "4–6") {
+  } else if (mensesDuration === "4–6" || mensesDuration === "4-6" || mensesDuration === "4-6 days") {
     tokens.push("menses_duration_days_4_6");
-  } else if (answers.menses_duration_days === "1–3") {
+  } else if (mensesDuration === "1–3" || mensesDuration === "1-3" || mensesDuration === "1-3 days") {
     tokens.push("menses_duration_days_1_3");
   }
   
