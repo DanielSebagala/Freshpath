@@ -1,0 +1,184 @@
+2) Token vocabulary consistency
+
+Problem: Inconsistent token names mean rules never fire (e.g., age_65_plus vs age_66_plus).
+
+Tell the AI to fix:
+
+“Standardize the age token to age_65_plus across all JSONs, code, and the vectorizer. Replace every instance of age_66_plus → age_65_plus.”
+
+“Create a single source-of-truth token map (vectorizer) and validate every JSON key against it in CI. Fail the build on unknown tokens.”
+
+“Normalize diet tokens (diet_type_vegetarian_diet, diet_type_pescatarian_diet, etc.) so names match survey options exactly.”
+
+3) Demographics double counting (priors vs LRs)
+
+Problem: Sex/age are encoded as LRs in iron_lr.json while also used to set priors in context.py, which multiplies their effect.
+
+Tell the AI to fix:
+
+“Remove (or set to 1.0) all demographic LRs (biological_sex_*, age_*) from the nutrient LR tables if priors are already stratified by sex/age.”
+
+“Add a guard in scoring.py: if priors are stratified, reject any LR entries whose keys start with biological_sex_ or age_.”
+
+4) Protective factors applied twice
+
+Problem: The same protective effect is encoded both as LR<1 (in LR files) and again as suppression multipliers (in suppression/back-end files), which over-suppresses risk.
+
+Tell the AI to fix:
+
+“Choose one protection mechanism: EITHER keep protection as LR<1 in the LR tables OR keep it as a post-aggregation suppression multiplier. Do not use both for the same feature.”
+
+“For Iron: pick a single value for red_meat_frequency_daily (example: 0.55). Remove any duplicate protection for that feature from the other layer.”
+
+5) Backend JSON should not be a second scoring engine
+
+Problem: freshpath_deficiency_backend*.json contains “Weighted Conditions” and “Suppression Conditions” that duplicate LR and suppression logic.
+
+Tell the AI to fix:
+
+“Convert the backend JSON to a presentation & interaction layer only. Set all base weights there to 1.0 unless they represent unique cross-interactions not captured by LR tables.”
+
+“Move any base evidence weights into the canonical LR JSON per nutrient, and keep one suppression file (suppression_index.json) as the only post-aggregation suppression source.”
+
+6) Oyster/seafood suppressors for Iron (biological plausibility)
+
+Problem: Strong oyster/seafood suppressors make sense for zinc, but are much weaker/indirect for iron.
+
+Tell the AI to fix:
+
+“Reduce or remove oyster/seafood/coastal suppressors for iron unless there is direct evidence; keep them strong for zinc only.”
+
+7) Evidence magnitudes need harmonization
+
+Problem: The same concept has different magnitudes in different files (e.g., red meat daily 0.4 vs 0.55).
+
+Tell the AI to fix:
+
+“Create a single ‘evidence magnitude table’ and reconcile duplicates. Example decisions:
+
+Iron red_meat_frequency_daily: choose 0.55 (or your preferred value) and delete/neutralize the conflicting one.
+
+Keep lr_pos/lr_neg and sensitivity/specificity only in the nutrient LR JSONs; remove parallel weights from backend files.”
+
+8) Make shrinkage & caps explicit and testable
+
+Problem: Drift can occur if shrinkage factors and caps aren’t single-sourced.
+
+Tell the AI to fix:
+
+“Define these constants once:
+
+DEFAULT_LR_SHRINK = 0.60 (log-space),
+
+LOG_LR_CAP = 6.0 (abs cap in log space),
+
+SCREENING_CAP = 0.60 (product choice, not medical).
+Put them in a single config module and import everywhere.”
+
+“Add sanity tests that:
+
+2.8 shrinks to ~2.6 with DEFAULT_LR_SHRINK,
+
+Any posterior > 0.60 is reported as 0.60 and returns screening_cap_applied: true.”
+
+9) Clarify clinical “definition of deficiency” and align priors
+
+Problem: Priors shift a lot depending on ferritin thresholds (e.g., <15 vs <25 μg/L), especially in adolescents.
+
+Tell the AI to fix:
+
+“Document the laboratory definition the model targets (e.g., ferritin <15 μg/L). Align all age/sex priors to that definition.”
+
+“If targeting adolescents/young adults, increase menstruating-female priors accordingly or explicitly state you’re using the stricter threshold to explain conservative outputs.”
+
+10) Sanity check script hardening
+
+Problem: Import path brittle; missing modules can cause false negatives.
+
+Tell the AI to fix:
+
+“Make sanity_check.py add app/ to sys.path robustly and mock any optional modules. Fail with actionable messages (e.g., ‘token not in vocab: …’).”
+
+“Extend the script to:
+
+diff tokens across all JSONs vs. vectorizer vocab,
+
+detect demographic double counting,
+
+detect duplicate features across LR vs. backend vs. suppression files.”
+
+11) End-to-end conflict resolution order
+
+Problem: Unclear or inconsistent ordering of evidence → suppression → cross-interactions → cap.
+
+Tell the AI to fix:
+
+“Standardize the pipeline order:
+
+prior (possibly stratified),
+
+LR aggregation (with shrinkage + log cap),
+
+apply one suppression layer,
+
+apply cross-interactions (amplifiers/suppressors) only for features not in steps 2–3,
+
+convert to probability,
+
+apply SCREENING_CAP,
+
+set flags: screening_cap_applied, ooD_flag, etc.”
+
+12) Out-of-distribution (OoD) & correlation safeguards
+
+Problem: Related features may be over-stacked.
+
+Tell the AI to fix:
+
+“Group correlated features (e.g., menstrual flow + duration) and apply a group cap (e.g., max combined LR=3.5 after shrinkage).”
+
+“Add OoD detection when unmatched tokens > X% or when evidence comes from unseen combinations; return a caution flag.”
+
+13) API/UX flags & transparency
+
+Problem: Users cannot tell when numbers are product-capped or driven by sparse evidence.
+
+Tell the AI to fix:
+
+“In the API response, always include:
+
+screening_cap_applied (bool),
+
+evidence_items with (token, lr_used, shrunk_lr, group_caps_applied),
+
+suppressions_applied with multipliers,
+
+notes indicating demographic handling method.”
+
+“In the UI, display a subtle ‘screening cap’ badge when 60% applied.”
+
+14) Tests to prevent regression
+
+Problem: No guardrails to stop future drift.
+
+Tell the AI to fix:
+
+“Add unit tests:
+
+tokens from all JSONs ∈ vectorizer vocab,
+
+priors sum to plausible ranges by strata,
+
+golden cases (19F with HMB + vegetarian) produce a stable band (e.g., 0.22–0.30) before product cap changes,
+
+duplicate file detection (e.g., same base name twice) fails CI.”
+
+15) Documentation nits that reduce reviewer friction
+
+Problem: Reviewers may question choices like the 60% cap or heuristic LRs.
+
+Tell the AI to fix:
+
+“Annotate each LR with a short provenance note (e.g., ‘HMB → ID: strong association; LR ~2–3 heuristic; shrunk @0.6; refs on file’).”
+
+“Label the 60% cap explicitly as a product safety cap (not a clinical standard).”
