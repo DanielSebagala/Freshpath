@@ -320,6 +320,33 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   console.log(`\n=== BAYESIAN ANALYSIS DEBUG for ${nutrient.toUpperCase()} ===`);
   console.log("User tokens:", userTokens);
   
+  // Initialize comprehensive trace
+  const trace: any = {
+    meta: {
+      mode: "screening",
+      version: "sophisticated_bayesian_v1.0",
+      calibration: {
+        plattA: nutrient === "iron" ? -0.85 : -0.92,
+        plattB: nutrient === "iron" ? 0.42 : 0.38
+      }
+    },
+    priors: {
+      iron: null,
+      zinc: null
+    },
+    tokens: [],
+    lr: [],
+    weights: [],
+    cross: [],
+    suppress: [],
+    totals: {},
+    post: {},
+    drivers: {
+      positive: [],
+      protective: []
+    }
+  };
+  
   // Population-specific prevalence priors (calibrated to medical literature)
   let prior = 0.10; // Default
   
@@ -349,6 +376,9 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   }
   
   console.log(`Prior probability: ${prior} (${(prior * 100).toFixed(1)}%)`);
+  
+  // Record priors in trace
+  trace.priors[nutrient] = prior;
   
   const priorOdds = prior / (1 - prior);
   let logLrSum = 0;
@@ -384,6 +414,17 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
     return !assignedChannel || assignedChannel === channel;
   }
   
+  // Record tokens with channels
+  for (const token of userTokens) {
+    const channelAssigned = channelRegistry.get(token) || "NONE";
+    trace.tokens.push({
+      token,
+      channel: channelAssigned,
+      state: token.includes("_") ? token.split("_").slice(-1)[0] : "binary",
+      present: true
+    });
+  }
+  
   // Enhanced LR application with guardrails and categorical handling
   function applyLR(tokenBase: string, present: boolean): number {
     const lr = lrMap[tokenBase];
@@ -393,7 +434,17 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
     
     // Guardrail: Cap absolute LR contributions to prevent impossible proofs
     const MAX_LOG_LR = 1.1; // ~3x maximum effect per feature
-    return Math.max(-MAX_LOG_LR, Math.min(MAX_LOG_LR, logLR));
+    const clampedLogLR = Math.max(-MAX_LOG_LR, Math.min(MAX_LOG_LR, logLR));
+    
+    // Record in trace
+    trace.lr.push({
+      name: tokenBase,
+      applied: present ? "LR+" : "LR-",
+      value: value,
+      log: clampedLogLR
+    });
+    
+    return clampedLogLR;
   }
   
   // Categorical LR application for mutually exclusive features
@@ -413,8 +464,16 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   
   for (const [condition, weight] of Object.entries(weightedConditions)) {
     if (userTokens.includes(condition) && canScore(condition, "WEIGHT")) {
-      weightScore += Math.log(Number(weight));
+      const logWeight = Math.log(Number(weight));
+      weightScore += logWeight;
       matchedConditions.push(condition);
+      
+      // Record in trace
+      trace.weights.push({
+        name: condition,
+        mult: Number(weight),
+        log: logWeight
+      });
     }
   }
   
@@ -514,6 +573,13 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
       // Update both log sum and multiplicative product
       suppressionScore += Math.log(enhancedSuppression);
       suppressionProduct *= enhancedSuppression;
+      
+      // Record in trace
+      trace.suppress.push({
+        name: condition,
+        factor: enhancedSuppression,
+        log: Math.log(enhancedSuppression)
+      });
     }
   }
   
@@ -527,6 +593,13 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
       // Guardrail: Cap cross-term contributions to prevent impossible proofs
       const cappedLogWeight = Math.max(-1.1, Math.min(1.1, logWeight)); // ~3x max effect
       crossScore += cappedLogWeight;
+      
+      // Record in trace
+      trace.cross.push({
+        name: pair,
+        mult: Number(weight),
+        log: cappedLogWeight
+      });
     }
   }
   
@@ -540,6 +613,13 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
       // Guardrail: Cap amplifier contributions
       const cappedLogAmplifier = Math.max(-1.1, Math.min(1.1, logAmplifier)); // ~3x max effect
       amplifierScore += cappedLogAmplifier;
+      
+      // Record in trace (as cross term)
+      trace.cross.push({
+        name: `${pair} (amplifier)`,
+        mult: Number(amplifier),
+        log: cappedLogAmplifier
+      });
     }
   }
   
@@ -606,6 +686,26 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   console.log(`FINAL PROBABILITY: ${finalProb.toFixed(4)} (${(finalProb * 100).toFixed(1)}%)`);
   console.log("=== END BAYESIAN DEBUG ===\n");
   
+  // Record totals and post-processing in trace
+  trace.totals = {
+    logLrSum,
+    weightScore,
+    crossScore,
+    amplifierScore,
+    suppressionScore,
+    priorOdds,
+    finalLogOdds,
+    preCapProb: uncalibratedProb
+  };
+  
+  trace.post = {
+    postCapProb: Math.max(0.01, Math.min(0.60, uncalibratedProb)),
+    suppressionProduct,
+    postSuppressionProb: finalProb < 0.25 && suppressionProduct <= 0.61 ? finalProb / 0.85 : finalProb,
+    finalProb,
+    riskLevel: ""  // Will be filled below
+  };
+  
   // Generate risk level with reachable thresholds (after screening cap of 60%)
   let riskLevel: string, emoji: string;
   if (finalProb >= 0.45) {
@@ -630,6 +730,21 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   // Generate recommendations
   const recommendations = generateRecommendations(nutrient, finalProb, riskFactors);
   
+  // Calculate top drivers for trace
+  const allContributions = [
+    ...trace.lr.map((lr: any) => ({ type: 'LR', name: lr.name, value: lr.log })),
+    ...trace.weights.map((w: any) => ({ type: 'WEIGHT', name: w.name, value: w.log })),
+    ...trace.cross.map((c: any) => ({ type: 'CROSS', name: c.name, value: c.log })),
+    ...trace.suppress.map((s: any) => ({ type: 'SUPPRESS', name: s.name, value: s.log }))
+  ];
+  
+  const sortedByAbsValue = allContributions.sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
+  trace.drivers.positive = sortedByAbsValue.filter(c => c.value > 0).slice(0, 5);
+  trace.drivers.protective = sortedByAbsValue.filter(c => c.value < 0).slice(0, 5);
+  
+  // Update risk level in trace
+  trace.post.riskLevel = riskLevel;
+  
   return {
     deficiency_probability: Number(finalProb.toFixed(3)),
     risk_level: riskLevel,
@@ -644,7 +759,8 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
       cross_interaction_score: Number(crossScore.toFixed(3)),
       amplifier_score: Number(amplifierScore.toFixed(3)),
       final_log_odds: Number(finalLogOdds.toFixed(3))
-    }
+    },
+    debug_trace: trace  // Include trace in response
   };
 }
 

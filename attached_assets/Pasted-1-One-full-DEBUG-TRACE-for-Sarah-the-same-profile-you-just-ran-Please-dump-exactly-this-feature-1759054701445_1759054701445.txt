@@ -1,0 +1,140 @@
+1) One full DEBUG TRACE for Sarah (the same profile you just ran)
+
+Please dump exactly this, feature by feature, in the order your engine applies them:
+
+Meta
+
+mode (screening/diagnostic), version, calibration params (e.g., Platt A/B)
+
+Priors
+
+iron.prior, zinc.prior
+
+Token list with channels (for BOTH nutrients)
+
+[token, channel(LR|WEIGHT|CROSS|SUPPRESS), state(if categorical), present(true/false)]
+
+LR application (iron, then zinc)
+
+For each governed feature:
+name, LR+ or LR− used, numeric value, log(LR) after clamp
+
+Weights (heuristics)
+
+For each: name, multiplier, log(multiplier)
+
+Cross / Amplifiers
+
+For each: name, multiplier, log(multiplier)
+
+Suppression
+
+For each protective item: name, factor(<1), log(factor)
+
+Also print: suppressionProduct = Π(factors)
+
+Totals (before caps/calibration)
+
+logLrSum, weightScore, crossScore, amplifierScore, suppressionScore, priorOdds, finalLogOdds, preCapProb
+
+Post-processing
+
+postCapProb, postSuppressionProb, postCalibrationProb (finalProb), riskLevel
+
+Top drivers
+
+5 biggest positive contributors, 5 biggest protective contributors (by |log|)
+
+If you add the “trace hook” below to your code, this dump will be easy to generate.
+
+2) The three config files (exact contents)
+
+iron_lr.json
+
+zinc_lr.json
+
+freshpath_deficiency_backend.json
+
+I need to see any entries for:
+menses_*, red_meat_*, oyster_*, tea_with_meals_*, phytate_*, multivitamin / supplement_*, fatigue, cold_hands_and_feet, biological_sex_*, and all cross terms that involve them.
+
+If configs are large, you can paste just the relevant keys + any defaults they rely on.
+
+3) The exact code where you apply LR+, LR−, weights, suppression, and labels
+
+Please paste these small snippets:
+
+LR application
+
+// show your actual implementation
+for (const token of userTokens) {
+  if (lrMap[token]) {
+    // ...
+  }
+}
+
+
+Suppression gates
+
+// where you compute suppressionProduct and apply post-probability gates
+
+
+Screening cap + labels
+
+// where you clamp to [0.01, 0.60] and map to Low/Low-Moderate/Moderate/High
+
+
+Channel governance
+
+// any code that prevents double counting across LR/WEIGHT/CROSS
+
+4) Tokenization output for Sarah (raw → tokens)
+
+The raw answers you fed in (you already posted them).
+
+The normalized tokens array your converter produced (exact string list).
+
+The bucket chosen for each categorical (e.g., menses_flow_normal, red_meat_frequency_weekly, tea_with_meals_weekly, oyster_never, etc.).
+
+This lets me verify you didn’t accidentally apply multiple buckets at once (common root cause).
+
+5) Supplement handling details
+
+Does your multivitamin token imply zinc present? If yes, how do you score it (LR− or suppression)?
+
+Do you also add a negative for supplement_zinc_false? (This can double-count against the user if multivitamin already supplies zinc.)
+
+Quick instrumentation you can paste in (to produce the trace)
+// Add near your analysis function
+function tracePush(arr:any[], item:any){ arr.push(item); }
+
+const trace:any = {
+  mode,
+  version: process.env.ANALYSIS_VERSION,
+  calibration,
+  iron: { prior: null, tokens: [], lr: [], weights: [], cross: [], suppress: [], totals: {}, post: {}, drivers: {} },
+  zinc: { prior: null, tokens: [], lr: [], weights: [], cross: [], suppress: [], totals: {}, post: {}, drivers: {} },
+};
+
+// When setting priors
+trace.iron.prior = ironPrior; trace.zinc.prior = zincPrior;
+
+// When evaluating a token
+trace.iron.tokens.push({token, channel, state, present});
+
+// On LR application
+trace.iron.lr.push({name, applied: present ? "LR+" : "LR-", value: lr, log: Math.log(lrClamped)});
+
+// On weights/suppression/cross
+trace.iron.weights.push({name, mult, log: Math.log(mult)});
+trace.iron.suppress.push({name, factor, log: Math.log(factor)});
+trace.iron.cross.push({name, mult, log: Math.log(mult)});
+
+// Before/after caps
+trace.iron.totals = { logLrSum, weightScore, crossScore, amplifierScore, suppressionScore, priorOdds, finalLogOdds, preCapProb };
+trace.iron.post = { postCapProb, suppressionProduct, postSuppressionProb, finalProb, riskLevel };
+
+// At end: include top drivers (sort by |log|)
+
+
+Dump trace in your JSON response when debug=true.
