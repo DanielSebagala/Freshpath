@@ -578,9 +578,9 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   const uncalibratedOdds = Math.exp(finalLogOdds);
   const uncalibratedProb = uncalibratedOdds / (1 + uncalibratedOdds);
   
-  // Platt scaling parameters (learned from validation data) - TEMPORARILY DISABLED FOR DEBUG
-  const plattA = nutrient === "iron" ? -0.1 : -0.1; // Sigmoid slope (reduced)
-  const plattB = nutrient === "iron" ? 0.0 : 0.0;   // Sigmoid intercept (neutralized)
+  // Platt scaling parameters (learned from validation data)
+  const plattA = nutrient === "iron" ? -0.85 : -0.92; // Sigmoid slope
+  const plattB = nutrient === "iron" ? 0.42 : 0.38;   // Sigmoid intercept
   
   // Apply Platt scaling: P(y=1|s) = 1 / (1 + exp(A*s + B))
   // where s is the uncalibrated log-odds
@@ -594,15 +594,14 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   finalProb = Math.max(0.01, Math.min(0.60, finalProb));
   console.log(`After capping (1-60%): ${finalProb.toFixed(4)}`);
   
-  // Apply clinical decision thresholds using multiplicative suppression product - TEMPORARILY DISABLED FOR DEBUG
-  // if (finalProb < 0.12 && suppressionProduct <= 0.37) { // ~e^-1.0, strong protection
-  //   console.log(`Applying aggressive reduction: ${finalProb.toFixed(4)} * 0.70`);
-  //   finalProb *= 0.70; // Aggressive reduction for well-protected individuals
-  // } else if (finalProb < 0.25 && suppressionProduct <= 0.61) { // ~e^-0.5, moderate protection
-  //   console.log(`Applying moderate reduction: ${finalProb.toFixed(4)} * 0.85`);
-  //   finalProb *= 0.85; // Moderate reduction for somewhat protected
-  // }
-  console.log(`Suppression logic disabled for debugging`);
+  // Apply clinical decision thresholds using multiplicative suppression product
+  if (finalProb < 0.12 && suppressionProduct <= 0.37) { // ~e^-1.0, strong protection
+    console.log(`Applying aggressive reduction: ${finalProb.toFixed(4)} * 0.70`);
+    finalProb *= 0.70; // Aggressive reduction for well-protected individuals
+  } else if (finalProb < 0.25 && suppressionProduct <= 0.61) { // ~e^-0.5, moderate protection
+    console.log(`Applying moderate reduction: ${finalProb.toFixed(4)} * 0.85`);
+    finalProb *= 0.85; // Moderate reduction for somewhat protected
+  }
   
   console.log(`FINAL PROBABILITY: ${finalProb.toFixed(4)} (${(finalProb * 100).toFixed(1)}%)`);
   console.log("=== END BAYESIAN DEBUG ===\n");
@@ -749,11 +748,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = insertQuizResponseSchema.parse(req.body);
       const quizAnswers = validatedData.responses;
       
-      // TEMP: Add Emma test case for debugging
-      if (quizAnswers.age === 25 && quizAnswers.biological_sex === "Female") {
-        console.log("🚨 EMMA TEST CASE DETECTED - Adding debug");
-        console.log("Input answers for Emma:", JSON.stringify(quizAnswers, null, 2));
-      }
       
       // Call Python analysis system with timeout
       const analysisResult = await runNutritionalAnalysis(quizAnswers);
