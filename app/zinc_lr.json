@@ -263,13 +263,13 @@
     "sensitivity": 0.72,
     "specificity": 0.48
   },
-  "diet_pattern_asian_high_soy": {
+  "diet_high_soy_phytate": {
     "lr_pos": 1.25,
     "lr_neg": 0.8,
     "sensitivity": 0.35,
     "specificity": 0.72
   },
-  "diet_pattern_indian_high_legume_grain": {
+  "diet_pattern_high_legume_grain": {
     "lr_pos": 1.35,
     "lr_neg": 0.7,
     "sensitivity": 0.42,
@@ -281,7 +281,7 @@
     "sensitivity": 0.25,
     "specificity": 0.68
   },
-  "region_hot_climate_outdoor_work": {
+  "lifestyle_high_outdoor_activity": {
     "lr_pos": 1.15,
     "lr_neg": 0.9,
     "sensitivity": 0.22,
