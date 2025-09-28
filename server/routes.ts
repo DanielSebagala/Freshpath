@@ -73,11 +73,20 @@ function convertAnswersToTokens(answers: any): string[] {
     tokens.push(`biological_sex_${normalize(answers.biological_sex)}`);
   }
   
-  // Diet type
+  // Diet type (mutually exclusive - only apply the most specific)
   if (answers.diet_type) {
-    const dietTypes = Array.isArray(answers.diet_type) ? answers.diet_type : [answers.diet_type];
-    for (const diet of dietTypes) {
-      tokens.push(`diet_type_${normalize(diet)}`);
+    const diet = Array.isArray(answers.diet_type) ? answers.diet_type[0] : answers.diet_type;
+    const normalizedDiet = normalize(diet);
+    
+    // Ensure mutually exclusive diet classification
+    if (normalizedDiet === "vegan") {
+      tokens.push("diet_type_vegan_diet");
+    } else if (normalizedDiet === "vegetarian") {
+      tokens.push("diet_type_vegetarian_diet");
+    } else if (normalizedDiet === "pescatarian") {
+      tokens.push("diet_type_pescatarian");
+    } else if (normalizedDiet !== "none") {
+      tokens.push(`diet_type_${normalizedDiet}`);
     }
   }
   
@@ -266,20 +275,104 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   let crossScore = 0;
   let amplifierScore = 0;
   
-  // Apply weighted conditions
+  // Apply weighted conditions (avoiding double counting with LR map)
   const weightedConditions = deficiency["Weighted Conditions"] || {};
   const matchedConditions: string[] = [];
   
+  // Define tokens that are handled in LR layer to avoid double counting
+  const lrHandledTokens = new Set([
+    "menses_flow_heavy", "menses_flow_normal", "menses_flow_light",
+    "tea_with_meals_daily", "tea_with_meals_weekly", 
+    "red_meat_frequency_never", "red_meat_frequency_rarely", "red_meat_frequency_weekly", 
+    "red_meat_frequency_several_times_per_week", "red_meat_frequency_daily",
+    "oyster_consumption_never", "oyster_consumption_weekly", "oyster_consumption_daily",
+    "diet_type_vegetarian_diet", "diet_type_vegan_diet", "diet_type_pescatarian"
+  ]);
+  
   for (const [condition, weight] of Object.entries(weightedConditions)) {
-    if (userTokens.includes(condition)) {
+    if (userTokens.includes(condition) && !lrHandledTokens.has(condition)) {
       weightScore += Math.log(Number(weight));
       matchedConditions.push(condition);
     }
   }
   
-  // Apply likelihood ratios
+  // Apply likelihood ratios with both positive and negative evidence
+  // Helper function for LR+/LR- application
+  function applyLR(tokenBase: string, present: boolean): number {
+    const lr = lrMap[tokenBase];
+    if (!lr) return 0;
+    const value = present ? (lr.lr_pos ?? 1.0) : (lr.lr_neg ?? 1.0);
+    return Math.log(value);
+  }
+  
+  // Apply structured likelihood ratios for key binary/categorical features
+  // Menses flow (mutually exclusive)
+  if (userTokens.includes("biological_sex_female")) {
+    if (userTokens.includes("menses_flow_heavy")) {
+      logLrSum += applyLR("menses_flow_heavy", true);
+    } else if (userTokens.includes("menses_flow_normal")) {
+      logLrSum += applyLR("menses_flow_normal", true);
+    } else if (userTokens.includes("menses_flow_light")) {
+      logLrSum += applyLR("menses_flow_light", true);
+    } else {
+      // Default to normal if not specified
+      logLrSum += applyLR("menses_flow_normal", true);
+    }
+  }
+  
+  // Tea with meals (mutually exclusive)
+  if (userTokens.includes("tea_with_meals_daily")) {
+    logLrSum += applyLR("tea_with_meals_daily", true);
+  } else if (userTokens.includes("tea_with_meals_weekly")) {
+    logLrSum += applyLR("tea_with_meals_weekly", true);
+  } else {
+    // Apply negative evidence for "never tea with meals"
+    logLrSum += applyLR("tea_with_meals_daily", false);
+  }
+  
+  // Red meat frequency (mutually exclusive)
+  if (userTokens.includes("red_meat_frequency_never")) {
+    logLrSum += applyLR("red_meat_frequency_never", true);
+  } else if (userTokens.includes("red_meat_frequency_rarely")) {
+    logLrSum += applyLR("red_meat_frequency_rarely", true);
+  } else if (userTokens.includes("red_meat_frequency_weekly")) {
+    logLrSum += applyLR("red_meat_frequency_weekly", true);
+  } else if (userTokens.includes("red_meat_frequency_several_times_per_week")) {
+    logLrSum += applyLR("red_meat_frequency_several_times_per_week", true);
+  } else if (userTokens.includes("red_meat_frequency_daily")) {
+    logLrSum += applyLR("red_meat_frequency_daily", true);
+  }
+  
+  // Oyster consumption (mutually exclusive) 
+  if (userTokens.includes("oyster_consumption_never")) {
+    logLrSum += applyLR("oyster_consumption_never", true);
+  } else if (userTokens.includes("oyster_consumption_weekly")) {
+    logLrSum += applyLR("oyster_consumption_weekly", true);
+  } else if (userTokens.includes("oyster_consumption_daily")) {
+    logLrSum += applyLR("oyster_consumption_daily", true);
+  }
+  
+  // Diet types (mutually exclusive)
+  if (userTokens.includes("diet_type_vegetarian_diet")) {
+    logLrSum += applyLR("diet_type_vegetarian_diet", true);
+  } else if (userTokens.includes("diet_type_vegan_diet")) {
+    logLrSum += applyLR("diet_type_vegan_diet", true);
+  } else if (userTokens.includes("diet_type_pescatarian")) {
+    logLrSum += applyLR("diet_type_pescatarian", true);
+  }
+  
+  // Apply remaining tokens (non-mutually exclusive features)
+  const processedTokens = new Set([
+    "menses_flow_heavy", "menses_flow_normal", "menses_flow_light",
+    "tea_with_meals_daily", "tea_with_meals_weekly", 
+    "red_meat_frequency_never", "red_meat_frequency_rarely", "red_meat_frequency_weekly", 
+    "red_meat_frequency_several_times_per_week", "red_meat_frequency_daily",
+    "oyster_consumption_never", "oyster_consumption_weekly", "oyster_consumption_daily",
+    "diet_type_vegetarian_diet", "diet_type_vegan_diet", "diet_type_pescatarian"
+  ]);
+  
   for (const token of userTokens) {
-    if (lrMap[token]) {
+    if (!processedTokens.has(token) && lrMap[token]) {
       const lr = lrMap[token];
       logLrSum += Math.log(lr.lr_pos || 1.0);
     }
@@ -343,22 +436,23 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   // Screening-appropriate bounds (1-60% for screening, reserve >80% for diagnostic contexts)
   finalProb = Math.max(0.01, Math.min(0.60, finalProb));
   
-  // Apply clinical decision thresholds for better specificity
-  if (finalProb < 0.12 && suppressionScore > 1.0) {
+  // Apply clinical decision thresholds for better specificity (fixed suppression magnitude)
+  const suppressionMagnitude = -suppressionScore; // Convert to positive magnitude of protection
+  if (finalProb < 0.12 && suppressionMagnitude >= 1.0) {
     finalProb *= 0.7; // Aggressive reduction for well-protected individuals
-  } else if (finalProb < 0.25 && suppressionScore > 0.5) {
+  } else if (finalProb < 0.25 && suppressionMagnitude >= 0.5) {
     finalProb *= 0.85; // Moderate reduction for somewhat protected
   }
   
-  // Generate risk level with clinical decision thresholds (doctor-calibrated)
+  // Generate risk level with reachable thresholds (after screening cap of 60%)
   let riskLevel: string, emoji: string;
-  if (finalProb > 0.65) {
+  if (finalProb >= 0.45) {
     riskLevel = "High";
     emoji = "🔴";
-  } else if (finalProb > 0.35) {
+  } else if (finalProb >= 0.30) {
     riskLevel = "Moderate";
     emoji = "🟡";
-  } else if (finalProb > 0.15) {
+  } else if (finalProb >= 0.15) {
     riskLevel = "Low-Moderate";
     emoji = "🟠";
   } else {

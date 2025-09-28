@@ -1,0 +1,331 @@
+A) Statistical / Methodological Issues (and fixes)
+A1) LR⁺ only; LR⁻ ignored → systematic overestimation
+
+Problem: You always add log(lr_pos) when a token is present and add nothing when it’s absent. For categorical items (e.g., tea: never/weekly/daily; menses: light/normal/heavy) you must apply exactly one likelihood path. For binary cues you must apply LR⁺ if present, LR⁻ if absent.
+
+Fix (core):
+
+function applyLR(base: string, present: boolean, lrMap: Record<string,{lr_pos?:number, lr_neg?:number}>) {
+  const lr = lrMap[base];
+  if (!lr) return 0;
+  const val = present ? (lr.lr_pos ?? 1) : (lr.lr_neg ?? 1);
+  return Math.log(val);
+}
+
+// For a binary cue:
+logLrSum += applyLR("tea_with_meals", userTokens.includes("tea_with_meals"), lrMap);
+
+// For a multi-category cue, encode mutually exclusive bases:
+logLrSum += Math.log(lrMap["tea_never"].lr_pos);   // only for the chosen bucket
+// OR normalize to one base + states, never stacking more than one.
+
+A2) Double/triple counting the same concept
+
+Problem: The same driver can hit Weighted Conditions, LRs, and Cross Weights/Amplifiers simultaneously.
+
+Fix (policy):
+
+Validated clinical signals → LRs only.
+
+Heuristic/non-validated patterns → Weighted Conditions only.
+
+True interactions (e.g., heavy menses AND no heme intake) → Cross terms only.
+Add a guard that prevents a token from scoring in >1 primary channel.
+
+const primaryChannel = new Map<string,"LR"|"WEIGHT"|"CROSS">();
+// populate from config at load time
+function canScore(token:string, channel:"LR"|"WEIGHT"|"CROSS") {
+  return primaryChannel.get(token) === channel;
+}
+
+A3) Suppression logic sign & thresholds wrong
+
+Problem: Protective factors (multipliers <1) make Math.log(f) negative, but your threshold checks look for > 1.0, which never hits.
+
+Fix:
+
+// compute multiplicative product for transparency
+let suppressionProduct = 1.0;
+for (const [cond, factor] of Object.entries(suppressionConditions)) {
+  if (userTokens.includes(cond) && canScore(cond,"WEIGHT")) {
+    suppressionProduct *= Number(factor); // < 1.0 for protection
+    suppressionScore += Math.log(Number(factor));
+  }
+}
+
+// use magnitude-based gates
+if (finalProb < 0.12 && suppressionProduct <= 0.37) { // ~e^-1.0
+  finalProb *= 0.70;
+} else if (finalProb < 0.25 && suppressionProduct <= 0.61) { // ~e^-0.5
+  finalProb *= 0.85;
+}
+
+A4) Screening cap incompatible with label thresholds
+
+Problem: You cap finalProb at 0.60, then label High as > 0.65. High is unreachable.
+
+Fix: Align thresholds with the cap:
+
+// after cap
+if (finalProb >= 0.45)      { riskLevel = "High";        emoji = "🔴"; }
+else if (finalProb >= 0.30) { riskLevel = "Moderate";    emoji = "🟡"; }
+else if (finalProb >= 0.15) { riskLevel = "Low-Moderate";emoji = "🟠"; }
+else                        { riskLevel = "Low";         emoji = "🟢"; }
+
+
+(For diagnostic-mode without caps, move the cap behind a feature flag.)
+
+A5) Priors: good start, but tighten governance
+
+Keep iron priors sex/age-stratified (♀ reproductive 0.15–0.18; ♂ 0.02–0.03; post-menopause 0.05–0.08).
+
+Keep zinc general prior near 0.03 for well-nourished NA adults. Don’t hard-code 0.35–0.47 for vegetarian/vegan without a diet quality modifier; use LR on diet type + phytate behavior rather than massive prior jumps.
+
+Race/ethnicity must not be a prior. Use dietary pattern tokens (e.g., high-soy tofu + unfermented grains) rather than race proxies to prevent bias.
+
+A6) Calibration, not just ranking
+
+Problem: Even with correct LRs, raw posteriors are often miscalibrated.
+
+Fix: Add Platt scaling or isotonic regression on a labeled validation set.
+
+// Platt scaling params (from offline fit)
+const A = -1.24, B = 0.83; // example
+function platt(p:number){ const z = A*p + B; return 1/(1+Math.exp(-z)); }
+finalProb = platt(finalProb);
+
+
+Ship Brier score and calibration curves in QA (Step H).
+
+A7) Guardrails for impossible proofs
+
+Cap absolute LR contributions: |logLR| <= 1.5 (~4.5x) for non-diagnostic cues.
+
+Cap combined cross-term boosts: crossScore <= 1.1 (~3x).
+
+Enforce monotonicity tests: e.g., iron risk must not increase when you flip “tea with meals” from daily → never, holding all else constant.
+
+B) Feature Engineering / Tokenization
+B1) Mutually exclusive categories
+
+Problem: Users can get both “pescatarian” and vegetarian penalties.
+Fix: One-hot encode diet types; exactly one can be true.
+
+const dietOneHot = ["none","vegetarian","vegan","pescatarian","low_carb","keto"];
+ensureExactlyOne(dietOneHot, tokens); // throws or normalizes
+
+B2) Negative evidence tokens (explicit)
+
+Add negation tokens for top modifiers so LR⁻ is applied:
+
+tea_with_meals_never
+
+phytate_daily_false
+
+menses_light
+
+oyster_never|monthly|weekly|daily
+
+red_meat_never|rarely|weekly|daily
+
+B3) Meal-level vs status-level effects
+
+Vitamin C per-meal multipliers are large; status effect is modest unless habitual and co-timed. Encode timing consistency:
+
+vitc_with_meals_daily vs vitc_ad_lib.
+
+Apply smaller weight unless the timing token is present.
+
+B4) Exercise granularity
+
+Differentiate:
+
+exercise_daily_endurance_high_sweat
+
+exercise_moderate_3_5_nonimpact
+Apply Zn/Fe penalties only to the first.
+
+B5) Oysters/shellfish
+
+Ensure tokens are created: oyster_weekly, oyster_monthly, etc. Tie them to suppression (Zn) and modest suppression (Fe).
+
+B6) Missing data handling
+
+If a user skips a question, don’t assume average or worst case; apply neutral LR = 1 for that item. Record missingness in metadata.
+
+C) Bayesian Engine: Implementation Hardening
+C1) Single source of truth for questions
+
+Make a question registry that declares:
+
+type: binary / categorical / ordinal / continuous
+
+allowed tokens (exactly one for categorical)
+
+LR table references
+
+scoring channel (LR or weight)
+
+This removes hidden divergences.
+
+C2) Continuous → splines or quantiles
+
+For things like age or sleep score, prefer 3–5 bins or a monotone spline feature, not brittle thresholds.
+
+C3) Numeric stability
+
+Keep all sums in log-space.
+
+Guard against NaN: verify all multipliers > 0.
+
+D) Config & Evidence Governance
+D1) Config schema validation
+
+Validate freshpath_deficiency_backend.json, iron_lr.json, zinc_lr.json with Zod/JSON-Schema. Fail fast if:
+
+lr_pos ≤ 0 or lr_neg ≤ 0
+
+sensitivity/specificity set but LRs missing
+
+feature appears in multiple primary channels
+
+D2) Derive LR from sens/spec (optional but robust)
+
+Allow declaring sens/spec and derive:
+LR+ = sens/(1-spec), LR- = (1-sens)/spec.
+
+D3) Versioned evidence
+
+Add:
+
+"evidence_meta": {
+  "version": "2025.09.27",
+  "sources": ["NHANES xxxx", "WHO yyyy", "RCT zzz"],
+  "notes": "vitC long-term effect conservative; oysters weekly strong Zn protection"
+}
+
+
+Persist in results for audit.
+
+E) Clinical Safety & Professionalism
+E1) Screening vs diagnostic modes
+
+Screening mode: cap at 0.60; lab-forward recommendations only.
+
+Diagnostic mode (research/clinician): no cap; requires labs present (e.g., ferritin < 15 ng/mL), enables “High” > 0.80.
+
+E2) Recommendation hygiene
+
+Don’t advise iron pills without labs; permit food-first + lab panel.
+
+Never co-dose high-dose Fe and Zn (add a safety blurb).
+
+Flag red flags (GI bleed symptoms, pica, severe fatigue) → “seek care”.
+
+E3) Bias & fairness
+
+Remove race as risk by itself; keep culture/diet pattern signals only.
+
+Document where priors come from; support region override (non-NA populations).
+
+F) Security / Privacy / Compliance
+
+Store PHI minimal subset; encrypt at rest (Postgres TDE or disk-level encryption) + TLS in transit.
+
+Role-based access; audit logs for data reads/writes.
+
+Data retention policy and user delete/export endpoints.
+
+Run periodic vulnerability scans; pin dependencies.
+
+G) Product / UX Integrity
+
+Explainability card: show top 5 drivers (±) with direction & strength (e.g., “Heavy menses: +++”, “Oysters weekly: −−”).
+
+Distinguish habits (daily) from occasional (weekly) in the UI to match features.
+
+Clear “Screening only” banner; link to recommended lab list.
+
+H) QA: Tests you should add today
+H1) Deterministic unit tests (three profiles + edge cases)
+
+Emma (young ♀, light menses) → Fe 0.12–0.25, Zn 0.06–0.12
+
+Robert (older ♂, oysters weekly, multi) → both 0.01–0.05
+
+Lisa (♀ heavy menses, pescatarian, phytates, fatigue) → Fe 0.30–0.45, Zn 0.10–0.20
+
+Tea daily → never flip test (monotonic).
+
+Oysters monthly → weekly lowers Zn (monotonic).
+
+Missing answers → stable, no NaN, near prior.
+
+H2) Calibration & discrimination
+
+Split labeled set: report ROC-AUC, PR-AUC, Brier, ECE (expected calibration error).
+
+Store calibration params (Platt/isotonic) alongside config version.
+
+H3) Regression suite
+
+Snapshot the full JSON response; ensure bayesian_details sums equal to recomputed values within epsilon (±1e-6).
+
+Fuzzing: random answer generators to catch crashes.
+
+I) Minimal Code Patches (drop-in)
+I1) Final probability pipeline
+// odds pipeline
+const priorOdds = prior / (1 - prior);
+let finalLogOdds = Math.log(priorOdds)
+  + logLrSum   // includes LR+ OR LR- for every governed feature
+  + weightScore
+  + crossScore
+  + amplifierScore
+  + suppressionScore;
+
+let finalOdds = Math.exp(finalLogOdds);
+let finalProb = finalOdds / (1 + finalOdds);
+
+// SCREENING CAP
+if (mode === "screening") finalProb = Math.min(Math.max(finalProb, 0.01), 0.60);
+
+// SUPPRESSION MAGNITUDE GATES
+if (finalProb < 0.12 && suppressionProduct <= 0.37) finalProb *= 0.70;
+else if (finalProb < 0.25 && suppressionProduct <= 0.61) finalProb *= 0.85;
+
+// CALIBRATION (from offline fit)
+if (calibration?.type === "platt") finalProb = platt(finalProb, calibration.A, calibration.B);
+
+// LABELS aligned with cap
+if (finalProb >= 0.45)      setLevel("High");
+else if (finalProb >= 0.30) setLevel("Moderate");
+else if (finalProb >= 0.15) setLevel("Low-Moderate");
+else                        setLevel("Low");
+
+I2) One-hot and exclusivity helpers
+function oneHot<T extends string>(key:string, value:T, allowed:T[], prefix:string, tokens:string[]) {
+  allowed.forEach(v => {
+    const t = `${prefix}_${v}`;
+    if (v === value) tokens.push(t);
+    else tokens = tokens.filter(x => x !== t);
+  });
+  return tokens;
+}
+
+I3) LR application for categorical
+function applyCategoricalLR(field:string, chosen:string, states:string[], lrMap:any){
+  states.forEach(s=>{
+    const base = `${field}_${s}`;           // e.g., tea_daily|tea_weekly|tea_never
+    const present = (s === chosen);
+    logLrSum += applyLR(base, present, lrMap);
+  });
+}
+
+J) Evidence posture (how to keep “medical-grade”)
+
+Maintain a living evidence table (Google Sheet or JSON) with: factor → study type → effect size → converted LR ± CI → population.
+
+Prefer meta-analyses/RCTs for LRs; for mechanistic or meal-level data (vitamin C, tea), assign conservative LRs and mark them as meal-level so they don’t get over-applied.
+
+Run a quarterly evidence review; version bump configs and archive.

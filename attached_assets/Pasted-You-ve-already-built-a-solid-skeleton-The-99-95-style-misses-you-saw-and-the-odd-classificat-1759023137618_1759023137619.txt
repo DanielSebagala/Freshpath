@@ -1,0 +1,172 @@
+You’ve already built a solid skeleton. The “99% / 95%” style misses you saw (and the odd classifications) almost certainly come from a few logic/calibration bugs. Here’s a tight, fix-first checklist with concrete patches.
+
+0) One smoking gun you can fix in minutes
+“High” is unreachable
+
+You clamp to ≤ 0.60 (screening cap) in 4.5, but later label High as > 0.65 (5.1).
+Fix: lower the High threshold (or remove the cap for diagnostic runs).
+
+// After screening cap: keep ranges reachable
+if (finalProb >= 0.45)      { riskLevel = "High";        emoji = "🔴"; }
+else if (finalProb >= 0.30) { riskLevel = "Moderate";    emoji = "🟡"; }
+else if (finalProb >= 0.15) { riskLevel = "Low-Moderate";emoji = "🟠"; }
+else                        { riskLevel = "Low";         emoji = "🟢"; }
+
+1) Suppression thresholds never fire (sign bug)
+
+You add suppression as suppressionScore += Math.log(factor). For protection, factors are < 1, so logs are negative. Later you check:
+
+if (finalProb < 0.12 && suppressionScore > 1.0) { ... }
+
+
+That condition is practically impossible. You meant “very protective” (i.e., large negative log-sum).
+
+Fix:
+
+// use magnitude of protection
+if (finalProb < 0.12 && suppressionScore <= -1.0) {
+  finalProb *= 0.70;
+} else if (finalProb < 0.25 && suppressionScore <= -0.5) {
+  finalProb *= 0.85;
+}
+
+
+(Or compare the product of suppression multipliers rather than log-sum.)
+
+2) Positive-evidence only: LR− never applied
+
+In 4.2/4.3 you store sensitivity/specificity, but in 4.4 you always add Math.log(lr.lr_pos) when a token is present and do nothing when the cue is absent. That biases the model upwards and explains the 90–99% outliers.
+
+Fix: handle both LR+ and LR− explicitly for mutually exclusive fields:
+
+// Example for a binary cue like 'tea_with_meals'
+const cue = "tea_with_meals";
+const hasCue = userTokens.includes(cue);
+if (lrMap[cue]) {
+  const { lr_pos, lr_neg } = lrMap[cue];
+  logLrSum += Math.log(hasCue ? (lr_pos || 1.0) : (lr_neg || 1.0));
+}
+
+
+Do this for each structured cue (heavy menses vs normal vs light; daily vs weekly vs never tea; diet pattern buckets). For multi-category questions, ensure exactly one LR path is applied.
+
+3) Double counting the same concept
+
+Right now a single concept can hit three layers:
+
+Weighted Conditions (multipliers),
+
+Likelihood Ratios (LR+),
+
+Cross Weights/Amplifiers.
+
+This can overinflate odds (esp. for menses, tea, phytate, “low red meat”). Decide per feature where it lives:
+
+Diagnostic/validated signals → put in LR only.
+
+Heuristic/engineering features → put in Weighted Conditions.
+
+True synergy (e.g., heavy menses and no heme sources) → keep in Cross.
+
+Guardrail:
+
+// Before scoring, de-dupe mappings so each raw token feeds ONE primary channel
+if (isMappedToLR(token)) skipWeightedCondition(token);
+
+4) Oysters / shellfish protection may be under-applied
+
+You do:
+
+if (condition === "oyster_consumption_weekly") {
+  enhancedSuppression *= 0.3; // "extremely protective"
+}
+
+
+If base suppression factor is already <1 (e.g., 0.8), multiplying by 0.3 → 0.24 (good, strong protection).
+Just confirm you actually create the token (oyster_consumption_weekly) from answers and that there isn’t a second, conflicting rule (e.g., a generic “seafood” weight) that re-adds risk.
+
+Tip: add a trace in the response showing each applied multiplier/LR so you can see collisions.
+
+5) Dietary misclassification → wrong tokens
+
+Your tokenization sketch is solid, but subtle misses cause huge swings:
+
+Pescatarian incorrectly mapped to vegetarian penalties.
+
+“Tea never with meals” still adding a small negative LR (or worse, a positive penalty).
+
+Daily vitamin C with meals not recognized when fruit/veg arrays are present.
+
+Fixes:
+
+Make diet buckets mutually exclusive (diet_type_pescatarian must not set diet_type_vegetarian).
+
+Generate explicit negation tokens for key inhibitors (tea_with_meals_never, phytate_daily_false) and assign LR− (<1) where appropriate.
+
+Add a meal-timing feature for vitamin C only if it’s plausibly co-ingested (e.g., fruits/peppers daily and tea/coffee timed away).
+
+6) Priors: keep them realistic and segmented
+
+You’ve corrected zinc general prior to 3%—good. Re-check:
+
+Iron priors by sex/age look reasonable (♀ 0.15–0.18; ♂ 0.03).
+
+If you ever widen to other nutrients, don’t let any prior exceed ~0.2–0.25 for healthy NA adults unless you have population data.
+
+7) Screening cap + calibration
+
+You already cap at 60%. Good for screening. Couple more tweaks:
+
+Apply Platt scaling or isotonic regression on a labeled set to make probabilities calibrated, not just ranked.
+
+Report a calibration curve (Expected vs. Observed) and Brier score. This will show you instantly if you’re still overconfident.
+
+8) Unit tests (use your three cases)
+
+Wire these as snapshot tests to catch regressions:
+
+// CASE 1: Emma (young female, light menses, daily exercise, low red meat)
+expect(ironProb).toBeGreaterThanOrEqual(0.12);
+expect(ironProb).toBeLessThanOrEqual(0.25);
+expect(zincProb).toBeGreaterThanOrEqual(0.06);
+expect(zincProb).toBeLessThanOrEqual(0.12);
+
+// CASE 2: Robert (older male, oysters weekly, multivitamin, no inhibitors)
+expect(ironProb).toBeGreaterThanOrEqual(0.01);
+expect(ironProb).toBeLessThanOrEqual(0.05);
+expect(zincProb).toBeGreaterThanOrEqual(0.01);
+expect(zincProb).toBeLessThanOrEqual(0.05);
+
+// CASE 3: Lisa (♀ heavy menses, pescatarian, phytates, fatigue)
+expect(ironProb).toBeGreaterThanOrEqual(0.30);
+expect(ironProb).toBeLessThanOrEqual(0.45);
+expect(zincProb).toBeGreaterThanOrEqual(0.10);
+expect(zincProb).toBeLessThanOrEqual(0.20);
+
+9) Minimal code patch (LR+ / LR− + suppression)
+// 4.4 Likelihood ratios with negative evidence
+function applyLR(tokenBase: string, present: boolean) {
+  const lr = lrMap[tokenBase];
+  if (!lr) return 0;
+  const v = present ? (lr.lr_pos ?? 1) : (lr.lr_neg ?? 1);
+  return Math.log(v);
+}
+
+// Example usage for a multi-state field
+logLrSum += applyLR("tea_with_meals", userTokens.includes("tea_with_meals"));
+logLrSum += applyLR("tea_with_meals_never", userTokens.includes("tea_with_meals_never")); // or handle as single base
+
+// 4.5 Suppression magnitude check
+const suppressionMagnitude = -suppressionScore; // positive is more protection
+if (finalProb < 0.12 && suppressionMagnitude >= 1.0) finalProb *= 0.70;
+else if (finalProb < 0.25 && suppressionMagnitude >= 0.5) finalProb *= 0.85;
+
+What this will fix immediately
+
+Emma won’t show 99%/96% because LR− for “light menses,” “no tea with meals,” and seafood intake will pull the odds down, and the cap + corrected suppression thresholds will apply.
+
+Robert will drop to single-digit risk because weekly oysters + multivitamin + no inhibitors become strong, active protection (not ignored).
+
+Lisa will land in high-but-plausible iron (≈ 0.35–0.45) and moderate zinc (≈ 0.12–0.18), not 96%+.
+
+If you want, I can turn this into a short PR-style patch (diffs against your Step 4–5 files) plus a JSON test fixture for the three profiles so you can run npm test and lock calibration.
