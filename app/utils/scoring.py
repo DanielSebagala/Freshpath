@@ -67,13 +67,16 @@ def score_single_nutrient(
             break
     
     if nutrient_def:
-        # Apply weighted conditions
-        weight_score = _apply_weighted_conditions(user_tokens, nutrient_def.get("Weighted Conditions", {}))
+        # Get tokens that already have LR entries to avoid double-counting
+        lr_tokens = set(lr_result.get("matches", []))
         
-        # Apply suppressions
-        supp_score = _apply_suppressions(user_tokens, nutrient_def.get("Suppression Conditions", {}))
+        # Apply weighted conditions (excluding tokens already in LR map)
+        weight_score = _apply_weighted_conditions_filtered(user_tokens, nutrient_def.get("Weighted Conditions", {}), lr_tokens)
         
-        # Apply cross weights (interactions)
+        # Apply suppressions (excluding tokens already in LR map)
+        supp_score = _apply_suppressions_filtered(user_tokens, nutrient_def.get("Suppression Conditions", {}), lr_tokens)
+        
+        # Apply cross weights (interactions) - these are valid cross-interactions
         cross_score = _apply_cross_weights(user_tokens, nutrient_def.get("Cross Weights", {}))
         
         # Apply cross amplifiers
@@ -138,6 +141,20 @@ def _apply_weighted_conditions(tokens: List[str], weighted_conditions: Dict[str,
     return score
 
 
+def _apply_weighted_conditions_filtered(tokens: List[str], weighted_conditions: Dict[str, float], lr_tokens: Set[str]) -> float:
+    """Apply weights from backend Weighted Conditions, excluding tokens already in LR maps."""
+    score = 0.0
+    token_set = {norm_token(t) for t in tokens}
+    
+    for condition, weight in weighted_conditions.items():
+        condition_norm = norm_token(condition)
+        # Skip if this token is already handled by LR map to avoid double-counting
+        if condition_norm in token_set and condition_norm not in lr_tokens:
+            score += math.log(max(weight, 0.01))
+    
+    return score
+
+
 def _apply_suppressions(tokens: List[str], suppression_conditions: Dict[str, float]) -> float:
     """Apply suppressions from backend Suppression Conditions."""
     score = 0.0
@@ -146,6 +163,20 @@ def _apply_suppressions(tokens: List[str], suppression_conditions: Dict[str, flo
     for condition, weight in suppression_conditions.items():
         condition_norm = norm_token(condition)
         if condition_norm in token_set:
+            score += math.log(max(weight, 0.01))
+    
+    return score
+
+
+def _apply_suppressions_filtered(tokens: List[str], suppression_conditions: Dict[str, float], lr_tokens: Set[str]) -> float:
+    """Apply suppressions from backend Suppression Conditions, excluding tokens already in LR maps."""
+    score = 0.0
+    token_set = {norm_token(t) for t in tokens}
+    
+    for condition, weight in suppression_conditions.items():
+        condition_norm = norm_token(condition)
+        # Skip if this token is already handled by LR map to avoid double-counting
+        if condition_norm in token_set and condition_norm not in lr_tokens:
             score += math.log(max(weight, 0.01))
     
     return score
