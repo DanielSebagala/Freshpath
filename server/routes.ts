@@ -43,11 +43,12 @@ async function runNutritionalAnalysis(quizAnswers: any): Promise<any> {
     // Load configuration files
     const backendConfigPath = path.join(__dirname, "../app/freshpath_deficiency_backend.json");
     const ironLrPath = path.join(__dirname, "../app/iron_lr.json");
+    const zincLrPath = path.join(__dirname, "../app/zinc_lr.json");
     const suppressionPath = path.join(__dirname, "../app/suppression_index.json");
     
     const fs = await import("fs/promises");
     
-    const [backendConfig, ironLr, suppressionIndex] = await Promise.all([
+    const [backendConfig, ironLr, zincLr, suppressionIndex] = await Promise.all([
       fs.readFile(backendConfigPath, "utf-8").then(JSON.parse).then(data => {
         try {
           return BackendConfigSchema.parse(data);
@@ -64,6 +65,14 @@ async function runNutritionalAnalysis(quizAnswers: any): Promise<any> {
           throw new Error("Invalid likelihood ratio configuration schema");
         }
       }),
+      fs.readFile(zincLrPath, "utf-8").then(JSON.parse).then(data => {
+        try {
+          return LikelihoodRatioMapSchema.parse(data);
+        } catch (error) {
+          console.error("❌ Zinc LR config validation failed:", error);
+          throw new Error("Invalid zinc likelihood ratio configuration schema");
+        }
+      }),
       fs.readFile(suppressionPath, "utf-8").then(JSON.parse).catch(() => ({}))
     ]);
     
@@ -77,7 +86,9 @@ async function runNutritionalAnalysis(quizAnswers: any): Promise<any> {
     
     for (const deficiency of backendConfig) {
       if (deficiency.Deficiency === "Iron" || deficiency.Deficiency === "Zinc") {
-        const nutrientResult = await runBayesianAnalysis(deficiency, userTokens, ironLr, suppressionIndex);
+        // Use correct LR map for each nutrient to prevent channel bleed
+        const lrMap = deficiency.Deficiency === "Iron" ? ironLr : zincLr;
+        const nutrientResult = await runBayesianAnalysis(deficiency, userTokens, lrMap, suppressionIndex);
         results.scores[deficiency.Deficiency] = nutrientResult;
       }
     }
