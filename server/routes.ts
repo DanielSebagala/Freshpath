@@ -332,11 +332,7 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
         prior = 0.15; // Default female: 15%
       }
     } else if (userTokens.includes("biological_sex_male")) {
-      if (userTokens.includes("age_18_25") || userTokens.includes("age_26_35")) {
-        prior = 0.05; // Young males: 5%
-      } else {
-        prior = 0.03; // Adult males: 3%
-      }
+      prior = 0.03; // All adult males: 3% (consistent across all ages)
     }
   } else if (nutrient === "zinc") {
     // Zinc deficiency priors by demographic and diet
