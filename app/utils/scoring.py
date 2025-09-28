@@ -118,14 +118,29 @@ def score_single_nutrient(
     # Combine everything
     final_log_odds = math.log(prior_odds) + log_lr_sum + math.log(boost_factor)
     final_odds = math.exp(final_log_odds)
-    final_prob = final_odds / (1.0 + final_odds)
+    raw_prob = final_odds / (1.0 + final_odds)
     
     print(f"Final calculation - Boost: {boost_factor}, Final log odds: {final_log_odds}")
-    print(f"Final probability before capping: {final_prob}")
+    print(f"Raw probability before capping: {raw_prob}")
     
-    # Cap at screening-appropriate bounds (1-60% for screening, reserve >80% for diagnostic)
-    final_prob = max(0.01, min(0.60, final_prob))
+    # Determine capping and rationale
+    capping_applied = False
+    capping_rationale = None
+    
+    if raw_prob < 0.01:
+        capping_applied = True
+        capping_rationale = "Probability floored at 1% to prevent zero-confidence edge cases"
+        final_prob = 0.01
+    elif raw_prob > 0.60:
+        capping_applied = True
+        capping_rationale = "Probability capped at 60% for screening context - values >80% reserved for diagnostic testing"
+        final_prob = 0.60
+    else:
+        final_prob = raw_prob
+    
     print(f"Final probability after capping: {final_prob}")
+    if capping_applied:
+        print(f"Capping applied: {capping_rationale}")
     print("=== END DEBUG ===\n")
     
     return {
@@ -135,7 +150,11 @@ def score_single_nutrient(
             "lr_matches": lr_result.get("matches", []),
             "log_lr_sum": log_lr_sum,
             "boost_factor": boost_factor,
-            "final_probability": final_prob,
+            "raw_probability": raw_prob,
+            "screening_probability": final_prob,
+            "capping_applied": capping_applied,
+            "capping_rationale": capping_rationale,
+            "final_probability": final_prob,  # Keep for backward compatibility
             "weight_score": weight_score,
             "suppression_score": supp_score,
             "cross_score": cross_score,
