@@ -401,7 +401,7 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   console.log(`Prior odds: ${priorOdds.toFixed(4)}`);
   
   // Channel governance: prevent double counting across scoring layers
-  const channelRegistry = new Map<string, "LR" | "WEIGHT" | "CROSS">([
+  const channelRegistry = new Map<string, "LR" | "WEIGHT" | "CROSS" | "SUPPRESS">([
     // LR-governed features (validated clinical signals)
     ["menses_flow_heavy", "LR"], ["menses_flow_normal", "LR"], ["menses_flow_light", "LR"],
     ["tea_with_meals_daily", "LR"], ["tea_with_meals_weekly", "LR"], ["tea_with_meals_never", "LR"],
@@ -416,11 +416,15 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
     ["exercise_level_daily_intense", "WEIGHT"], ["biological_sex_female", "WEIGHT"],
     ["pregnancy_status_current", "WEIGHT"], ["ppi_use_yes", "WEIGHT"],
     
+    // Suppression-governed features (protective factors)
+    ["supplement_multivitamin", "SUPPRESS"], ["supplement_iron", "SUPPRESS"], ["supplement_zinc", "SUPPRESS"],
+    ["economic_status_high_income_quality_protein", "SUPPRESS"],
+    
     // Cross-governed features (true interactions only)
     ["diet_pattern_asian_high_soy", "CROSS"], ["diet_pattern_indian_high_legume_grain", "CROSS"]
   ]);
   
-  function canScore(token: string, channel: "LR" | "WEIGHT" | "CROSS"): boolean {
+  function canScore(token: string, channel: "LR" | "WEIGHT" | "CROSS" | "SUPPRESS"): boolean {
     const assignedChannel = channelRegistry.get(token);
     return !assignedChannel || assignedChannel === channel;
   }
@@ -566,7 +570,7 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   let suppressionProduct = 1.0; // Track multiplicative product for threshold gating
   
   for (const [condition, suppressionFactor] of Object.entries(suppressionConditions)) {
-    if (userTokens.includes(condition) && canScore(condition, "WEIGHT")) {
+    if (userTokens.includes(condition) && canScore(condition, "SUPPRESS")) {
       // Enhance suppression effectiveness for better specificity
       let enhancedSuppression = Number(suppressionFactor);
       
