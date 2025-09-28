@@ -13,7 +13,7 @@
   },
   "menses_flow_light": {
     "lr_pos": 0.6,
-    "lr_neg": 1.5,
+    "lr_neg": 0.7,
     "sensitivity": 0.82,
     "specificity": 0.35
   },
@@ -31,7 +31,7 @@
   },
   "menses_duration_days_1_3": {
     "lr_pos": 0.7,
-    "lr_neg": 1.3,
+    "lr_neg": 0.8,
     "sensitivity": 0.78,
     "specificity": 0.42
   },

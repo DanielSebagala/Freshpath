@@ -1,0 +1,225 @@
+1.1 LR⁻ misuse (and even wrong sign in text)
+
+🔴 You say “LR- = 1.5 (1.5× less likely)”. By definition LR- must be < 1.
+
+✅ Fix your LR tables and application.
+
+// Correct LR handling (binary or bucketed)
+function lrLog(base:string, present:boolean){
+  const {lr_pos=1, lr_neg=1} = lrMap[base] ?? {};
+  return Math.log(present ? lr_pos : lr_neg);
+}
+
+1.2 Double/triple counting remains
+
+🔴 Example registry: biological_sex_female (WEIGHT) and menses tokens (LR). You already encoded sex into the iron prior; weighting sex again double counts.
+
+✅ Policy: Priors OR weights OR LRs — never more than one for the same concept.
+
+// At load: forbid multi-channel for a concept family
+assertExclusive(["biological_sex_female","menses_*"], channelRegistry);
+
+1.3 Prior contradictions
+
+🔴 You list “Young males (18–35): 5%” and “Adult males: 3%”. Pick one and cite.
+
+✅ Use: adult males 2–3%, young males not higher than adults unless you have data.
+
+const ironPriors = { male: 0.03, female_repro: 0.15, female_postmeno: 0.06 };
+
+1.4 Enormous log-evidence with a 60% cap
+
+🔴 Example “Final log-odds 11.681 → 60%” means the math explodes and is only hidden by the cap. That’s a smell (overweighting/duplication).
+
+✅ Add per-feature |logLR| cap and a total cap; de-duplicate weights; move heuristics out of LR channel.
+
+const MAX_LOG_LR = 1.2;       // ~3.3x
+const MAX_LOG_SUM = 4.0;      // global safety
+logLrSum = clamp(logLrSum, -MAX_LOG_SUM, MAX_LOG_SUM);
+
+1.5 Suppression thresholds still wrong
+
+🔴 You gate on suppressionProduct <= 0.37, good, but also add suppressionScore elsewhere. Be consistent.
+
+✅ Keep product as the controlling variable and remove the score checks; show it in your JSON.
+
+if (finalProb < 0.12 && suppressionProduct <= 0.37) finalProb *= 0.70;
+else if (finalProb < 0.25 && suppressionProduct <= 0.61) finalProb *= 0.85;
+meta.suppression_product = round(suppressionProduct,3);
+
+1.6 Classification thresholds vs cap
+
+✅ You already aligned: High ≥ 0.45 with a 0.60 cap. Keep this.
+
+1.7 Calibration missing (claims without fit)
+
+🔴 You claim “doctor-level accuracy” but there’s no Platt / isotonic calibration step or Brier/ECE.
+
+✅ Add post-hoc calibration (fitted offline and versioned).
+
+// Platt scaling; parameters loaded from config
+if (calibration?.type === "platt") {
+  const {A,B} = calibration; finalProb = 1/(1+Math.exp(-(A*finalProb+B)));
+}
+
+2) Feature engineering defects
+2.1 Race/Ethnicity leakage
+
+🔴 Using race_ethnicity to trigger dietary patterns risks algorithmic bias.
+
+✅ Derive patterns only from foods/time/location (e.g., tofu+unfermented legumes) — not race.
+
+// Remove ethnicity predicates:
+if (hasSoyFoods && highPhytate && !fermentationTokens) tokens.push("diet_high_soy_phytate");
+
+2.2 Vegetarian/vegan priors too aggressive
+
+🔴 Zinc prior 35–47% hard-coded is too high for well-nourished NA; it also bakes in outcome before evidence.
+
+✅ Keep zinc general prior ~3%; model veg/vegan via LRs + phytate behavior.
+
+zincPrior = 0.03; // everyone
+// then LRs:
+lr("diet_vegan") = { lr_pos: 2.0, lr_neg: 0.7 };
+lr("phytate_daily") = { lr_pos: 1.3, lr_neg: 0.85 };
+
+2.3 Meal-level vs status-level
+
+🔴 Vitamin-C boosts per-meal absorption by 2–3× but status effect is modest.
+
+✅ Only award a small LR unless timing is daily with iron-containing meals.
+
+if (vitc_with_meals_daily) weightScore += Math.log(0.85); // mild protection
+
+2.4 Supplement timing not captured
+
+🔴 You detect Fe+Zn “competition” but don’t collect timing; your Test 2 assumes perfect separation.
+
+✅ Add a question: “Do you take iron and zinc at the same time?” and a token supp_co_dosed_fe_zn.
+
+lr("supp_co_dosed_fe_zn") = { lr_pos: 1.2, lr_neg: 1.0 }; // modest Zn penalty
+
+2.5 Exercise granularity
+
+🔴 “3–5×/week” mixed training ≠ “daily endurance high-sweat”.
+
+✅ New tokens:
+exercise_daily_endurance, exercise_mod_nonimpact_3_5, apply penalties only to the first.
+
+2.6 Negative evidence tokens everywhere
+
+✅ Ensure exactly one bucket per categorical: tea {daily|weekly|never}, red-meat {never|rarely|weekly|daily}, oysters {never|monthly|weekly|daily}, menses {light|normal|heavy}. Every bucket has LR (pos for itself, LR- for others).
+
+3) Config & governance
+3.1 Config schema validation
+
+✅ Validate every JSON at load: lr_pos>0, lr_neg>0, no token in >1 primary channel; refuse to boot otherwise.
+
+3.2 Evidence metadata
+
+✅ Add evidence_meta.version, last_review, and citations per LR; expose in API response.
+
+3.3 Cross-term caps
+
+✅ Keep |logCross| ≤ 1.1 (~3×). Also forbid cross terms that simply re-combine a parent with its child (common duplication).
+
+4) Clinical safety
+4.1 Screening vs diagnostic modes
+
+✅ Keep 60% cap for screening; add mode=diagnostic that requires labs (e.g., ferritin), then allows >0.80.
+
+4.2 Recommendation hygiene
+
+✅ Never recommend iron pills without labs; allow food first + lab panel.
+
+✅ Warn never to co-dose high-dose Fe & Zn; advise 2–4 h separation.
+
+4.3 Red-flag escalation
+
+✅ If “GI bleeding symptoms,” “pica/pagophagia,” “syncope,” etc., bypass normal flow and show urgent care banner.
+
+5) QA / Validation
+5.1 Unit expectations (lock these)
+
+Emma (young ♀, light menses, daily exercise, low red meat)
+Iron 0.12–0.25, Zinc 0.06–0.12
+
+Robert (55–64 ♂, oysters weekly, multivitamin, no inhibitors)
+Iron 0.01–0.05, Zinc 0.01–0.05
+
+Lisa (♀ heavy menses, pescatarian, phytates, fatigue)
+Iron 0.30–0.45, Zinc 0.10–0.20
+
+expect(prob.iron).toBeWithin(0.12,0.25); // etc.
+
+5.2 Calibration metrics
+
+✅ Compute ROC-AUC, PR-AUC, Brier, ECE on holdout; store in analysis.metadata.calibration.
+
+5.3 Monotonic tests
+
+Tea daily → never should not increase iron risk.
+
+Oysters monthly → weekly should lower zinc risk.
+
+Add property tests that flip one input at a time.
+
+6) Security / privacy / ops (quick wins)
+
+✅ PHI minimization; encrypt at rest; rotate keys; audit logs.
+
+✅ Add /export and /delete endpoints (data rights).
+
+✅ Pin deps; CI with SAST/DAST; dependency audit gate.
+
+7) Concrete diffs (minimal)
+
+A) Likelihood processor
+
+// v1: add LR- and clamp
+function applyCategorical(field:string, chosen:string, states:string[]){
+  states.forEach(s=>{
+    const base = `${field}_${s}`;
+    const present = (s === chosen);
+    const log = lrLog(base, present);
+    logLrSum += clamp(log, -MAX_LOG_LR, MAX_LOG_LR);
+  });
+}
+
+
+B) Channel governance
+
+function assertExclusive(family:string[], reg:Map<string,string>){
+  const chans = new Set(family.map(t=>reg.get(t)).filter(Boolean));
+  if (chans.size > 1) throw new Error(`Channel conflict in ${family.join(",")}`);
+}
+
+
+C) Final probability
+
+let finalLogOdds = Math.log(prior/(1-prior))
+                 + clamp(logLrSum,-MAX_LOG_SUM,MAX_LOG_SUM)
+                 + weightScore + crossScore + amplifierScore + suppressionScore;
+
+let p = 1/(1+Math.exp(-finalLogOdds));
+if (mode==="screening") p = clamp(p,0.01,0.60);
+if (p<0.12 && suppressionProduct<=0.37) p*=0.70;
+else if (p<0.25 && suppressionProduct<=0.61) p*=0.85;
+if (calibration) p = platt(p,calibration.A,calibration.B);
+
+
+D) Labels
+
+const riskLevel = p>=0.45?"High":p>=0.30?"Moderate":p>=0.15?"Low-Moderate":"Low";
+
+What changes for your three demo cases (targets)
+
+Test 1 (Emma vegetarian heavy menses daily tea + donation):
+Iron ≈ 0.50–0.60 (High, capped); Zinc ≈ 0.25–0.35 (Moderate/High if truly vegan+phytate daily).
+
+Test 2 (Michael omnivore oysters weekly + multi):
+Iron ≈ 0.01–0.03; Zinc ≈ 0.01–0.03 (if Fe and Zn are not co-dosed). If co-dosed, Zinc ≈ +0.02–0.04.
+
+Test 3 (Yuki Asian vegetarian high soy + phytate daily, normal menses):
+Iron ≈ 0.30–0.45 (Moderate/High depending on tea/CRP), Zinc ≈ 0.20–0.30 (Moderate).
+(Note: remove ethnicity as a driver; use diet tokens only.)
