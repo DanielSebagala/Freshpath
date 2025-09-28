@@ -63,6 +63,34 @@ def score_single_nutrient(
     if lr_result.get("features_grouped", False):
         print(f"Correlated feature grouping applied to prevent stacking")
     
+    # Out-of-Distribution (OOD) detection for low-evidence scenarios
+    total_tokens = len(user_tokens)
+    matched_tokens = lr_result.get("active_count", 0)
+    token_coverage = matched_tokens / max(total_tokens, 1)
+    
+    # Define OOD thresholds
+    MIN_COVERAGE_THRESHOLD = 0.3  # 30% of tokens should match LR map
+    MIN_MATCHED_TOKENS = 3        # At least 3 strong evidence tokens
+    
+    is_ood = (
+        token_coverage < MIN_COVERAGE_THRESHOLD or 
+        matched_tokens < MIN_MATCHED_TOKENS or
+        total_tokens < 5  # Very sparse input
+    )
+    
+    ood_reason = None
+    if is_ood:
+        if token_coverage < MIN_COVERAGE_THRESHOLD:
+            ood_reason = f"Low token coverage: {token_coverage:.1%} of input matched known evidence patterns"
+        elif matched_tokens < MIN_MATCHED_TOKENS:
+            ood_reason = f"Insufficient evidence: only {matched_tokens} strong indicators found"
+        elif total_tokens < 5:
+            ood_reason = f"Sparse input: only {total_tokens} features provided"
+    
+    print(f"OOD Detection - Coverage: {token_coverage:.1%}, Matched: {matched_tokens}/{total_tokens}, OOD: {is_ood}")
+    if ood_reason:
+        print(f"OOD Reason: {ood_reason}")
+    
     # Initialize scores
     weight_score = 0.0
     supp_score = 0.0
@@ -125,18 +153,31 @@ def score_single_nutrient(
     print(f"Final calculation - Boost: {boost_factor}, Final log odds: {final_log_odds}")
     print(f"Raw probability before capping: {raw_prob}")
     
-    # Determine capping and rationale
+    # Determine capping and rationale (adjust bounds for OOD scenarios)
     capping_applied = False
     capping_rationale = None
+    uncertainty_mode = is_ood
     
-    if raw_prob < 0.01:
+    if uncertainty_mode:
+        # OOD/low-evidence mode: use wider, more conservative bounds
+        min_cap, max_cap = 0.05, 0.40  # 5%-40% range for uncertain scenarios
+        confidence_level = "low"
+    else:
+        # Standard mode: normal screening bounds
+        min_cap, max_cap = 0.01, 0.60  # 1%-60% range for confident scenarios  
+        confidence_level = "standard"
+    
+    if raw_prob < min_cap:
         capping_applied = True
-        capping_rationale = "Probability floored at 1% to prevent zero-confidence edge cases"
-        final_prob = 0.01
-    elif raw_prob > 0.60:
+        capping_rationale = f"Probability floored at {min_cap:.0%} ({confidence_level} confidence mode)"
+        final_prob = min_cap
+    elif raw_prob > max_cap:
         capping_applied = True
-        capping_rationale = "Probability capped at 60% for screening context - values >80% reserved for diagnostic testing"
-        final_prob = 0.60
+        if uncertainty_mode:
+            capping_rationale = f"Probability capped at {max_cap:.0%} due to insufficient evidence - consider additional assessment"
+        else:
+            capping_rationale = f"Probability capped at {max_cap:.0%} for screening context - values >80% reserved for diagnostic testing"
+        final_prob = max_cap
     else:
         final_prob = raw_prob
     
@@ -161,6 +202,14 @@ def score_single_nutrient(
             "suppression_score": supp_score,
             "cross_score": cross_score,
             "amplifier_score": amp_score,
+            # OOD detection and uncertainty metrics
+            "confidence_level": confidence_level,
+            "uncertainty_mode": uncertainty_mode,
+            "token_coverage": token_coverage,
+            "total_tokens": total_tokens,
+            "matched_tokens": matched_tokens,
+            "ood_detected": is_ood,
+            "ood_reason": ood_reason,
         }
     }
 
