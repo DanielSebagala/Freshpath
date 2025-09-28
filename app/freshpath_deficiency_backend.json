@@ -31,8 +31,7 @@
       "physical_discomforts_ice_cravings": 2.0,
       "age_18_24": 2.2,
       "age_25_34": 1.8,
-      "age_35_44": 1.4,
-      "biological_sex_female": 3.5
+      "age_35_44": 1.4
     },
     "Suppression Conditions": {
       "supplement_iron": 0.2,
@@ -111,7 +110,6 @@
       "physical_discomforts_skin_problems": 1.5,
       "age_18_24": 1.6,
       "age_25_29": 1.4,
-      "biological_sex_female": 1.8,
       "diet_pattern_asian_high_soy": 1.25,
       "diet_pattern_indian_high_legume_grain": 1.35,
       "exercise_level_daily_intense": 1.2,
