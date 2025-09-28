@@ -11,6 +11,30 @@ import { z } from "zod";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Config schema validation for evidence governance
+const WeightedConditionsSchema = z.record(z.string(), z.number().min(0.1).max(10));
+const SuppressionConditionsSchema = z.record(z.string(), z.number().min(0.01).max(1));
+const CrossWeightsSchema = z.record(z.string().regex(/^[a-z0-9_]+\|[a-z0-9_]+$/), z.number().min(0.5).max(3));
+const CrossSuppressionsSchema = z.record(z.string().regex(/^[a-z0-9_]+\|[a-z0-9_]+$/), z.number().min(0.1).max(1));
+const LikelihoodRatioSchema = z.object({
+  lr_pos: z.number().min(0.1).max(10).optional(),
+  lr_neg: z.number().min(0.1).max(10).optional(),
+  sensitivity: z.number().min(0).max(1).optional(),
+  specificity: z.number().min(0).max(1).optional()
+});
+
+const DeficiencyConfigSchema = z.object({
+  Deficiency: z.enum(["Iron", "Zinc"]),
+  "Weighted Conditions": WeightedConditionsSchema,
+  "Suppression Conditions": SuppressionConditionsSchema,
+  "Cross Weights": CrossWeightsSchema.optional(),
+  "Cross Suppressions": CrossSuppressionsSchema.optional(),
+  "Cross Amplifiers": CrossWeightsSchema.optional()
+});
+
+const BackendConfigSchema = z.array(DeficiencyConfigSchema);
+const LikelihoodRatioMapSchema = z.record(z.string(), LikelihoodRatioSchema);
+
 // Sophisticated Bayesian nutritional analysis using JSON configuration files
 async function runNutritionalAnalysis(quizAnswers: any): Promise<any> {
   console.log("🔬 Running sophisticated Bayesian analysis for:", Object.keys(quizAnswers));
@@ -24,8 +48,22 @@ async function runNutritionalAnalysis(quizAnswers: any): Promise<any> {
     const fs = await import("fs/promises");
     
     const [backendConfig, ironLr, suppressionIndex] = await Promise.all([
-      fs.readFile(backendConfigPath, "utf-8").then(JSON.parse),
-      fs.readFile(ironLrPath, "utf-8").then(JSON.parse),
+      fs.readFile(backendConfigPath, "utf-8").then(JSON.parse).then(data => {
+        try {
+          return BackendConfigSchema.parse(data);
+        } catch (error) {
+          console.error("❌ Backend config validation failed:", error);
+          throw new Error("Invalid backend configuration schema");
+        }
+      }),
+      fs.readFile(ironLrPath, "utf-8").then(JSON.parse).then(data => {
+        try {
+          return LikelihoodRatioMapSchema.parse(data);
+        } catch (error) {
+          console.error("❌ Iron LR config validation failed:", error);
+          throw new Error("Invalid likelihood ratio configuration schema");
+        }
+      }),
       fs.readFile(suppressionPath, "utf-8").then(JSON.parse).catch(() => ({}))
     ]);
     
