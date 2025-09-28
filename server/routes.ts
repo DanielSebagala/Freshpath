@@ -221,17 +221,18 @@ function convertAnswersToTokens(answers: any): string[] {
   const region = answers.region || "";
   const raceEthnicity = answers.race_ethnicity || "";
   
-  // Asian High-Soy Pattern (+25% zinc risk)
-  if ((raceEthnicity.includes("Asian") || region.includes("Asia")) && 
-      (favoritefoods.some((f: string) => f.includes("Tofu") || f.includes("Soy")) ||
-       answers.diet_type === "Vegetarian" || answers.diet_type === "Vegan")) {
-    tokens.push("diet_pattern_asian_high_soy");
+  // High-Soy + Phytate Pattern (geographic-independent)
+  if (favoritefoods.some((f: string) => f.includes("Tofu") || f.includes("Soy")) &&
+      answers.phytate_rich_diet === "Daily" &&
+      !answers.bread_type?.includes("Fermented")) {
+    tokens.push("diet_high_soy_phytate");
   }
   
-  // Indian/South Asian High-Legume Pattern (+35% zinc risk)
-  if ((raceEthnicity.includes("Indian") || raceEthnicity.includes("South Asian") || region.includes("India")) &&
-      (favoritefoods.some((f: string) => f.includes("Beans") || f.includes("Legumes") || f.includes("Whole grains")))) {
-    tokens.push("diet_pattern_indian_high_legume_grain");
+  // High-Legume + Grain Pattern (geographic-independent)  
+  if (favoritefoods.some((f: string) => f.includes("Beans") || f.includes("Legumes")) &&
+      favoritefoods.some((f: string) => f.includes("Whole grains")) &&
+      answers.phytate_rich_diet === "Daily") {
+    tokens.push("diet_pattern_high_legume_grain");
   }
   
   // Mediterranean with Seafood (-10% zinc risk)
@@ -246,11 +247,10 @@ function convertAnswersToTokens(answers: any): string[] {
     tokens.push("exercise_level_daily_intense");
   }
   
-  // Hot Climate + Outdoor Work (sweat losses)
-  if ((region.includes("Africa") || region.includes("Middle East") || region.includes("South America") ||
-       region.includes("Australia") || region.includes("India")) &&
-      (answers.time_outside === ">60 min" || answers.exercise_level === "Daily")) {
-    tokens.push("region_hot_climate_outdoor_work");
+  // Hot Climate + Outdoor Work (based on time/activity, not geography)
+  if (answers.time_outside === ">60 min" && 
+      (answers.exercise_level === "Daily" || answers.exercise_level === "Daily (intense)")) {
+    tokens.push("lifestyle_high_outdoor_activity");
   }
   
   // Food Processing Intelligence
@@ -335,16 +335,12 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
       prior = 0.03; // All adult males: 3% (consistent across all ages)
     }
   } else if (nutrient === "zinc") {
-    // Zinc deficiency priors by demographic and diet
-    if (userTokens.includes("diet_type_vegan")) {
-      prior = 0.47; // Vegans: 47% base rate
-    } else if (userTokens.includes("diet_type_vegetarian")) {
-      prior = 0.35; // Vegetarians: 35% base rate
-    } else if (userTokens.includes("biological_sex_female") && 
-               (userTokens.includes("pregnancy_status_current") || userTokens.includes("lactation_current"))) {
-      prior = 0.25; // Pregnant/lactating: 25%
+    // Zinc deficiency priors - consistent 3% baseline, let LRs handle diet effects
+    if (userTokens.includes("biological_sex_female") && 
+        (userTokens.includes("pregnancy_status_current") || userTokens.includes("lactation_current"))) {
+      prior = 0.25; // Pregnant/lactating: 25% (physiological need increase)
     } else {
-      prior = 0.03; // General population: 3% (well-nourished North American adults)
+      prior = 0.03; // General population: 3% (model veg/vegan via LRs)
     }
   }
   
