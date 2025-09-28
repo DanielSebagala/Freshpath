@@ -1,6 +1,6 @@
 {
   "menses_flow_heavy": {
-    "lr_pos": 3.5,
+    "lr_pos": 2.8,
     "lr_neg": 0.4,
     "sensitivity": 0.75,
     "specificity": 0.85
@@ -42,13 +42,13 @@
     "specificity": 0.82
   },
   "diet_type_vegan_diet": {
-    "lr_pos": 2.8,
+    "lr_pos": 2.2,
     "lr_neg": 0.5,
     "sensitivity": 0.62,
     "specificity": 0.85
   },
   "red_meat_frequency_never": {
-    "lr_pos": 2.8,
+    "lr_pos": 2.2,
     "lr_neg": 0.5,
     "sensitivity": 0.62,
     "specificity": 0.82
@@ -90,7 +90,7 @@
     "specificity": 0.45
   },
   "pregnancy_status_current": {
-    "lr_pos": 4.5,
+    "lr_pos": 3.0,
     "lr_neg": 0.3,
     "sensitivity": 0.82,
     "specificity": 0.92
@@ -108,7 +108,7 @@
     "specificity": 0.78
   },
   "gi_bleed_history_yes": {
-    "lr_pos": 4.2,
+    "lr_pos": 3.0,
     "lr_neg": 0.3,
     "sensitivity": 0.78,
     "specificity": 0.92
@@ -120,7 +120,7 @@
     "specificity": 0.82
   },
   "celiac_or_ibd_yes": {
-    "lr_pos": 3.5,
+    "lr_pos": 2.8,
     "lr_neg": 0.4,
     "sensitivity": 0.72,
     "specificity": 0.88
@@ -156,7 +156,7 @@
     "specificity": 0.85
   },
   "biological_sex_female": {
-    "lr_pos": 4.0,
+    "lr_pos": 2.5,
     "lr_neg": 0.2,
     "sensitivity": 0.88,
     "specificity": 0.82
