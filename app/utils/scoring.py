@@ -184,6 +184,20 @@ def score_single_nutrient(
     print(f"Final probability after capping: {final_prob}")
     if capping_applied:
         print(f"Capping applied: {capping_rationale}")
+    
+    # Calculate waterfall explainability breakdown
+    waterfall = _calculate_waterfall_breakdown(
+        prior=prior,
+        lr_matches=lr_result.get("matches", []),
+        weight_score=weight_score,
+        supp_score=supp_score,
+        cross_score=cross_score,
+        amp_score=amp_score,
+        boost_factor=boost_factor,
+        raw_prob=raw_prob,
+        final_prob=final_prob
+    )
+    
     print("=== END DEBUG ===\n")
     
     return {
@@ -210,6 +224,8 @@ def score_single_nutrient(
             "matched_tokens": matched_tokens,
             "ood_detected": is_ood,
             "ood_reason": ood_reason,
+            # Waterfall explainability
+            "waterfall_breakdown": waterfall,
         }
     }
 
@@ -300,6 +316,137 @@ def _apply_cross_amplifiers(tokens: List[str], cross_amplifiers: Dict[str, float
                 score += math.log(max(weight, 0.01))
     
     return score
+
+
+def _calculate_waterfall_breakdown(
+    prior: float,
+    lr_matches: List[Dict[str, Any]],
+    weight_score: float,
+    supp_score: float,
+    cross_score: float,
+    amp_score: float,
+    boost_factor: float,
+    raw_prob: float,
+    final_prob: float
+) -> Dict[str, Any]:
+    """
+    Calculate detailed waterfall breakdown showing how each component contributes 
+    to the final probability calculation.
+    """
+    waterfall_steps = []
+    current_log_odds = math.log(prior / (1.0 - prior))
+    current_prob = prior
+    
+    # Step 1: Prior
+    waterfall_steps.append({
+        "step": "prior",
+        "description": "Demographic baseline probability",
+        "log_odds_delta": current_log_odds,
+        "probability_before": 0.0,
+        "probability_after": current_prob,
+        "probability_delta": current_prob,
+        "details": {"prior_rate": prior}
+    })
+    
+    # Step 2: Individual LR contributions
+    lr_contributions = []
+    for match in lr_matches:
+        lr_value = match.get("shrunk_lr", match.get("lr", 1.0))
+        log_lr = math.log(max(lr_value, 1e-6))
+        
+        prev_prob = current_prob
+        current_log_odds += log_lr
+        current_prob = math.exp(current_log_odds) / (1.0 + math.exp(current_log_odds))
+        
+        lr_contributions.append({
+            "token": match["token"],
+            "lr_original": match.get("lr", 1.0),
+            "lr_shrunk": lr_value,
+            "log_odds_delta": log_lr,
+            "probability_delta": current_prob - prev_prob,
+            "ci_lower": match.get("ci_lower"),
+            "ci_upper": match.get("ci_upper")
+        })
+    
+    if lr_contributions:
+        total_lr_delta = sum(c["probability_delta"] for c in lr_contributions)
+        waterfall_steps.append({
+            "step": "likelihood_ratios",
+            "description": f"Evidence from {len(lr_contributions)} risk factors",
+            "log_odds_delta": sum(c["log_odds_delta"] for c in lr_contributions),
+            "probability_before": prior,
+            "probability_after": current_prob,
+            "probability_delta": total_lr_delta,
+            "details": {"contributions": lr_contributions}
+        })
+    
+    # Step 3: Additional scoring layers
+    additional_scores = {
+        "weighted_conditions": weight_score,
+        "suppressions": supp_score, 
+        "cross_interactions": cross_score,
+        "amplifiers": amp_score
+    }
+    
+    for layer_name, score in additional_scores.items():
+        if abs(score) > 1e-6:  # Only include non-zero contributions
+            prev_prob = current_prob
+            current_log_odds += score
+            current_prob = math.exp(current_log_odds) / (1.0 + math.exp(current_log_odds))
+            
+            waterfall_steps.append({
+                "step": layer_name,
+                "description": f"Additional {layer_name.replace('_', ' ')} adjustment",
+                "log_odds_delta": score,
+                "probability_before": prev_prob,
+                "probability_after": current_prob,
+                "probability_delta": current_prob - prev_prob,
+                "details": {}
+            })
+    
+    # Step 4: Case-based boosting
+    if abs(boost_factor - 1.0) > 1e-6:
+        prev_prob = current_prob
+        boost_log_odds = math.log(boost_factor)
+        current_log_odds += boost_log_odds
+        current_prob = math.exp(current_log_odds) / (1.0 + math.exp(current_log_odds))
+        
+        waterfall_steps.append({
+            "step": "case_boosting",
+            "description": "Historical case similarity adjustment",
+            "log_odds_delta": boost_log_odds,
+            "probability_before": prev_prob,
+            "probability_after": current_prob,
+            "probability_delta": current_prob - prev_prob,
+            "details": {"boost_factor": boost_factor}
+        })
+    
+    # Step 5: Clinical capping
+    if abs(final_prob - raw_prob) > 1e-6:
+        waterfall_steps.append({
+            "step": "clinical_capping",
+            "description": "Screening-appropriate probability bounds",
+            "log_odds_delta": 0.0,  # Capping doesn't change log-odds calculation
+            "probability_before": raw_prob,
+            "probability_after": final_prob,
+            "probability_delta": final_prob - raw_prob,
+            "details": {"raw_probability": raw_prob, "capped_probability": final_prob}
+        })
+    
+    # Identify top contributors
+    positive_contributors = [c for c in lr_contributions if c["probability_delta"] > 0]
+    protective_contributors = [c for c in lr_contributions if c["probability_delta"] < 0]
+    
+    positive_contributors.sort(key=lambda x: x["probability_delta"], reverse=True)
+    protective_contributors.sort(key=lambda x: x["probability_delta"])
+    
+    return {
+        "waterfall_steps": waterfall_steps,
+        "top_positive_contributors": positive_contributors[:3],
+        "top_protective_contributors": protective_contributors[:2],
+        "total_probability_change": final_prob - prior,
+        "number_of_evidence_factors": len(lr_contributions)
+    }
 
 
 def score_all_nutrients(
