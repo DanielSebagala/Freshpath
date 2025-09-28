@@ -21,6 +21,7 @@ try:
     from utils.scoring import score_all_nutrients
     from utils.context import build_context
     from utils.data_cleaning import clean_answers
+    from test_framework.fix_suggestions import FixSuggestionEngine
 except ImportError as e:
     print(f"Import error: {e}")
     print("Make sure all utility modules are in the utils/ directory")
@@ -65,6 +66,7 @@ class FaultDetectionReport:
     critical_discrepancies: int
     test_results: List[TestResult]
     summary: Dict[str, Any]
+    fix_suggestions: Dict[str, Any]
 
 
 class FaultDetector:
@@ -76,6 +78,7 @@ class FaultDetector:
         self.test_cases = None
         self.tolerance_settings = None
         self.validation_rules = None
+        self.fix_engine = FixSuggestionEngine()
         
     def load_test_configuration(self):
         """Load test cases and configuration."""
@@ -419,6 +422,10 @@ class FaultDetector:
         # Generate detailed summary
         summary = self._generate_summary(test_results, all_discrepancies)
         
+        # Generate fix suggestions
+        discrepancy_dicts = [asdict(disc) for result in test_results for disc in result.discrepancies]
+        fix_suggestions = self.fix_engine.generate_comprehensive_fixes(discrepancy_dicts)
+        
         report = FaultDetectionReport(
             timestamp=datetime.now().isoformat(),
             total_tests=len(test_results),
@@ -428,7 +435,8 @@ class FaultDetector:
             total_discrepancies=len(all_discrepancies),
             critical_discrepancies=critical_discrepancies,
             test_results=test_results,
-            summary=summary
+            summary=summary,
+            fix_suggestions=fix_suggestions
         )
         
         return report
@@ -519,14 +527,33 @@ class FaultDetector:
         
         # Recommendations
         print(f"\n💡 RECOMMENDATIONS:")
-        if report.critical_discrepancies > 0:
-            print("   🔴 URGENT: Address critical discrepancies immediately")
-        if report.summary['severity_counts']['HIGH'] > 0:
-            print("   🟡 HIGH: Review high-severity issues affecting accuracy")
-        if report.summary['performance_issues'] > 0:
-            print("   ⚡ PERFORMANCE: Optimize slow-running components")
-        if report.failed_tests == 0 and report.error_tests == 0:
-            print("   ✅ EXCELLENT: All tests passing!")
+        fix_recommendations = report.fix_suggestions.get('summary', {}).get('recommendations', [])
+        if fix_recommendations:
+            for rec in fix_recommendations:
+                print(f"   {rec}")
+        else:
+            if report.critical_discrepancies > 0:
+                print("   🔴 URGENT: Address critical discrepancies immediately")
+            if report.summary['severity_counts']['HIGH'] > 0:
+                print("   🟡 HIGH: Review high-severity issues affecting accuracy")
+            if report.summary['performance_issues'] > 0:
+                print("   ⚡ PERFORMANCE: Optimize slow-running components")
+            if report.failed_tests == 0 and report.error_tests == 0:
+                print("   ✅ EXCELLENT: All tests passing!")
+        
+        # Fix suggestions summary
+        if report.fix_suggestions.get('total_suggestions', 0) > 0:
+            print(f"\n🔧 FIX SUGGESTIONS:")
+            total_fixes = report.fix_suggestions['total_suggestions']
+            print(f"   Total suggestions: {total_fixes}")
+            
+            implementation_plan = report.fix_suggestions.get('implementation_plan', {})
+            if implementation_plan.get('immediate_actions'):
+                print(f"   Immediate actions: {len(implementation_plan['immediate_actions'])}")
+            if implementation_plan.get('short_term'):
+                print(f"   Short-term fixes: {len(implementation_plan['short_term'])}")
+            
+            print("   📋 Detailed fix suggestions saved to report file")
 
 
 def main():
