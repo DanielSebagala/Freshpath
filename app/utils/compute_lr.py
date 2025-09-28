@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 import math
-from typing import Dict, Any, Iterable, Tuple, List, Set
+from typing import Dict, Any, Iterable, Tuple, List, Set, Optional
 from utils.vectorize import norm_token  # fallback if flat
 
 # Optional: group caps here (or do them in scoring.py—pick one place)
@@ -48,6 +48,54 @@ def _get_lr_value(v: Any) -> float:
     if isinstance(v, dict):
         return float(v.get("lr_pos", v.get("lr", 1.0)))
     return float(v)
+
+def _estimate_lr_confidence_interval(lr: float, sensitivity: Optional[float] = None, specificity: Optional[float] = None) -> Tuple[float, float]:
+    """
+    Estimate confidence interval for LR based on sensitivity/specificity.
+    Returns (lower_bound, upper_bound). Wider CI indicates higher uncertainty.
+    """
+    # Simple heuristic: use sensitivity/specificity to estimate sample size and CI width
+    if sensitivity is None or specificity is None:
+        # Default uncertainty for missing data
+        ci_width = max(0.5, abs(lr - 1.0) * 0.3)  # 30% relative uncertainty
+        return (max(0.1, lr - ci_width), lr + ci_width)
+    
+    # Estimate effective sample size from precision of sens/spec
+    # Higher precision (closer to 0.5) suggests larger sample size
+    sens_precision = 1.0 - abs(sensitivity - 0.5) * 2  # 0=perfect, 1=worst
+    spec_precision = 1.0 - abs(specificity - 0.5) * 2
+    avg_precision = (sens_precision + spec_precision) / 2
+    
+    # Convert precision to CI width (inverse relationship)
+    # High precision = narrow CI, low precision = wide CI
+    base_width = max(0.2, avg_precision * 0.8)  # 20%-80% range
+    ci_width = base_width * abs(lr - 1.0) if lr != 1.0 else base_width
+    
+    lower_bound = max(0.1, lr - ci_width)
+    upper_bound = lr + ci_width
+    
+    return (lower_bound, upper_bound)
+
+def _apply_uncertainty_shrinkage(lr: float, ci_lower: float, ci_upper: float, shrinkage_factor: float = 0.3) -> float:
+    """
+    Apply shrinkage toward 1.0 (neutral evidence) when confidence interval is wide.
+    Wider CI = more shrinkage toward neutral.
+    """
+    ci_width = ci_upper - ci_lower
+    
+    # Normalize CI width to shrinkage weight (0=no shrinkage, 1=full shrinkage to 1.0)
+    # Wide CI (>2.0) gets significant shrinkage, narrow CI (<0.5) gets minimal
+    if ci_width > 2.0:
+        shrinkage_weight = min(0.8, shrinkage_factor * (ci_width / 2.0))
+    elif ci_width < 0.5:
+        shrinkage_weight = 0.1 * shrinkage_factor
+    else:
+        shrinkage_weight = shrinkage_factor * (ci_width - 0.5) / 1.5
+    
+    # Apply shrinkage: move LR toward 1.0 proportional to uncertainty
+    shrunk_lr = lr + shrinkage_weight * (1.0 - lr)
+    
+    return max(0.1, shrunk_lr)  # Prevent extreme values
 
 def _apply_group_caps(nutrient: str, feature_to_lr: Dict[str, float]) -> List[float]:
     """Return list of LRs after correlated-group caps."""
@@ -229,9 +277,25 @@ def apply_likelihoods(user_tokens: Iterable[str], lr_map: Dict[str, Any], nutrie
         lr = float(lrpair.get("lr_pos", 1.0))
         lr = max(lr, 1e-6)
         
-        # Store for group capping
-        feature_to_lr[key] = lr
-        matches.append({"token": found, "lr": lr, "key": raw_key, "normalized_key": key})
+        # Extract metadata for uncertainty analysis
+        sensitivity = lrpair.get("sensitivity")
+        specificity = lrpair.get("specificity")
+        
+        # Estimate confidence interval and apply uncertainty shrinkage
+        ci_lower, ci_upper = _estimate_lr_confidence_interval(lr, sensitivity, specificity)
+        shrunk_lr = _apply_uncertainty_shrinkage(lr, ci_lower, ci_upper)
+        
+        # Store shrunk LR for group capping
+        feature_to_lr[key] = shrunk_lr
+        matches.append({
+            "token": found, 
+            "lr": lr,  # Original LR
+            "shrunk_lr": shrunk_lr,  # Uncertainty-adjusted LR
+            "ci_lower": ci_lower,
+            "ci_upper": ci_upper,
+            "key": raw_key, 
+            "normalized_key": key
+        })
 
     # Apply group-based de-duplication if nutrient is specified
     features_grouped = False
