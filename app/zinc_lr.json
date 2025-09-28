@@ -6,13 +6,13 @@
     "specificity": 0.78
   },
   "diet_type_vegan_diet": {
-    "lr_pos": 2.5,
+    "lr_pos": 2.0,
     "lr_neg": 0.5,
     "sensitivity": 0.55,
     "specificity": 0.82
   },
   "red_meat_frequency_never": {
-    "lr_pos": 2.2,
+    "lr_pos": 1.8,
     "lr_neg": 0.6,
     "sensitivity": 0.52,
     "specificity": 0.78
@@ -66,13 +66,13 @@
     "specificity": 0.38
   },
   "chronic_diarrhea_yes": {
-    "lr_pos": 2.3,
+    "lr_pos": 2.0,
     "lr_neg": 0.5,
     "sensitivity": 0.62,
     "specificity": 0.82
   },
   "celiac_or_ibd_yes": {
-    "lr_pos": 2.4,
+    "lr_pos": 2.0,
     "lr_neg": 0.5,
     "sensitivity": 0.65,
     "specificity": 0.85
