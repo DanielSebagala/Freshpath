@@ -255,7 +255,7 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
                (userTokens.includes("pregnancy_status_current") || userTokens.includes("lactation_current"))) {
       prior = 0.25; // Pregnant/lactating: 25%
     } else {
-      prior = 0.08; // General population: 8%
+      prior = 0.03; // General population: 3% (well-nourished North American adults)
     }
   }
   
@@ -303,8 +303,8 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
         enhancedSuppression *= 0.3; // Oysters extremely protective for zinc
       }
       
-      // Store as negative log (suppression reduces risk)
-      suppressionScore -= Math.log(enhancedSuppression);
+      // Store as positive log (suppression reduces risk when added to final calculation)
+      suppressionScore += Math.log(enhancedSuppression);
     }
   }
   
@@ -340,8 +340,8 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   const finalOdds = Math.exp(finalLogOdds);
   let finalProb = finalOdds / (1 + finalOdds);
   
-  // Enhanced bounds with clinical thresholds (doctor-level specificity)
-  finalProb = Math.max(0.005, Math.min(0.99, finalProb));
+  // Screening-appropriate bounds (1-60% for screening, reserve >80% for diagnostic contexts)
+  finalProb = Math.max(0.01, Math.min(0.60, finalProb));
   
   // Apply clinical decision thresholds for better specificity
   if (finalProb < 0.12 && suppressionScore > 1.0) {

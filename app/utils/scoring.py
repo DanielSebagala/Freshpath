@@ -67,14 +67,15 @@ def score_single_nutrient(
             break
     
     if nutrient_def:
-        # Get tokens that already have LR entries to avoid double-counting
-        lr_tokens = set(lr_result.get("matches", []))
+        # Get tokens that already have LR entries to avoid double-counting (normalize for comparison)
+        lr_tokens_raw = lr_result.get("matches", [])
+        lr_tokens_norm = {norm_token(t) for t in lr_tokens_raw}
         
         # Apply weighted conditions (excluding tokens already in LR map)
-        weight_score = _apply_weighted_conditions_filtered(user_tokens, nutrient_def.get("Weighted Conditions", {}), lr_tokens)
+        weight_score = _apply_weighted_conditions_filtered(user_tokens, nutrient_def.get("Weighted Conditions", {}), lr_tokens_norm)
         
         # Apply suppressions (excluding tokens already in LR map)
-        supp_score = _apply_suppressions_filtered(user_tokens, nutrient_def.get("Suppression Conditions", {}), lr_tokens)
+        supp_score = _apply_suppressions_filtered(user_tokens, nutrient_def.get("Suppression Conditions", {}), lr_tokens_norm)
         
         # Apply cross weights (interactions) - these are valid cross-interactions
         cross_score = _apply_cross_weights(user_tokens, nutrient_def.get("Cross Weights", {}))
@@ -109,8 +110,8 @@ def score_single_nutrient(
     final_odds = math.exp(final_log_odds)
     final_prob = final_odds / (1.0 + final_odds)
     
-    # Cap at reasonable bounds
-    final_prob = max(0.01, min(0.99, final_prob))
+    # Cap at screening-appropriate bounds (1-60% for screening, reserve >80% for diagnostic)
+    final_prob = max(0.01, min(0.60, final_prob))
     
     return {
         "deficiency_probability": final_prob,
