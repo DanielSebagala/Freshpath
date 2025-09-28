@@ -1,0 +1,64 @@
+50 QUESTIONS:
+Personal Information (Questions 1-9):
+
+First Name: "Michael"
+Last Name: "Rodriguez"
+Age: "45–54 years old"
+Race/Ethnicity: "Hispanic or Latino"
+Biological Sex: "Male"
+Height: "5 feet 9 inches"
+Weight Status: "175–199 pounds"
+Geographic Region: "North America"
+Primary Health Goal: "Longer Life"
+Dietary Assessment (Questions 10-22):
+10. Diet Type: "High-protein diet"
+
+Red Meat Frequency: "Several times per week"
+Oyster Consumption: "Monthly"
+High-Phytate Foods: "Occasionally eat whole grains and legumes with meals"
+Favorite Foods: "Red meat, poultry, fish and seafood, dairy products, eggs, nuts and seeds, vegetables"
+Food Cravings: "Salty and fatty foods"
+Fruit Intake: "Apples, bananas, berries, and citrus fruits"
+Fruit Consumption Frequency: "Sometimes"
+Vegetable Intake: "Spinach, broccoli, bell peppers, and mushrooms"
+Vegetable Consumption Frequency: "Daily"
+Lifestyle Factors (Questions 20-28):
+20. Exercise Level: "3–5 times per week"
+
+Daily Water Intake: "9 or more glasses (2.25+ liters)"
+Added Sugar Consumption: "0–25 grams per day"
+Tea With Meals: "Never drink tea with meals"
+Alcohol Consumption: "Occasionally"
+Smoking/Tobacco Use: "Never"
+Sleep Quality: "4 - Good quality sleep"
+Stress Level: "Rarely feel stressed"
+Time Spent Outside: "More than 60 minutes per day in daylight"
+Symptoms & Health Status (Questions 29-37):
+29. Physical/Emotional Symptoms: "None"
+
+Celiac/IBD Diagnosis: "No"
+Chronic Diarrhea: "No"
+Bariatric Surgery History: "No"
+GI Bleeding History: "No history of gastrointestinal bleeding"
+Medical History: "None"
+Long-term Medications: "None"
+PPI (Acid-Reducing) Use: "No"
+Male-Specific Health (Questions 37-42):
+37. Pregnancy Status: "Not applicable"
+
+Postpartum (12 months): "Not applicable"
+Menstrual Flow: "Not applicable"
+Period Duration: "Not applicable (0 days)"
+Lactation/Breastfeeding: "Not applicable"
+Additional Health Metrics (Questions 42-48):
+42. Blood Donation in Last 12 Months: "No"
+
+Immune System Health: "Strong"
+Overweight Status: "No"
+Blood Pressure: "Less than 120/80"
+LDL Cholesterol Level: "Less than 100 mg/dL"
+Blood Glucose Status: "Normal"
+Assessment Questions (Questions 49-50):
+48. Suspected Nutrient Deficiencies: "Vitamin D"
+
+Current Supplement Use: "Vitamin D and Fish oil"
