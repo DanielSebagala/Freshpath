@@ -1,0 +1,163 @@
+{
+  "test_cases": [
+    {
+      "id": "iron_deficient_female_vegetarian",
+      "name": "Iron Deficient - Female Vegetarian with Heavy Periods",
+      "description": "Young female vegetarian with heavy menstrual flow and iron deficiency symptoms",
+      "input": {
+        "age": 25,
+        "biological_sex": "female",
+        "diet_type": "vegetarian_diet",
+        "red_meat_frequency": "never",
+        "menses_flow": "heavy",
+        "menses_duration_days": "7",
+        "physical_discomforts": ["fatigue", "cold_hands_and_feet", "brittle_nails"],
+        "tea_with_meals": "daily",
+        "exercise_level": "moderate",
+        "supplement_use": ["none"]
+      },
+      "expected_results": {
+        "iron": {
+          "deficiency_probability_range": [0.65, 0.85],
+          "key_risk_factors": ["vegetarian_diet", "heavy_menses", "fatigue", "tea_with_meals"],
+          "min_lr_matches": 3,
+          "prior_range": [0.15, 0.25]
+        },
+        "zinc": {
+          "deficiency_probability_range": [0.20, 0.45],
+          "key_risk_factors": ["vegetarian_diet"],
+          "min_lr_matches": 1,
+          "prior_range": [0.08, 0.15]
+        }
+      }
+    },
+    {
+      "id": "low_risk_male_omnivore",
+      "name": "Low Risk - Male Omnivore",
+      "description": "Healthy male with omnivorous diet and no risk factors",
+      "input": {
+        "age": 30,
+        "biological_sex": "male",
+        "diet_type": "omnivorous_diet",
+        "red_meat_frequency": "weekly",
+        "physical_discomforts": ["none"],
+        "exercise_level": "high",
+        "supplement_use": ["multivitamin"],
+        "alcohol_use": "moderate"
+      },
+      "expected_results": {
+        "iron": {
+          "deficiency_probability_range": [0.05, 0.20],
+          "key_risk_factors": [],
+          "min_lr_matches": 0,
+          "prior_range": [0.05, 0.12]
+        },
+        "zinc": {
+          "deficiency_probability_range": [0.08, 0.25],
+          "key_risk_factors": [],
+          "min_lr_matches": 0,
+          "prior_range": [0.05, 0.12]
+        }
+      }
+    },
+    {
+      "id": "zinc_deficient_elderly",
+      "name": "Zinc Deficient - Elderly with GI Issues",
+      "description": "Elderly person with GI issues and potential zinc deficiency",
+      "input": {
+        "age": 70,
+        "biological_sex": "male",
+        "diet_type": "standard_diet",
+        "chronic_diarrhea": true,
+        "ppi_use": true,
+        "physical_discomforts": ["poor_wound_healing", "taste_changes"],
+        "alcohol_use": "high",
+        "supplement_use": ["none"]
+      },
+      "expected_results": {
+        "iron": {
+          "deficiency_probability_range": [0.15, 0.35],
+          "key_risk_factors": ["chronic_diarrhea", "ppi_use"],
+          "min_lr_matches": 1,
+          "prior_range": [0.08, 0.15]
+        },
+        "zinc": {
+          "deficiency_probability_range": [0.55, 0.75],
+          "key_risk_factors": ["chronic_diarrhea", "ppi_use", "alcohol_high", "taste_changes"],
+          "min_lr_matches": 2,
+          "prior_range": [0.12, 0.20]
+        }
+      }
+    },
+    {
+      "id": "pregnant_woman_high_risk",
+      "name": "High Risk - Pregnant Woman",
+      "description": "Pregnant woman with multiple iron deficiency risk factors",
+      "input": {
+        "age": 28,
+        "biological_sex": "female",
+        "pregnancy_status": "pregnant_second_trimester",
+        "diet_type": "vegetarian_diet",
+        "physical_discomforts": ["fatigue", "dizziness", "shortness_of_breath"],
+        "supplement_use": ["prenatal_vitamins"],
+        "tea_with_meals": "rarely"
+      },
+      "expected_results": {
+        "iron": {
+          "deficiency_probability_range": [0.70, 0.90],
+          "key_risk_factors": ["pregnancy", "vegetarian_diet", "fatigue", "dizziness"],
+          "min_lr_matches": 3,
+          "prior_range": [0.25, 0.40]
+        },
+        "zinc": {
+          "deficiency_probability_range": [0.30, 0.55],
+          "key_risk_factors": ["pregnancy", "vegetarian_diet"],
+          "min_lr_matches": 1,
+          "prior_range": [0.15, 0.25]
+        }
+      }
+    },
+    {
+      "id": "celiac_disease_case",
+      "name": "Celiac Disease - Multiple Deficiencies",
+      "description": "Person with celiac disease experiencing malabsorption",
+      "input": {
+        "age": 35,
+        "biological_sex": "female",
+        "celiac_or_ibd": true,
+        "chronic_diarrhea": true,
+        "diet_type": "gluten_free_diet",
+        "physical_discomforts": ["fatigue", "abdominal_pain", "bloating"],
+        "supplement_use": ["iron", "zinc", "vitamin_d"],
+        "weight_loss": true
+      },
+      "expected_results": {
+        "iron": {
+          "deficiency_probability_range": [0.60, 0.80],
+          "key_risk_factors": ["celiac_disease", "chronic_diarrhea", "malabsorption"],
+          "min_lr_matches": 2,
+          "prior_range": [0.15, 0.25]
+        },
+        "zinc": {
+          "deficiency_probability_range": [0.65, 0.85],
+          "key_risk_factors": ["celiac_disease", "chronic_diarrhea", "malabsorption"],
+          "min_lr_matches": 2,
+          "prior_range": [0.12, 0.20]
+        }
+      }
+    }
+  ],
+  "tolerance_settings": {
+    "probability_tolerance": 0.10,
+    "prior_tolerance": 0.05,
+    "lr_match_tolerance": 1,
+    "max_acceptable_deviation": 0.15
+  },
+  "validation_rules": {
+    "probability_bounds": [0.0, 1.0],
+    "required_fields": ["deficiency_probability", "details"],
+    "required_detail_fields": ["prior", "lr_matches", "final_probability"],
+    "min_processing_time_ms": 10,
+    "max_processing_time_ms": 5000
+  }
+}
