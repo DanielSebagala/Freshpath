@@ -27,26 +27,51 @@ except Exception:
 
 # ------------------------- Priors -------------------------
 PREVALENCE_PRIORS: Dict[str, float] = {
-    "iron": 0.12,  # adult general population ballpark
+    # Realistic population-based priors
+    "iron_male": 0.025,  # 2.5% for males
+    "iron_female_menstruating": 0.15,  # 15% for menstruating females
+    "iron_female_postmenopausal": 0.05,  # 5% for postmenopausal females
+    "zinc": 0.03,  # 3% for well-nourished North American adults
     "b12":  0.05,
     "d":    0.20,
     "mag":  0.08,
-    "zinc": 0.08,
     "_default": 0.10,
 }
 
 
 def get_prevalence_prior(nutrient: str, user_demo: dict | None = None) -> float:
     """
-    Returns a base prior in [0.01, 0.49]. Keep modest to keep Bayes stable.
-    Extend with sex/age if desired (e.g., higher iron prior for female).
+    Returns a realistic stratified prior based on nutrient, sex, age, and menstrual status.
+    Uses evidence-based population prevalence rates for screening accuracy.
     """
-    p = PREVALENCE_PRIORS.get((nutrient or "").lower(), PREVALENCE_PRIORS["_default"])
-    # Example light sex-based tweak for iron
-    if user_demo and (nutrient or "").lower() == "iron":
+    nutrient_lower = (nutrient or "").lower()
+    
+    # Iron requires sex and menstrual status stratification
+    if nutrient_lower == "iron" and user_demo:
         sex = (user_demo.get("sex") or "").lower()
-        if sex == "female":
-            p = min(0.49, max(0.01, p + 0.05))  # nudge up for menstruating population
+        age = user_demo.get("age", "")
+        
+        if sex == "male":
+            p = PREVALENCE_PRIORS["iron_male"]  # 2.5%
+        elif sex == "female":
+            # Determine if postmenopausal based on age
+            if age in ["55–64", "65+"]:
+                p = PREVALENCE_PRIORS["iron_female_postmenopausal"]  # 5%
+            else:
+                p = PREVALENCE_PRIORS["iron_female_menstruating"]  # 15%
+        else:
+            # Default to menstruating female rate for unknown sex
+            p = PREVALENCE_PRIORS["iron_female_menstruating"]  
+    
+    # Zinc uses consistent low rate for well-nourished populations
+    elif nutrient_lower == "zinc":
+        p = PREVALENCE_PRIORS["zinc"]  # 3%
+    
+    # Other nutrients use their specific rates
+    else:
+        p = PREVALENCE_PRIORS.get(nutrient_lower, PREVALENCE_PRIORS["_default"])
+    
+    # Ensure within stable Bayesian bounds
     return max(0.01, min(0.49, float(p)))
 
 
