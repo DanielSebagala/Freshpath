@@ -80,7 +80,7 @@ def score_single_nutrient(
         amp_score = _apply_cross_amplifiers(user_tokens, nutrient_def.get("Cross Amplifiers", {}))
         
         # Combine scores with the LR result
-        log_lr_sum += weight_score + cross_score + amp_score - supp_score
+        log_lr_sum += weight_score + cross_score + amp_score + supp_score
     
     # Apply case-based boosting if available
     case_matrix = context.get("case_mats", {}).get(nutrient)

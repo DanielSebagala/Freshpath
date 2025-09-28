@@ -1,0 +1,61 @@
+What’s likely wrong (and how to fix it)
+
+No baseline anchoring / prior
+Start from realistic priors (e.g., US adults):
+
+Men: iron deficiency ~2–3%.
+
+Menstruating women: iron deficiency ~10–20% (varies by cohort).
+
+Zinc deficiency in well-nourished North American adults: typically low single digits.
+Then update with likelihood ratios; don’t begin at 50%.
+
+Double-counting & sign errors
+Check that protective factors aren’t accidentally adding risk:
+
+“Tea never with meals” should be 0 penalty (not a small positive).
+
+Oysters weekly/monthly must reduce both zinc and iron risk.
+
+Light 1–3 day menses should lower iron risk vs average, not raise it.
+
+Pescatarian ≠ vegetarian; don’t apply vegetarian penalties on top of fish intake.
+
+Meal-level effects misapplied to long-term status
+Vitamin C can 2–3× absorption at a meal, but long-term status changes are modest. Conversely, tea’s per-meal inhibition is big only when present. If you treat these as persistent global multipliers, you’ll explode risk. Use small, bounded adjustments unless the habit is daily.
+
+Overweighting nonspecific symptoms
+Fatigue alone is common and nonspecific. It should nudge risk, not send it to 90%+.
+
+Endurance/exercise handling
+Daily hard endurance can raise iron/zinc risk; 3–5×/wk mixed training is a small modifier. Apply +5–10% (iron) and +10–20% (zinc) only for daily, high-sweat patterns.
+
+Cap & calibrate
+For a screening tool, cap outputs (e.g., 1–60% pre-test). Reserve >80–90% for diagnostic contexts (e.g., ferritin <15 ng/mL). Then calibrate with Platt scaling/isotonic regression against labeled data (Brier score, calibration curves).
+
+Use Bayes, not additive percentages
+Compute:
+logit(P) = logit(P0) + Σ log(LR_i)
+Example LRs (rough, conservative):
+
+Heavy menses: 3–5×; light menses: 0.6–0.8×
+
+Vegetarian: 1.5–2×; pescatarian (no shellfish): 1.1×; shellfish weekly: 0.6–0.7×
+
+Tea with meals daily: 1.3–1.6×; never: 1.0×
+
+Blood donation past 12 mo: 1.5–2×
+
+GI bleed/IBD/celiac: 3–6×
+
+Multivitamin with zinc: 0.5–0.7×
+
+High-phytate diet daily (unmitigated): 1.2–1.4×
+
+Interaction rules
+
+If MFP (meat/fish/poultry) is present at the same meal, down-weight phytate/tea penalties.
+
+Separate Fe and Zn supplements; if co-taken high-dose, apply a small zinc penalty (not a blanket one).
+
+Don’t stack multiple “diet type” penalties (e.g., pescatarian + vegetarian + low-red-meat) on the same case.
