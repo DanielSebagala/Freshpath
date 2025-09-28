@@ -1,0 +1,589 @@
+1) Token Taxonomy, Normalization & Overlap Control
+1.1 Canonical token schema
+
+Create a token registry that enforces exclusivity and synonyms.
+
+Schema (YAML/JSON)
+
+version: 1.3.0
+families:
+  menstruation:
+    mutually_exclusive: true
+    members:
+      - menses_flow_none
+      - menses_flow_light
+      - menses_flow_moderate
+      - menses_flow_heavy
+  diet_pattern:
+    mutually_exclusive: true
+    members:
+      - diet_type_omnivore
+      - diet_type_vegetarian_diet
+      - diet_type_vegan_diet
+  red_meat_intake:
+    mutually_exclusive: true
+    members:
+      - red_meat_frequency_never
+      - red_meat_frequency_rarely
+      - red_meat_frequency_weekly
+      - red_meat_frequency_daily
+aliases:
+  vegetarian: diet_type_vegetarian_diet
+  veg: diet_type_vegetarian_diet
+  vegan: diet_type_vegan_diet
+implied:
+  red_meat_frequency_never -> diet_type_vegetarian_diet
+  menses_flow_none -> biological_sex_female
+deprecations:
+  - diet_type_vegetarian   # use diet_type_vegetarian_diet
+
+
+Why: This gives you the truth table to (a) avoid double counting, (b) collapse synonymous inputs, (c) emit warnings on deprecated tokens.
+
+1.2 Normalizer hardening
+
+Augment norm_token with:
+
+Unicode NFKC normalization.
+
+Stopword removal for frequency labels (“per”, “/week” → bucket mapping).
+
+Registry-bound validation: reject unknown tokens unless flagged as experimental.
+
+Pseudocode
+
+def normalize_and_validate(raw: str, registry) -> str:
+    t = unicodedata.normalize("NFKC", raw.lower())
+    t = regex_cleanup(t)  # underscores, punctuation, collapsing
+    if t in registry.aliases: t = registry.aliases[t]
+    if t in registry.deprecations: raise DeprecationError(t)
+    if t not in registry.all_tokens and t not in registry.experimental:
+        raise UnknownTokenError(t)
+    return t
+
+1.3 Exclusivity enforcement
+
+When multiple tokens from a mutually-exclusive family appear, keep the highest information one (or last answer if UI semantics demand).
+
+def enforce_exclusivity(tokens, registry):
+    out = set(tokens)
+    for fam in registry.families.values():
+        hits = [t for t in out if t in fam.members]
+        if len(hits) > 1:
+            keep = select_max_info_token(hits)  # see §7.3 for "info" scoring
+            out.difference_update(hits)
+            out.add(keep)
+    return list(out)
+
+2) LR Provenance, Uncertainty & Shrinkage
+2.1 LR table with metadata
+
+Replace bare numbers with provenance + CI. Store per-nutrient.
+
+Table (parquet or SQL)
+
+key	nutrient	lr_pos	lr_neg	sens	spec	ci_low	ci_high	source_id	pop	reviewed_at	notes
+
+Source index
+
+| source_id | citation | year | design | n_pos | n_neg | setting | url |
+
+2.2 CI-aware shrinkage toward 1.0
+
+Shrink uncertain LRs toward neutrality.
+
+Derivation (log-LR shrinkage):
+
+Let 
+𝜃
+=
+log
+⁡
+(
+L
+R
+)
+θ=log(LR), with standard error 
+𝜎
+σ.
+
+Shrinkage weight 
+𝑤
+=
+𝜏
+2
+𝜏
+2
++
+𝜎
+2
+w=
+τ
+2
++σ
+2
+τ
+2
+	​
+
+ where 
+𝜏
+τ is a global prior SD (e.g., 0.35).
+
+Posterior 
+𝜃
+\*
+=
+𝑤
+𝜃
++
+(
+1
+−
+𝑤
+)
+⋅
+0
+⇒
+L
+R
+\*
+=
+𝑒
+𝜃
+\*
+θ
+\*
+=wθ+(1−w)⋅0⇒LR
+\*
+=e
+θ
+\*
+.
+
+Implementation
+
+def shrink_lr(lr, ci_low, ci_high, tau=0.35):
+    theta = math.log(lr)
+    # approximate sigma from CI (log-scale)
+    sigma = (math.log(ci_high) - math.log(ci_low)) / (2 * 1.96)
+    w = (tau**2) / (tau**2 + sigma**2)
+    theta_star = w * theta
+    return math.exp(theta_star)
+
+2.3 Versioning & diffs
+
+Semantic versions on each LR file (iron_lr@2.1.0.json).
+
+Store migration notes and automatic impact report on validation set: “Tokens affected, ΔECE, ΔAUC, % users with ≥5% probability change”.
+
+3) Correlated Features: Group Caps & Pairwise Interactions
+3.1 Group log-LR caps
+
+For correlated families (e.g., menstruation cluster: sex + menses + fatigue), cap sum of log-LR from that family.
+
+Config
+
+caps:
+  menstruation:
+    log_lr_cap: 2.0   # ~ LR cap ≈ e^2 ≈ 7.39
+  diet_iron_absorption:
+    log_lr_cap: 1.5
+
+
+Apply
+
+def apply_group_caps(contribs, registry, caps):
+    # contribs: list of (token, log_lr_contribution, family_id)
+    grouped = defaultdict(float)
+    for token, loglr, fam in contribs:
+        grouped[fam] += loglr
+    for fam, total in grouped.items():
+        cap = caps.get(fam, {}).get("log_lr_cap")
+        if cap is not None and total > cap:
+            excess = total - cap
+            # scale down family's members proportionally
+            fam_tokens = [c for c in contribs if c[2] == fam]
+            scale = (total - excess) / total
+            for i,(tok,llr,f) in enumerate(contribs):
+                if f == fam:
+                    contribs[i] = (tok, llr*scale, f)
+    return contribs
+
+3.2 Pairwise interaction terms (data-calibrated)
+
+Create interaction entries like diet_type_vegetarian_diet & exercise_level_daily_intense.
+
+Schema
+
+interactions:
+  - when: ["diet_type_vegetarian_diet", "exercise_level_daily_intense"]
+    log_lr: log(1.5)
+    source_id: intx_veg_exercise_2024
+    notes: "Increased iron loss with higher activity"
+
+
+Only add a small curated set with evidence; treat like standard LRs (subject to shrinkage if CI available).
+
+4) Case-Based Boosting: Bias & OOD Control
+4.1 Train/serve split and leakage guard
+
+Build TF-IDF on training cases only.
+
+On scoring, compute similarity to training-only matrix.
+
+4.2 Subgroup-aware scaling
+
+Compute boost factor per subgroup calibration; clamp tighter outside well-represented subgroups.
+
+def boost_factor(sim, subgroup_ok: bool):
+    base = 0.8 + 0.4 * sim      # 0.8–1.2
+    return min(max(base, 0.9), 1.1) if not subgroup_ok else base
+
+4.3 Vocabulary audit
+
+Drop tokens that are demographic proxies or “administrative” (e.g., zipcode) from TF-IDF; keep clinical.
+
+5) OOD & Low-Evidence Modes
+5.1 Coverage metrics
+
+LR-covered fraction = (# tokens with calibrated LR or interaction) / (# effective tokens after exclusivity).
+
+Unseen-family rate = # families with only experimental tokens / # families present.
+
+5.2 Triggers and behavior
+
+If LR-covered < 0.4 or unseen-family rate > 0.3 → enter low-evidence mode:
+
+Expand cap to [5%, 40%].
+
+Disable case-boosting (set to 1.0).
+
+Add UI banner: “Limited evidence—recommend confirmatory history/labs before action.”
+
+6) Priors: Contextual & Auditable
+6.1 Context hooks
+
+Expose a hook: get_prior(context: SiteRegionCareSetting, sex, age_bucket) -> prior.
+
+Defaults (e.g., 15% for menstruating females) remain.
+
+Allow site overrides with guardrails (e.g., 5–30% range) and audit logging.
+
+Schema
+
+priors:
+  default:
+    iron:
+      female_menstruating: 0.15
+      female_postmenopausal: 0.05
+      male: 0.025
+  overrides:
+    region: US_Northeast:
+      iron:
+        female_menstruating: 0.12
+
+6.2 Prior sanity checks
+
+Reject overrides that worsen ECE on local validation; record changes in a prior change log.
+
+7) Symptoms Stacking Attenuation
+7.1 Define “nonspecific” symptom list
+
+E.g., fatigue, cold hands/feet, hair loss (contextual). Mark each with yield score (expected LR range).
+
+Config
+
+nonspecific_symptoms:
+  - token: physical_discomforts_fatigue
+    max_loglr: log(1.2)
+  - token: physical_discomforts_cold_hands_and_feet
+    max_loglr: log(1.15)
+
+7.2 Attenuation rule
+
+If ≥ 3 nonspecific symptoms contribute > 40% of total log-LR, shrink their combined log-LR by 50% (toward 0).
+
+8) Suppression by Time & Dose (e.g., supplements, cessation)
+8.1 Time-windowed suppressions
+
+Replace fixed 0.2 multiplier with a duration-aware curve.
+
+def suppression_multiplier(kind, weeks_on, adherence=0.8):
+    # example piecewise for iron supplements
+    if weeks_on < 2: base = 0.8
+    elif weeks_on < 4: base = 0.6
+    elif weeks_on < 8: base = 0.4
+    else: base = 0.25
+    return 1 - adherence*(1 - base)
+
+
+Apply partial credit; if weeks unknown, use conservative mild suppression (e.g., 0.6).
+
+9) Calibration Layer (post-hoc)
+9.1 Train per-nutrient calibrators
+
+Fit isotonic regression (preferred) or Platt on validation folds.
+
+Store as a piecewise mapping from raw model probability → calibrated probability.
+
+Serving
+
+p_raw = bayes_probability(...)
+p_cal = isotonic_map[piece_index].apply(p_raw)
+
+9.2 Report calibration
+
+ECE, Brier, reliability curves.
+
+Subgroup ECE (age buckets, sex, diet pattern).
+
+10) Capping vs Decision Thresholds
+
+Keep screening cap for display (e.g., 60% or 40% in low-evidence mode).
+
+Decisions (recommend lab, dietary advice, urgent referral) must use calibrated probability and defined thresholds, not the cap.
+
+Action table
+
+actions:
+  iron:
+    recommend_labs: threshold: 0.20
+    urgent_workup:  threshold: 0.40
+    lifestyle_only: below: 0.10
+
+11) Explainability: Waterfall & Top Contributors
+11.1 Waterfall computation
+
+Track each additive component in log-odds, then convert to Δprobability.
+
+Data structure
+
+[
+  {"stage":"prior","logodds":-1.737,"p":0.15},
+  {"stage":"LR:menses_flow_heavy","logodds":+1.030,"p_delta":+0.18},
+  {"stage":"LR:gi_bleed_history_yes","logodds":+1.099,"p_delta":+0.14},
+  ...
+  {"stage":"boost","logodds":+0.049},
+  {"stage":"cap","p_screened":0.60,"p_raw":0.962}
+]
+
+
+Show top 3 risk and top 2 protective tokens with their shrunken LRs.
+
+12) Validation Protocol (ship-gate)
+12.1 Metrics (per nutrient)
+
+Discrimination: AUC, PR-AUC.
+
+Calibration: ECE ≤ 0.05 overall; subgroup ECE ≤ 0.07.
+
+Decision utility: Decision Curve Analysis at 10%, 20%, 30%.
+
+Robustness: Stress cases (extremes); sensitivity to priors ±5%.
+
+12.2 Holdout & cross-site checks
+
+K-fold CV within site + site-held-out evaluation for transportability.
+
+12.3 Drift monitors (production)
+
+Daily: prior overrides used, token coverage, low-evidence rate, capping rate, average calibrated prob by decile.
+
+Alerts: OOD rate > 20% (7-day rolling), token coverage < 40%, ECE drift > +0.02.
+
+13) Engineering: APIs, Storage, and Migrations
+13.1 Storage layout
+/calibration/
+  iron_isotonic_v1.pkl
+  zinc_isotonic_v1.pkl
+/lr/
+  iron_lr_v2.1.0.parquet
+  zinc_lr_v2.0.3.parquet
+/registry/
+  tokens_v1.3.0.yaml
+/interactions/
+  interactions_v0.4.yaml
+/caps/
+  group_caps_v0.2.yaml
+/priors/
+  priors_v0.6.yaml
+
+13.2 Scoring pipeline (ordered)
+
+Normalize inputs → tokens.
+
+Enforce exclusivity & implied tokens.
+
+Map tokens to families.
+
+Fetch LR records (+CI) → shrink LRs.
+
+Compute token log-LRs.
+
+Apply group caps.
+
+Add interaction log-LRs (also shrunk).
+
+Compute weighted/suppression with time functions.
+
+Check coverage → maybe low-evidence mode (clamp + disable boost).
+
+Add case-boost (if allowed).
+
+Combine log-odds → prob.
+
+Calibrate prob.
+
+Produce waterfall, contributors, action recommendations.
+
+Apply display cap (don’t use for decision thresholds).
+
+14) Unit, Property & Integration Tests
+14.1 Token tests
+
+Exclusivity: Input with menses_flow_light, menses_flow_heavy → keep only the selected one (rule defined).
+
+Alias: “veg” → diet_type_vegetarian_diet.
+
+Deprecation: using diet_type_vegetarian raises error.
+
+14.2 LR math tests
+
+CI-based shrinkage: wide CI → LR* closer to 1.0 than narrow CI case.
+
+Group cap: if menstruation family sum log-LR = 3.0, cap=2.0 → contributions scaled.
+
+14.3 OOD/coverage tests
+
+Coverage 0.3 → low-evidence mode triggers, cap [5%,40%], boost disabled.
+
+14.4 Calibration tests
+
+Monotonic isotonic mapping preserved.
+
+ECE improves vs uncalibrated on validation set.
+
+14.5 End-to-end scenarios
+
+“High-risk female archetype” produces higher calibrated prob than “low-risk male”, decisions consistent with thresholds.
+
+15) Analytics & Model Card
+15.1 Telemetry events
+
+scoring_started, tokens_normalized, lr_shrink_stats, group_cap_applied, coverage, low_evidence_flag, boost_used, calibrated_prob, actions_recommended, display_cap_applied.
+
+15.2 Model card (automatically generated)
+
+Data: N, sites, time windows.
+
+Performance: AUC/ECE overall + subgroups.
+
+Versions: LR, tokens, interactions, calibrator.
+
+Safety: caps, OOD logic, known limitations.
+
+Update diff: ΔECE, ΔAUC, % users with Δp≥5%.
+
+16) Concrete Code Skeleton (tying it together)
+class FreshPathScorer:
+    def __init__(self, cfg):
+        self.registry = load_registry(cfg.registry_path)
+        self.lr_table = load_lr(cfg.lr_path)             # with CI/provenance
+        self.interactions = load_interactions(cfg.intx_path)
+        self.caps = load_caps(cfg.caps_path)
+        self.calibrator = load_isotonic(cfg.calibration_path)
+        self.priors = load_priors(cfg.priors_path)
+        self.case_boost = load_tfidf_index(cfg.case_index)  # optional
+
+    def score(self, answers, context):
+        tokens = answers_to_tokens(answers)                  # includes age bucketing etc.
+        tokens = [normalize_and_validate(t, self.registry) for t in tokens]
+        tokens = enforce_exclusivity(tokens, self.registry)
+        tokens |= set(apply_implied(tokens, self.registry))  # union
+
+        # LRs
+        lr_contribs = []
+        for t in tokens:
+            rec = self.lr_table.get(t)
+            if rec:
+                lr_star = shrink_lr(rec.lr_pos, rec.ci_low, rec.ci_high)
+                lr_contribs.append((t, math.log(lr_star), family_of(t)))
+
+        # Interactions
+        intx_contribs = []
+        for rule in self.interactions:
+            if all(w in tokens for w in rule.when):
+                intx_contribs.append(("&".join(rule.when), rule.log_lr, "interaction"))
+
+        contribs = lr_contribs + intx_contribs
+        contribs = apply_group_caps(contribs, self.registry, self.caps)
+
+        # Weighted, suppression, cross/amp (after dedup)
+        weight_log = compute_weights(tokens)                 # excludes LR tokens
+        suppress_log = compute_suppressions(tokens, answers) # time-aware
+        cross_log = compute_cross(tokens)                    # curated with provenance
+        amp_log = compute_amplifiers(tokens)                 # curated with provenance
+
+        # Coverage & OOD
+        coverage = compute_coverage(tokens, self.lr_table, self.registry)
+        low_evidence = coverage < 0.4 or unseen_family_rate(tokens) > 0.3
+
+        # Prior
+        prior = self.priors.get(context, sex_age_key(answers))
+        prior_odds = prior / (1-prior)
+
+        log_odds = math.log(prior_odds) \
+                 + sum(l for _,l,_ in contribs) \
+                 + weight_log + suppress_log + cross_log + amp_log
+
+        # Case boost
+        boost = 1.0
+        if not low_evidence and self.case_boost:
+            sim = self.case_boost.similarity(tokens)
+            boost = boost_factor(sim, subgroup_ok=self.case_boost.subgroup_ok(tokens))
+            log_odds += math.log(boost)
+
+        p_raw = odds_to_prob(math.exp(log_odds))
+        p_cal = self.calibrator.apply(p_raw)  # calibrated prob for decisions
+
+        # Decisions (not capping!)
+        actions = recommend_actions(p_cal, cfg.action_thresholds)
+
+        # Display cap
+        cap_min, cap_max = (0.01, 0.60) if not low_evidence else (0.05, 0.40)
+        p_screen = min(max(p_cal, cap_min), cap_max)
+
+        return build_waterfall_and_output(
+            prior, contribs, weight_log, suppress_log, cross_log, amp_log,
+            boost, coverage, low_evidence, p_raw, p_cal, p_screen, actions
+        )
+
+17) Rollout Plan (risk-controlled)
+
+Shadow mode (2 weeks): compute new outputs alongside old, no user impact; log deltas and actions that would have changed.
+
+Calibration gate: must meet or beat ECE/AUC on holdout; review subgroup plots.
+
+Phased enable: 10% traffic → 50% → 100%, with live drift monitors and on-call.
+
+Post-release audit: 30-day report with real-world decision rates, lab uptake, and safety events.
+
+TL;DR Implementation Priorities (do these first)
+
+CI-aware LR shrinkage + provenance/versioning
+
+Token families with exclusivity + group log-LR caps
+
+Coverage/OOD detection with low-evidence mode
+
+Time-aware suppression curves
+
+Post-hoc isotonic calibration + thresholded recommendations
+
+Waterfall explainability with top contributors & rationale
+
+You’ll end up with a safer, more transportable, and auditable screening engine that holds calibration in the real world and resists spurious stacking.
+
+Thinking
+ChatGPT can make mistakes. Check important info.
