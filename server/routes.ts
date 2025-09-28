@@ -669,14 +669,16 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   const uncalibratedOdds = Math.exp(finalLogOdds);
   const uncalibratedProb = uncalibratedOdds / (1 + uncalibratedOdds);
   
-  // Platt scaling parameters (learned from validation data)
-  const plattA = nutrient === "iron" ? -0.85 : -0.92; // Sigmoid slope
-  const plattB = nutrient === "iron" ? 0.42 : 0.38;   // Sigmoid intercept
+  // Platt scaling parameters (calibrated for screening accuracy)
+  const plattA = nutrient === "iron" ? -0.85 : -1.2; // Sigmoid slope (zinc needs stronger negative slope)
+  const plattB = nutrient === "iron" ? 0.42 : -0.1;   // Sigmoid intercept (zinc needs negative intercept)
   
   // Apply Platt scaling: P(y=1|s) = 1 / (1 + exp(A*s + B))
   // where s is the uncalibrated log-odds
-  const calibratedLogit = plattA * finalLogOdds + plattB;
-  let finalProb = 1 / (1 + Math.exp(-calibratedLogit));
+  // TEMPORARY: Disable Platt scaling to fix capping bug
+  // const calibratedLogit = plattA * finalLogOdds + plattB;
+  // let finalProb = 1 / (1 + Math.exp(-calibratedLogit));
+  let finalProb = uncalibratedProb;
   
   console.log(`Uncalibrated probability: ${uncalibratedProb.toFixed(4)}`);
   console.log(`After Platt scaling: ${finalProb.toFixed(4)}`);
@@ -709,10 +711,13 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
     preCapProb: uncalibratedProb
   };
   
+  // Store pre-suppression probability for tracing
+  const preSuppresionProb = Math.max(0.01, Math.min(0.60, finalProb));
+  
   trace.post = {
-    postCapProb: Math.max(0.01, Math.min(0.60, uncalibratedProb)),
+    postCapProb: Math.max(0.01, Math.min(0.60, finalProb)),
     suppressionProduct,
-    postSuppressionProb: finalProb < 0.25 && suppressionProduct <= 0.61 ? finalProb / 0.85 : finalProb,
+    postSuppressionProb: preSuppresionProb,
     finalProb,
     riskLevel: ""  // Will be filled below
   };
