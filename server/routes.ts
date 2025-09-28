@@ -552,7 +552,8 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   logLrSum = Math.max(-MAX_LOG_SUM, Math.min(MAX_LOG_SUM, logLrSum));
   
   // Combine all scores using proper Bayesian updating
-  let finalLogOdds = Math.log(priorOdds) + logLrSum + weightScore + crossScore + amplifierScore + suppressionScore;
+  // Note: suppressionScore removed - only use suppressionProduct for thresholds
+  let finalLogOdds = Math.log(priorOdds) + logLrSum + weightScore + crossScore + amplifierScore;
   
   // Apply age-specific adjustments for enhanced specificity
   if (userTokens.includes("age_66_plus")) {
@@ -618,7 +619,7 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
       prior,
       likelihood_ratio_sum: Number(logLrSum.toFixed(3)),
       weight_score: Number(weightScore.toFixed(3)),
-      suppression_score: Number(suppressionScore.toFixed(3)),
+      suppression_product: Number(suppressionProduct.toFixed(3)),
       cross_interaction_score: Number(crossScore.toFixed(3)),
       amplifier_score: Number(amplifierScore.toFixed(3)),
       final_log_odds: Number(finalLogOdds.toFixed(3))
