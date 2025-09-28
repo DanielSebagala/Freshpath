@@ -197,6 +197,8 @@ function convertAnswersToTokens(answers: any): string[] {
   // Phytate consumption with negative evidence
   if (answers.phytate_rich_diet === "Daily") {
     tokens.push("phytate_rich_diet_daily");
+  } else if (answers.phytate_rich_diet === "Several days per week") {
+    tokens.push("phytate_rich_diet_several_days_per_week");
   } else if (answers.phytate_rich_diet === "Never") {
     tokens.push("phytate_rich_diet_false");
   }
