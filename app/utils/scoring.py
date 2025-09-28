@@ -33,9 +33,15 @@ def score_single_nutrient(
     Returns: {"deficiency_probability": float, "details": {...}}
     """
     
+    # Debug logging for Emma's case
+    print(f"\n=== DEBUG SCORING {nutrient} ===")
+    print(f"User tokens: {user_tokens}")
+    print(f"User demo: {user_demo}")
+    
     # Get basic prevalence prior
     prior = get_prevalence_prior(nutrient, user_demo)
     prior_odds = prior / (1.0 - prior)
+    print(f"Prior: {prior}, Prior odds: {prior_odds}")
     
     # Get LR map for this nutrient
     lr_map = context.get("lr_maps", {}).get(nutrient, {})
@@ -52,6 +58,8 @@ def score_single_nutrient(
     # Apply basic likelihood computation
     lr_result = apply_likelihoods(user_tokens, lr_map)
     log_lr_sum = lr_result.get("log_lr_sum", 0.0)
+    print(f"LR result: {lr_result}")
+    print(f"Log LR sum: {log_lr_sum}")
     
     # Initialize scores
     weight_score = 0.0
@@ -85,6 +93,8 @@ def score_single_nutrient(
         
         # Combine scores with the LR result
         log_lr_sum += weight_score + cross_score + amp_score + supp_score
+        print(f"Additional scores - Weight: {weight_score}, Cross: {cross_score}, Amp: {amp_score}, Supp: {supp_score}")
+        print(f"Total log LR sum after all adjustments: {log_lr_sum}")
     
     # Apply case-based boosting if available
     case_matrix = context.get("case_mats", {}).get(nutrient)
@@ -110,8 +120,13 @@ def score_single_nutrient(
     final_odds = math.exp(final_log_odds)
     final_prob = final_odds / (1.0 + final_odds)
     
+    print(f"Final calculation - Boost: {boost_factor}, Final log odds: {final_log_odds}")
+    print(f"Final probability before capping: {final_prob}")
+    
     # Cap at screening-appropriate bounds (1-60% for screening, reserve >80% for diagnostic)
     final_prob = max(0.01, min(0.60, final_prob))
+    print(f"Final probability after capping: {final_prob}")
+    print("=== END DEBUG ===\n")
     
     return {
         "deficiency_probability": final_prob,

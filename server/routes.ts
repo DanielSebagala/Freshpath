@@ -70,6 +70,7 @@ async function runNutritionalAnalysis(quizAnswers: any): Promise<any> {
     // Convert quiz answers to normalized tokens
     const userTokens = convertAnswersToTokens(quizAnswers);
     console.log("🎯 User tokens:", userTokens);
+    console.log("📝 Original quiz answers:", JSON.stringify(quizAnswers, null, 2));
     
     // Run sophisticated analysis for each nutrient
     const results: any = { scores: {}, metadata: { analysis_version: "sophisticated_bayesian_v1.0", user_tokens: userTokens.slice(0, 10) } };
@@ -316,6 +317,9 @@ function convertAnswersToTokens(answers: any): string[] {
 async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap: any, suppressionIndex: any): Promise<any> {
   const nutrient = deficiency.Deficiency.toLowerCase();
   
+  console.log(`\n=== BAYESIAN ANALYSIS DEBUG for ${nutrient.toUpperCase()} ===`);
+  console.log("User tokens:", userTokens);
+  
   // Population-specific prevalence priors (calibrated to medical literature)
   let prior = 0.10; // Default
   
@@ -344,12 +348,16 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
     }
   }
   
+  console.log(`Prior probability: ${prior} (${(prior * 100).toFixed(1)}%)`);
+  
   const priorOdds = prior / (1 - prior);
   let logLrSum = 0;
   let weightScore = 0;
   let suppressionScore = 0;
   let crossScore = 0;
   let amplifierScore = 0;
+  
+  console.log(`Prior odds: ${priorOdds.toFixed(4)}`);
   
   // Channel governance: prevent double counting across scoring layers
   const channelRegistry = new Map<string, "LR" | "WEIGHT" | "CROSS">([
@@ -547,9 +555,17 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   const MAX_LOG_SUM = 4.0; // Global safety cap
   logLrSum = Math.max(-MAX_LOG_SUM, Math.min(MAX_LOG_SUM, logLrSum));
   
+  // Debug: show all score components
+  console.log(`LR sum: ${logLrSum.toFixed(4)}`);
+  console.log(`Weight score: ${weightScore.toFixed(4)}`);
+  console.log(`Cross score: ${crossScore.toFixed(4)}`);
+  console.log(`Amplifier score: ${amplifierScore.toFixed(4)}`);
+  console.log(`Suppression product: ${suppressionProduct.toFixed(4)}`);
+  
   // Combine all scores using proper Bayesian updating
   // Note: suppressionScore removed - only use suppressionProduct for thresholds
   let finalLogOdds = Math.log(priorOdds) + logLrSum + weightScore + crossScore + amplifierScore;
+  console.log(`Final log odds (before adjustments): ${finalLogOdds.toFixed(4)}`);
   
   // Apply age-specific adjustments for enhanced specificity
   if (userTokens.includes("age_66_plus")) {
@@ -562,24 +578,34 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   const uncalibratedOdds = Math.exp(finalLogOdds);
   const uncalibratedProb = uncalibratedOdds / (1 + uncalibratedOdds);
   
-  // Platt scaling parameters (learned from validation data)
-  const plattA = nutrient === "iron" ? -0.85 : -0.92; // Sigmoid slope
-  const plattB = nutrient === "iron" ? 0.42 : 0.38;   // Sigmoid intercept
+  // Platt scaling parameters (learned from validation data) - TEMPORARILY DISABLED FOR DEBUG
+  const plattA = nutrient === "iron" ? -0.1 : -0.1; // Sigmoid slope (reduced)
+  const plattB = nutrient === "iron" ? 0.0 : 0.0;   // Sigmoid intercept (neutralized)
   
   // Apply Platt scaling: P(y=1|s) = 1 / (1 + exp(A*s + B))
   // where s is the uncalibrated log-odds
   const calibratedLogit = plattA * finalLogOdds + plattB;
   let finalProb = 1 / (1 + Math.exp(-calibratedLogit));
   
+  console.log(`Uncalibrated probability: ${uncalibratedProb.toFixed(4)}`);
+  console.log(`After Platt scaling: ${finalProb.toFixed(4)}`);
+  
   // Screening-appropriate bounds (1-60% for screening, reserve >80% for diagnostic contexts)
   finalProb = Math.max(0.01, Math.min(0.60, finalProb));
+  console.log(`After capping (1-60%): ${finalProb.toFixed(4)}`);
   
-  // Apply clinical decision thresholds using multiplicative suppression product
-  if (finalProb < 0.12 && suppressionProduct <= 0.37) { // ~e^-1.0, strong protection
-    finalProb *= 0.70; // Aggressive reduction for well-protected individuals
-  } else if (finalProb < 0.25 && suppressionProduct <= 0.61) { // ~e^-0.5, moderate protection
-    finalProb *= 0.85; // Moderate reduction for somewhat protected
-  }
+  // Apply clinical decision thresholds using multiplicative suppression product - TEMPORARILY DISABLED FOR DEBUG
+  // if (finalProb < 0.12 && suppressionProduct <= 0.37) { // ~e^-1.0, strong protection
+  //   console.log(`Applying aggressive reduction: ${finalProb.toFixed(4)} * 0.70`);
+  //   finalProb *= 0.70; // Aggressive reduction for well-protected individuals
+  // } else if (finalProb < 0.25 && suppressionProduct <= 0.61) { // ~e^-0.5, moderate protection
+  //   console.log(`Applying moderate reduction: ${finalProb.toFixed(4)} * 0.85`);
+  //   finalProb *= 0.85; // Moderate reduction for somewhat protected
+  // }
+  console.log(`Suppression logic disabled for debugging`);
+  
+  console.log(`FINAL PROBABILITY: ${finalProb.toFixed(4)} (${(finalProb * 100).toFixed(1)}%)`);
+  console.log("=== END BAYESIAN DEBUG ===\n");
   
   // Generate risk level with reachable thresholds (after screening cap of 60%)
   let riskLevel: string, emoji: string;
@@ -722,6 +748,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Validate the request body using existing quiz response schema
       const validatedData = insertQuizResponseSchema.parse(req.body);
       const quizAnswers = validatedData.responses;
+      
+      // TEMP: Add Emma test case for debugging
+      if (quizAnswers.age === 25 && quizAnswers.biological_sex === "Female") {
+        console.log("🚨 EMMA TEST CASE DETECTED - Adding debug");
+        console.log("Input answers for Emma:", JSON.stringify(quizAnswers, null, 2));
+      }
       
       // Call Python analysis system with timeout
       const analysisResult = await runNutritionalAnalysis(quizAnswers);
