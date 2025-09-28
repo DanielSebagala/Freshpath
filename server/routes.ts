@@ -388,8 +388,8 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
     const logLR = Math.log(value);
     
     // Guardrail: Cap absolute LR contributions to prevent impossible proofs
-    const maxLogLR = 1.5; // ~4.5x maximum effect
-    return Math.max(-maxLogLR, Math.min(maxLogLR, logLR));
+    const MAX_LOG_LR = 1.2; // ~3.3x maximum effect per feature
+    return Math.max(-MAX_LOG_LR, Math.min(MAX_LOG_LR, logLR));
   }
   
   // Categorical LR application for mutually exclusive features
@@ -546,6 +546,10 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
     crossScore *= scaleFactor;
     amplifierScore *= scaleFactor;
   }
+  
+  // Apply global cap to prevent math explosion
+  const MAX_LOG_SUM = 4.0; // Global safety cap
+  logLrSum = Math.max(-MAX_LOG_SUM, Math.min(MAX_LOG_SUM, logLrSum));
   
   // Combine all scores using proper Bayesian updating
   let finalLogOdds = Math.log(priorOdds) + logLrSum + weightScore + crossScore + amplifierScore + suppressionScore;
