@@ -392,7 +392,7 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
     const logLR = Math.log(value);
     
     // Guardrail: Cap absolute LR contributions to prevent impossible proofs
-    const MAX_LOG_LR = 1.2; // ~3.3x maximum effect per feature
+    const MAX_LOG_LR = 1.1; // ~3x maximum effect per feature
     return Math.max(-MAX_LOG_LR, Math.min(MAX_LOG_LR, logLR));
   }
   
@@ -551,8 +551,8 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
     amplifierScore *= scaleFactor;
   }
   
-  // Apply global cap to prevent math explosion
-  const MAX_LOG_SUM = 4.0; // Global safety cap
+  // Apply global cap to prevent math explosion and drift to 50%+ for average profiles
+  const MAX_LOG_SUM = 2.5; // Tighter global cap to prevent average cases drifting high
   logLrSum = Math.max(-MAX_LOG_SUM, Math.min(MAX_LOG_SUM, logLrSum));
   
   // Debug: show all score components
