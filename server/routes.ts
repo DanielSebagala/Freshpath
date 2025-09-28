@@ -691,7 +691,11 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   console.log(`Uncalibrated probability: ${uncalibratedProb.toFixed(4)}`);
   console.log(`After Platt scaling: ${finalProb.toFixed(4)}`);
   
-  // Apply clinical decision thresholds using multiplicative suppression product BEFORE capping
+  // Screening-appropriate bounds (1-60% for screening, reserve >80% for diagnostic contexts) - APPLY FIRST
+  finalProb = Math.max(0.01, Math.min(0.60, finalProb));
+  console.log(`After capping (1-60%): ${finalProb.toFixed(4)}`);
+  
+  // Apply clinical decision thresholds using multiplicative suppression product AFTER capping
   if (finalProb < 0.12 && suppressionProduct <= 0.37) { // ~e^-1.0, strong protection
     console.log(`Applying aggressive reduction: ${finalProb.toFixed(4)} * 0.70`);
     finalProb *= 0.70; // Aggressive reduction for well-protected individuals
@@ -700,10 +704,6 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
     finalProb *= 0.85; // Moderate reduction for somewhat protected
   }
   console.log(`After suppression: ${finalProb.toFixed(4)}`);
-  
-  // Screening-appropriate bounds (1-60% for screening, reserve >80% for diagnostic contexts)
-  finalProb = Math.max(0.01, Math.min(0.60, finalProb));
-  console.log(`After capping (1-60%): ${finalProb.toFixed(4)}`);
   
   console.log(`FINAL PROBABILITY: ${finalProb.toFixed(4)} (${(finalProb * 100).toFixed(1)}%)`);
   console.log("=== END BAYESIAN DEBUG ===\n");

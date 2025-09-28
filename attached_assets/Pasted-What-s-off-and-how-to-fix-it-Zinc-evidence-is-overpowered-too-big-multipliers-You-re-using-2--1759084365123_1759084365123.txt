@@ -1,0 +1,118 @@
+What’s off (and how to fix it)
+
+Zinc evidence is overpowered (too-big multipliers).
+
+You’re using 2× for “daily phytate” and 2× each for “hair loss” and “slow wound healing.” That’s diagnostic-level force for nonspecific findings.
+Fix: cap non-diagnostic Zn cues:
+
+phytate_daily: 1.3–1.4× (not 2×)
+
+hair_loss: 1.2–1.3×
+
+slow_wound_healing: 1.2–1.3×
+
+exercise_daily_endurance: 1.1–1.2×
+
+low_income_grain_heavy (if kept): ≤1.1× or drop; prefer diet proxies (actual foods) over economics.
+
+Check that zinc is not “inheriting” iron LRs or symptom weights.
+In your Sarah trace, zinc incorrectly pulled in menses_flow_normal and tea_with_meals_weekly (not in zinc_lr.json). If that bug still lingers, zinc will blow up.
+Fix: per-nutrient lrMap, fresh accumulators per nutrient, and a test that iron.logLrSum ≠ zinc.logLrSum for the same profile.
+
+Don’t double-count symptoms or supplements across channels.
+If a feature is in LR, don’t also put it in Weighted or Suppression for the same nutrient.
+Fix: extend your channel registry to include "SUPPRESS" and enforce one channel per token (LR or Weight or Suppress).
+
+Order of operations: you wrote “suppression before capping.”
+That lets protective factors be muted by the later cap.
+Fix (screening mode):
+
+posterior → 2) cap to [1–60%] → 3) suppression gates (based on suppressionProduct) → 4) calibration → 5) label.
+
+Avoid hidden priors via “vegetarian” for zinc.
+Keep Zn prior at ~3%; model vegetarianism via LRs + phytate tokens. (It looks like you’re doing this now—good—just keep it.)
+
+Sanity-checked targets for this profile (Maria, 28, vegetarian, heavy 7+, donation, phytate daily, daily intense exercise, no supplements, many ID symptoms)
+Iron (should hit cap)
+
+Prior (♀ 18–35): 0.18
+
+Big drivers: heavy flow (LR~3–5), 7+ days (LR~2–3), recent donation (LR~1.8–2.5), vegetarian/no red meat (LR~1.8–2.5), daily intense exercise (LR~1.2–1.4), multiple ID symptoms (small bumps each)
+
+Realistic posterior (uncalibrated) will easily exceed 0.8–0.9 → screening cap at 0.60 = High.
+Your 60% for iron is appropriate (the cap is doing its job).
+
+Zinc (should be high, but not forced to 60%)
+
+Prior 0.03
+
+Drivers: vegetarian (LR ~1.5–2.0) + phytate daily (1.3–1.4) + no supplements (LR ~1.3–1.5) + hair loss (1.2–1.3) + slow wound healing (1.2–1.3) + daily endurance (1.1–1.2)
+
+Multiply those on prior odds, you land in the ~20–35% band (not 60%) unless there are additional strong absorptive pathologies (IBD/celiac/PPIs/diarrhea), which she does not have.
+Target: Zn ≈ 0.25–0.35 (Moderate).
+
+Concrete patches (copyable)
+
+Zinc LR table (example conservative values)
+
+{
+  "diet_vegetarian": { "lr_pos": 1.8, "lr_neg": 0.8 },
+  "phytate_daily": { "lr_pos": 1.35, "lr_neg": 0.9 },
+  "supplement_zinc_absent": { "lr_pos": 1.4, "lr_neg": 0.85 },
+  "exercise_daily_endurance": { "lr_pos": 1.15, "lr_neg": 0.95 },
+  "symptom_hair_loss": { "lr_pos": 1.25, "lr_neg": 0.95 },
+  "symptom_slow_wound": { "lr_pos": 1.25, "lr_neg": 0.95 }
+}
+
+
+Channel registry (ensure one path only)
+
+const registry = new Map<string,"LR"|"WEIGHT"|"SUPPRESS">([
+  // Iron LRs
+  ["menses_flow_heavy","LR"],["menses_flow_normal","LR"],["menses_flow_light","LR"],
+  ["donation_12mo_yes","LR"],["diet_vegetarian","LR"],["exercise_daily_endurance","LR"],
+
+  // Zinc LRs (separate set)
+  ["diet_vegetarian","LR"],["phytate_daily","LR"],["supplement_zinc_absent","LR"],
+  ["exercise_daily_endurance","LR"],["symptom_hair_loss","LR"],["symptom_slow_wound","LR"],
+
+  // Symptoms as WEIGHT (if you prefer): then remove them from LR entirely
+  // ["symptom_fatigue","WEIGHT"], etc.
+
+  // Supplements: pick one channel only
+  ["supplement_multivitamin","SUPPRESS"]
+]);
+
+
+Screening order
+
+// 1) posterior
+let p = posterior;
+
+// 2) screening cap
+p = Math.max(0.01, Math.min(0.60, p));
+
+// 3) suppression gates (based on suppressionProduct)
+if (p < 0.12 && suppressionProduct <= 0.37) p *= 0.70;
+else if (p < 0.25 && suppressionProduct <= 0.61) p *= 0.85;
+
+// 4) calibration (Platt/isotonic)
+if (calibration) p = platt(p, A, B);
+
+// 5) label
+const level = p>=0.45?"High":p>=0.30?"Moderate":p>=0.15?"Low-Moderate":"Low";
+
+
+Monotonic test to lock this in
+
+Increase phytate from weekly→daily should not exceed +0.05 absolute Zn probability alone.
+
+Add supplement_zinc_present should decrease Zn probability by ≥0.05 absolute for this profile.
+
+Bottom line for Maria (what you should show the user)
+
+Iron: High (capped at 60%) — multiple major drivers stacked (heavy + 7+ days + donation + vegetarian + daily training + classic ID symptoms). Lab testing warranted.
+
+Zinc: Moderate (~25–35%), not necessarily at cap. High phytate vegetarian diet + no supplementation + compatible symptoms + daily training push risk up, but not to screening max without GI/acid-suppression factors.
+
+If you implement the caps and channel fixes above, your engine will land in these bands and stay clinically believable.

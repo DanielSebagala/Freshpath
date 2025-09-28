@@ -1,6 +1,6 @@
 {
   "diet_type_vegetarian_diet": {
-    "lr_pos": 2.2,
+    "lr_pos": 1.8,
     "lr_neg": 0.6,
     "sensitivity": 0.48,
     "specificity": 0.78
@@ -108,7 +108,7 @@
     "specificity": 0.75
   },
   "phytate_rich_diet_daily": {
-    "lr_pos": 1.4,
+    "lr_pos": 1.35,
     "lr_neg": 0.7,
     "sensitivity": 0.52,
     "specificity": 0.78
@@ -132,13 +132,13 @@
     "specificity": 0.68
   },
   "physical_discomforts_slow_wound_healing": {
-    "lr_pos": 2.0,
+    "lr_pos": 1.25,
     "lr_neg": 0.6,
     "sensitivity": 0.35,
     "specificity": 0.85
   },
   "physical_discomforts_hair_loss": {
-    "lr_pos": 2.0,
+    "lr_pos": 1.25,
     "lr_neg": 0.6,
     "sensitivity": 0.32,
     "specificity": 0.82
@@ -276,7 +276,7 @@
     "specificity": 0.75
   },
   "exercise_level_daily_intense": {
-    "lr_pos": 1.2,
+    "lr_pos": 1.15,
     "lr_neg": 0.9,
     "sensitivity": 0.25,
     "specificity": 0.68
