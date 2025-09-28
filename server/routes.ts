@@ -96,14 +96,37 @@ function convertAnswersToTokens(answers: any): string[] {
     tokens.push(`physical_discomforts_${normalize(symptom)}`);
   }
   
-  // Iron-specific factors
-  if (answers.menses_flow === "Heavy") tokens.push("menses_flow_heavy");
-  if (answers.menses_duration_days === "7+" || answers.menses_duration_days === "7 or more") tokens.push("menses_duration_days_7plus");
+  // Iron-specific factors with negative evidence
+  if (answers.menses_flow === "Heavy") {
+    tokens.push("menses_flow_heavy");
+  } else if (answers.menses_flow === "Normal") {
+    tokens.push("menses_flow_normal");
+  } else if (answers.menses_flow === "Light") {
+    tokens.push("menses_flow_light");
+  }
+  
+  if (answers.menses_duration_days === "7+" || answers.menses_duration_days === "7 or more") {
+    tokens.push("menses_duration_days_7plus");
+  } else if (answers.menses_duration_days === "4–6") {
+    tokens.push("menses_duration_days_4_6");
+  } else if (answers.menses_duration_days === "1–3") {
+    tokens.push("menses_duration_days_1_3");
+  }
+  
   if (answers.pregnancy_status === "Current" || answers.pregnancy_status === "Yes") tokens.push("pregnancy_status_current");
   if (answers.postpartum_12mo === "Yes") tokens.push("postpartum_12mo_yes");
   if (answers.blood_donation_12mo === "Yes") tokens.push("blood_donation_12mo_yes");
   if (answers.gi_bleed_history === "Yes") tokens.push("gi_bleed_history_yes");
-  if (answers.tea_with_meals === "Daily") tokens.push("tea_with_meals_daily");
+  
+  // Tea with meals (with negative evidence)
+  if (answers.tea_with_meals === "Daily") {
+    tokens.push("tea_with_meals_daily");
+  } else if (answers.tea_with_meals === "Weekly") {
+    tokens.push("tea_with_meals_weekly");
+  } else if (answers.tea_with_meals === "Never") {
+    tokens.push("tea_with_meals_never");
+  }
+  
   if (answers.ppi_use === "Yes") tokens.push("ppi_use_yes");
   if (answers.celiac_or_ibd === "Yes") tokens.push("celiac_or_ibd_yes");
   
@@ -119,12 +142,34 @@ function convertAnswersToTokens(answers: any): string[] {
   if (answers.chronic_diarrhea === "Yes") tokens.push("chronic_diarrhea_yes");
   if (answers.alcohol_use === "Heavy") tokens.push("alcohol_use_heavy");
   if (answers.lactation === "Current" || answers.lactation === "Yes") tokens.push("lactation_current");
-  if (answers.phytate_rich_diet === "Daily") tokens.push("phytate_rich_diet_daily");
   
-  // Supplements
+  // Phytate consumption with negative evidence
+  if (answers.phytate_rich_diet === "Daily") {
+    tokens.push("phytate_rich_diet_daily");
+  } else if (answers.phytate_rich_diet === "Never") {
+    tokens.push("phytate_rich_diet_false");
+  }
+  
+  // Supplements with negative evidence
   const supplements = answers.supplement_use || [];
-  for (const supplement of supplements) {
-    tokens.push(`supplement_${normalize(supplement)}`);
+  
+  if (supplements.length === 0 || supplements.includes("None")) {
+    tokens.push("supplement_none");
+  } else {
+    for (const supplement of supplements) {
+      tokens.push(`supplement_${normalize(supplement)}`);
+    }
+  }
+  
+  // Explicit negative evidence tokens for key protective factors
+  if (!supplements.some((s: string) => s.includes("Iron"))) {
+    tokens.push("supplement_iron_false");
+  }
+  if (!supplements.some((s: string) => s.includes("Zinc"))) {
+    tokens.push("supplement_zinc_false");
+  }
+  if (!supplements.some((s: string) => s.includes("Multivitamin"))) {
+    tokens.push("supplement_multivitamin_false");
   }
   
   // ===== INTENSE LOGIC: Sophisticated Pattern Detection =====
@@ -275,34 +320,63 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   let crossScore = 0;
   let amplifierScore = 0;
   
-  // Apply weighted conditions (avoiding double counting with LR map)
-  const weightedConditions = deficiency["Weighted Conditions"] || {};
-  const matchedConditions: string[] = [];
-  
-  // Define tokens that are handled in LR layer to avoid double counting
-  const lrHandledTokens = new Set([
-    "menses_flow_heavy", "menses_flow_normal", "menses_flow_light",
-    "tea_with_meals_daily", "tea_with_meals_weekly", 
-    "red_meat_frequency_never", "red_meat_frequency_rarely", "red_meat_frequency_weekly", 
-    "red_meat_frequency_several_times_per_week", "red_meat_frequency_daily",
-    "oyster_consumption_never", "oyster_consumption_weekly", "oyster_consumption_daily",
-    "diet_type_vegetarian_diet", "diet_type_vegan_diet", "diet_type_pescatarian"
+  // Channel governance: prevent double counting across scoring layers
+  const channelRegistry = new Map<string, "LR" | "WEIGHT" | "CROSS">([
+    // LR-governed features (validated clinical signals)
+    ["menses_flow_heavy", "LR"], ["menses_flow_normal", "LR"], ["menses_flow_light", "LR"],
+    ["tea_with_meals_daily", "LR"], ["tea_with_meals_weekly", "LR"], ["tea_with_meals_never", "LR"],
+    ["red_meat_frequency_never", "LR"], ["red_meat_frequency_rarely", "LR"], 
+    ["red_meat_frequency_weekly", "LR"], ["red_meat_frequency_several_times_per_week", "LR"], 
+    ["red_meat_frequency_daily", "LR"],
+    ["oyster_consumption_never", "LR"], ["oyster_consumption_weekly", "LR"], ["oyster_consumption_daily", "LR"],
+    ["diet_type_vegetarian_diet", "LR"], ["diet_type_vegan_diet", "LR"], ["diet_type_pescatarian", "LR"],
+    
+    // Weight-governed features (heuristic/non-validated patterns)
+    ["physical_discomforts_fatigue", "WEIGHT"], ["physical_discomforts_hair_loss", "WEIGHT"],
+    ["exercise_level_daily_intense", "WEIGHT"], ["biological_sex_female", "WEIGHT"],
+    ["pregnancy_status_current", "WEIGHT"], ["ppi_use_yes", "WEIGHT"],
+    
+    // Cross-governed features (true interactions only)
+    ["diet_pattern_asian_high_soy", "CROSS"], ["diet_pattern_indian_high_legume_grain", "CROSS"]
   ]);
   
-  for (const [condition, weight] of Object.entries(weightedConditions)) {
-    if (userTokens.includes(condition) && !lrHandledTokens.has(condition)) {
-      weightScore += Math.log(Number(weight));
-      matchedConditions.push(condition);
-    }
+  function canScore(token: string, channel: "LR" | "WEIGHT" | "CROSS"): boolean {
+    const assignedChannel = channelRegistry.get(token);
+    return !assignedChannel || assignedChannel === channel;
   }
   
-  // Apply likelihood ratios with both positive and negative evidence
-  // Helper function for LR+/LR- application
+  // Enhanced LR application with guardrails and categorical handling
   function applyLR(tokenBase: string, present: boolean): number {
     const lr = lrMap[tokenBase];
     if (!lr) return 0;
     const value = present ? (lr.lr_pos ?? 1.0) : (lr.lr_neg ?? 1.0);
-    return Math.log(value);
+    const logLR = Math.log(value);
+    
+    // Guardrail: Cap absolute LR contributions to prevent impossible proofs
+    const maxLogLR = 1.5; // ~4.5x maximum effect
+    return Math.max(-maxLogLR, Math.min(maxLogLR, logLR));
+  }
+  
+  // Categorical LR application for mutually exclusive features
+  function applyCategoricalLR(field: string, chosen: string, states: string[]): number {
+    let totalLR = 0;
+    states.forEach(state => {
+      const tokenBase = `${field}_${state}`;
+      const present = (state === chosen);
+      totalLR += applyLR(tokenBase, present);
+    });
+    return totalLR;
+  }
+  
+  // Apply weighted conditions with channel governance
+  const weightedConditions = deficiency["Weighted Conditions"] || {};
+  const matchedConditions: string[] = [];
+  
+  for (const [condition, weight] of Object.entries(weightedConditions)) {
+    if (userTokens.includes(condition) && canScore(condition, "WEIGHT")) {
+      weightScore += Math.log(Number(weight));
+      matchedConditions.push(condition);
+    }
   }
   
   // Apply structured likelihood ratios for key binary/categorical features
@@ -378,10 +452,12 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
     }
   }
   
-  // Apply enhanced suppression factors (stronger for doctor-level specificity)
+  // Apply enhanced suppression factors with multiplicative approach
   const suppressionConditions = deficiency["Suppression Conditions"] || {};
+  let suppressionProduct = 1.0; // Track multiplicative product for threshold gating
+  
   for (const [condition, suppressionFactor] of Object.entries(suppressionConditions)) {
-    if (userTokens.includes(condition)) {
+    if (userTokens.includes(condition) && canScore(condition, "WEIGHT")) {
       // Enhance suppression effectiveness for better specificity
       let enhancedSuppression = Number(suppressionFactor);
       
@@ -396,27 +472,44 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
         enhancedSuppression *= 0.3; // Oysters extremely protective for zinc
       }
       
-      // Store as positive log (suppression reduces risk when added to final calculation)
+      // Update both log sum and multiplicative product
       suppressionScore += Math.log(enhancedSuppression);
+      suppressionProduct *= enhancedSuppression;
     }
   }
   
-  // Apply cross-weights (interaction effects)
+  // Apply cross-weights (interaction effects) with guardrails
   const crossWeights = deficiency["Cross Weights"] || {};
   for (const [pair, weight] of Object.entries(crossWeights)) {
     const [condA, condB] = pair.split("|");
-    if (userTokens.includes(condA) && userTokens.includes(condB)) {
-      crossScore += Math.log(Number(weight));
+    if (userTokens.includes(condA) && userTokens.includes(condB) && 
+        canScore(condA, "CROSS") && canScore(condB, "CROSS")) {
+      const logWeight = Math.log(Number(weight));
+      // Guardrail: Cap cross-term contributions to prevent impossible proofs
+      const cappedLogWeight = Math.max(-1.1, Math.min(1.1, logWeight)); // ~3x max effect
+      crossScore += cappedLogWeight;
     }
   }
   
-  // Apply cross-amplifiers
+  // Apply cross-amplifiers with guardrails
   const crossAmplifiers = deficiency["Cross Amplifiers"] || {};
   for (const [pair, amplifier] of Object.entries(crossAmplifiers)) {
     const [condA, condB] = pair.split("|");
-    if (userTokens.includes(condA) && userTokens.includes(condB)) {
-      amplifierScore += Math.log(Number(amplifier));
+    if (userTokens.includes(condA) && userTokens.includes(condB) && 
+        canScore(condA, "CROSS") && canScore(condB, "CROSS")) {
+      const logAmplifier = Math.log(Number(amplifier));
+      // Guardrail: Cap amplifier contributions
+      const cappedLogAmplifier = Math.max(-1.1, Math.min(1.1, logAmplifier)); // ~3x max effect
+      amplifierScore += cappedLogAmplifier;
     }
+  }
+  
+  // Final guardrail: Cap combined cross-term boost
+  const totalCrossBoost = crossScore + amplifierScore;
+  if (totalCrossBoost > 1.1) { // ~3x total cross boost max
+    const scaleFactor = 1.1 / totalCrossBoost;
+    crossScore *= scaleFactor;
+    amplifierScore *= scaleFactor;
   }
   
   // Combine all scores using proper Bayesian updating
@@ -436,11 +529,10 @@ async function runBayesianAnalysis(deficiency: any, userTokens: string[], lrMap:
   // Screening-appropriate bounds (1-60% for screening, reserve >80% for diagnostic contexts)
   finalProb = Math.max(0.01, Math.min(0.60, finalProb));
   
-  // Apply clinical decision thresholds for better specificity (fixed suppression magnitude)
-  const suppressionMagnitude = -suppressionScore; // Convert to positive magnitude of protection
-  if (finalProb < 0.12 && suppressionMagnitude >= 1.0) {
-    finalProb *= 0.7; // Aggressive reduction for well-protected individuals
-  } else if (finalProb < 0.25 && suppressionMagnitude >= 0.5) {
+  // Apply clinical decision thresholds using multiplicative suppression product
+  if (finalProb < 0.12 && suppressionProduct <= 0.37) { // ~e^-1.0, strong protection
+    finalProb *= 0.70; // Aggressive reduction for well-protected individuals
+  } else if (finalProb < 0.25 && suppressionProduct <= 0.61) { // ~e^-0.5, moderate protection
     finalProb *= 0.85; // Moderate reduction for somewhat protected
   }
   
