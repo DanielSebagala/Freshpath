@@ -200,9 +200,9 @@ def _match_key_to_token(lr_key: str, tokens: Set[str]) -> str | None:
 
     return None
 
-def apply_likelihoods(user_tokens: Iterable[str], lr_map: Dict[str, Any]) -> Dict[str, Any]:
+def apply_likelihoods(user_tokens: Iterable[str], lr_map: Dict[str, Any], nutrient: str = "") -> Dict[str, Any]:
     """
-    Apply LR+ (presence) given survey-only tokens.
+    Apply LR+ (presence) given survey-only tokens with group-based de-duplication.
     Returns a dict with:
       - active_count
       - log_lr_sum
@@ -212,7 +212,8 @@ def apply_likelihoods(user_tokens: Iterable[str], lr_map: Dict[str, Any]) -> Dic
     user_tok = _expand_user_tokens(user_tokens)
     lr_norm = _normalize_lr_map(lr_map)
 
-    log_lr_sum = 0.0
+    # Build feature-to-LR mapping for group capping
+    feature_to_lr: Dict[str, float] = {}
     matches: List[Dict[str, Any]] = []
 
     for raw_key, lrpair in lr_norm.items():
@@ -227,11 +228,31 @@ def apply_likelihoods(user_tokens: Iterable[str], lr_map: Dict[str, Any]) -> Dic
 
         lr = float(lrpair.get("lr_pos", 1.0))
         lr = max(lr, 1e-6)
-        log_lr_sum += math.log(lr)
-        matches.append({"token": found, "lr": lr, "key": raw_key})
+        
+        # Store for group capping
+        feature_to_lr[key] = lr
+        matches.append({"token": found, "lr": lr, "key": raw_key, "normalized_key": key})
+
+    # Apply group-based de-duplication if nutrient is specified
+    features_grouped = False
+    if nutrient and feature_to_lr:
+        # Use group caps to prevent correlated feature stacking
+        capped_lrs = _apply_group_caps(nutrient, feature_to_lr)
+        log_lr_sum = sum(math.log(max(lr, 1e-6)) for lr in capped_lrs)
+        features_grouped = len(feature_to_lr) != len(capped_lrs)
+        
+        # Update matches with capping information
+        for match in matches:
+            match["group_capped"] = True
+    else:
+        # Fall back to simple summation
+        log_lr_sum = sum(math.log(max(lr, 1e-6)) for lr in feature_to_lr.values())
+        for match in matches:
+            match["group_capped"] = False
 
     return {
         "active_count": len(matches),
         "log_lr_sum": log_lr_sum,
         "matches": matches,
+        "features_grouped": features_grouped,
     }

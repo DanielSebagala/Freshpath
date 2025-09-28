@@ -55,11 +55,13 @@ def score_single_nutrient(
             }
         }
     
-    # Apply basic likelihood computation
-    lr_result = apply_likelihoods(user_tokens, lr_map)
+    # Apply basic likelihood computation with group-based de-duplication
+    lr_result = apply_likelihoods(user_tokens, lr_map, nutrient)
     log_lr_sum = lr_result.get("log_lr_sum", 0.0)
     print(f"LR result: {lr_result}")
     print(f"Log LR sum: {log_lr_sum}")
+    if lr_result.get("features_grouped", False):
+        print(f"Correlated feature grouping applied to prevent stacking")
     
     # Initialize scores
     weight_score = 0.0
