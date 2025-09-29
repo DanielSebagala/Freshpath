@@ -1,0 +1,11 @@
+version: "1.0"
+definition:
+  iron_deficiency: "ferritin <15 µg/L (non-inflammatory context)"
+  notes: "Screening priors; product safety cap 60% applies to display."
+priors:
+  Iron:
+    default: 0.025
+    menstruating_female: 0.18
+  Zinc:
+    default: 0.08
+    menstruating_female: 0.10

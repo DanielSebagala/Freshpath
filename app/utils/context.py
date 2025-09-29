@@ -1,6 +1,7 @@
 # app/utils/context.py
 # ====================
 import json, os
+import yaml
 from typing import Dict, Any
 from .settings import (
     IRON_LR_PATH, ZINC_LR_PATH, SUPPRESSION_PATH, BACKEND_PATH,
@@ -62,12 +63,28 @@ def _extract_backend(nutrient_block: Dict[str, Any]) -> Dict[str, Any]:
         "overrides": overrides
     }
 
+def _load_priors() -> dict:
+    path = "priors.yaml"
+    if not os.path.exists(path):
+        return {"Iron": 0.025, "Zinc": 0.08}
+    with open(path, "r", encoding="utf-8") as f:
+        y = yaml.safe_load(f) or {}
+    out = {}
+    p = (y.get("priors") or {})
+    # default + menstruating_female keys
+    out["Iron"] = (p.get("Iron", {}).get("default", 0.025))
+    out["Zinc"] = (p.get("Zinc", {}).get("default", 0.08))
+    return out
+
 def load_context(user_meta: Dict[str, Any] | None = None) -> Dict[str, Any]:
-    # Example priors (replace with your detailed stratification as needed)
-    priors = {
-        "Iron": 0.18 if (user_meta or {}).get("menstruating_female") else 0.025,
-        "Zinc": 0.08,
-    }
+    priors_all = _load_priors()
+    menstruating = (user_meta or {}).get("menstruating_female")
+    if menstruating:
+        with open("priors.yaml", "r", encoding="utf-8") as f:
+            y = yaml.safe_load(f)
+            priors_all["Iron"] = y["priors"]["Iron"].get("menstruating_female", priors_all["Iron"])
+            priors_all["Zinc"] = y["priors"]["Zinc"].get("menstruating_female", priors_all["Zinc"])
+    priors = priors_all
 
     iron_lr_raw = _neutralize_demographic_entries(_load_json(IRON_LR_PATH))
     zinc_lr_raw = _neutralize_demographic_entries(_load_json(ZINC_LR_PATH))
