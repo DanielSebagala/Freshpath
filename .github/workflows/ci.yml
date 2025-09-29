@@ -1,0 +1,56 @@
+name: FreshPath CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pytest pyyaml numpy pandas
+        
+    - name: Run tests
+      run: |
+        cd app && python -m pytest ../tests/ -q
+        
+    - name: Run repo doctor
+      run: |
+        cd scripts && python repo_doctor.py
+        
+    - name: Validate golden bands
+      run: |
+        cd app && python -c "
+        import sys
+        sys.path.append('.')
+        from utils.context import load_context
+        from utils.scoring import score_all_nutrients  
+        from utils.vectorize import answers_to_tokens
+        
+        # Iron golden test
+        a1 = {'age':19,'biological_sex':'female','diet_type':'vegetarian_diet','menses_flow':'heavy','menses_duration_days':7,'red_meat_frequency':'never'}
+        r1 = {x['name']:x for x in score_all_nutrients(answers_to_tokens(a1), load_context({'menstruating_female':True}))}
+        p1 = r1['Iron']['probability']
+        assert 0.50 <= p1 <= 0.60, f'Iron golden band failed: {p1:.3f}'
+        
+        # Zinc golden test  
+        a2 = {'age':28,'biological_sex':'female','diet_type':'vegetarian_diet','phytate_rich_diet':'daily','chronic_diarrhea':'yes','oyster_consumption':'never','red_meat_frequency':'never'}
+        r2 = {x['name']:x for x in score_all_nutrients(answers_to_tokens(a2), load_context({'menstruating_female':True}))}
+        p2 = r2['Zinc']['probability']
+        assert 0.22 <= p2 <= 0.33, f'Zinc risk band failed: {p2:.3f}'
+        
+        print('✅ All golden bands validated')
+        "
