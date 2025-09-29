@@ -1,0 +1,439 @@
+MASTER LOOP (run this for every iteration)
+
+Plan: pick one module from the phases below (survey, LRs, overrides, etc.).
+
+Patch: make only the specified, diffable changes.
+
+Validate: run unit + golden + fuzz tests; run repo_doctor.
+
+Measure: run the challenge set profile suite and record outputs.
+
+Decide: if acceptance gates pass, commit; if not, roll back and retry with smaller change.
+
+Never do multiple phases in one commit. Always tag a known-good after passing.
+
+PHASE 0 — Baseline hygiene (once)
+
+Goal: lock the current good state; make mistakes impossible to reintroduce.
+
+0A. Tag known-good
+git add -A
+git commit -m "KNOWN-GOOD: FreshPath validated (golden bands, caps, overrides, uncertainty)"
+git tag v0.1-known-good
+
+0B. Repo Doctor & CI (already provided, ensure active)
+
+scripts/repo_doctor.py present and runnable.
+
+.github/workflows/ci.yml runs repo_doctor.py + pytest -q on every push.
+
+Pre-commit hook runs the same locally.
+
+Acceptance: CI green, repo doctor prints 🎉.
+
+Rollback: git reset --hard v0.1-known-good.
+
+PHASE 1 — Survey signal upgrades (tokens)
+
+Goal: add high-yield fields that increase discriminative power without labs.
+
+1A. Add/confirm tokenization (vectorize)
+
+Edit app/utils/vectorize.py inside answers_to_tokens (do not alter existing tokens). Add (skip if already added):
+
+# Menstrual quantifiers
+peak = ans.get("hmb_peak_items_per_day")
+if peak is not None:
+    try:
+        n = int(str(peak).strip())
+        tokens.append("hmb_peak_items_6plus" if n>=6 else ("hmb_peak_items_4_5" if n>=4 else "hmb_peak_items_lt4"))
+    except: pass
+if yesno_token(ans.get("hmb_clots"), "hmb_clots"): tokens.append(yesno_token(ans.get("hmb_clots"), "hmb_clots"))
+cyc = ans.get("cycles_per_year")
+if cyc is not None:
+    try:
+        c = int(str(cyc).strip())
+        tokens.append("cycles_per_year_lt9" if c<9 else ("cycles_per_year_9_10" if c<11 else "cycles_per_year_11plus"))
+    except: pass
+
+# Absorption timing & helpers
+if yesno_token(ans.get("tea_within_1h_meals"), "tea_within_1h"): tokens.append(yesno_token(ans.get("tea_within_1h_meals"), "tea_within_1h"))
+if ans.get("vit_c_pairing_frequency"): tokens += bucket_freq(ans["vit_c_pairing_frequency"], "vit_c_pairing")
+if ans.get("cast_iron_use_frequency"): tokens += bucket_freq(ans["cast_iron_use_frequency"], "cast_iron_use")
+
+# GI & meds detail
+if ans.get("ppi_daily_weeks"):
+    try:
+        w = int(str(ans["ppi_daily_weeks"]).strip())
+        if w>=8: tokens.append("ppi_daily_8w_plus")
+    except: pass
+if ans.get("diarrhea_days_per_month"):
+    try:
+        d = int(str(ans["diarrhea_days_per_month"]).strip())
+        if d>=10: tokens.append("diarrhea_days_per_month_10plus")
+    except: pass
+if yesno_token(ans.get("ibd_active"), "ibd_active"): tokens.append(yesno_token(ans.get("ibd_active"), "ibd_active"))
+
+# Blood loss & donation
+if yesno_token(ans.get("blood_donation_6mo"), "blood_donation_6mo"): tokens.append(yesno_token(ans.get("blood_donation_6mo"), "blood_donation_6mo"))
+
+# Fortification & portions
+if ans.get("fortified_cereal_frequency"): tokens += bucket_freq(ans["fortified_cereal_frequency"], "fortified_cereal")
+if ans.get("heme_sources_frequency"): tokens += bucket_freq(ans["heme_sources_frequency"], "heme_sources")
+if ans.get("legumes_portion_cups_per_day"):
+    try:
+        cups = float(str(ans["legumes_portion_cups_per_day"]).strip())
+        if cups>=2: tokens.append("legumes_portion_2cups")
+    except: pass
+
+# Supplement adherence
+if ans.get("supplement_zinc_days_14"):
+    try:
+        d = int(str(ans["supplement_zinc_days_14"]).strip())
+        if d>=12: tokens.append("supplement_zinc_adherence_12plus_14")
+    except: pass
+if yesno_token(ans.get("iron_with_vitc"), "iron_with_vitc"): tokens.append(yesno_token(ans.get("iron_with_vitc"), "iron_with_vitc"))
+
+1B. Normalize aliases (so inputs map)
+
+Edit app/utils/data_cleaning.py:
+
+ALIASES = {
+  "menstrual_clots": "hmb_clots",
+  "periods_per_year": "cycles_per_year",
+  "celiac_disease": "celiac_or_ibd",
+  "recent_blood_donation": "blood_donation_12mo",
+  "vitamin_c_with_iron": "iron_with_vitc",
+  "coffee_with_meals": "coffee_with_meals",
+  "tea_with_meals": "tea_with_meals",
+}
+
+VALUE_NORMALIZE = {"very_heavy":"heavy","yes":"yes","no":"no"}
+
+def normalize_inputs(d):
+    out={}
+    for k,v in (d or {}).items():
+        k2 = ALIASES.get(k,k)
+        v2 = VALUE_NORMALIZE.get(str(v).strip().lower(), v)
+        out[k2]=v2
+    return out
+
+1C. Tests
+
+Create/extend: tests/test_vector_new_signals.py:
+
+from app.utils.vectorize import answers_to_tokens
+def test_new_signals_tokens_present():
+    a = {
+      "hmb_peak_items_per_day":6,"hmb_clots":"yes","cycles_per_year":11,
+      "vit_c_pairing_frequency":"weekly","cast_iron_use_frequency":"daily",
+      "ppi_daily_weeks":8,"diarrhea_days_per_month":12,"blood_donation_6mo":"yes",
+      "legumes_portion_cups_per_day":2
+    }
+    toks = answers_to_tokens(a)
+    expect = {"hmb_peak_items_6plus","hmb_clots_yes","cycles_per_year_11plus",
+              "vit_c_pairing_weekly","cast_iron_use_daily","ppi_daily_8w_plus",
+              "diarrhea_days_per_month_10plus","blood_donation_6mo_yes","legumes_portion_2cups"}
+    assert expect.issubset(set(toks))
+
+1D. Run
+pytest -q && python scripts/repo_doctor.py
+
+1E. Acceptance
+
+Test passes; doctor OK; golden bands unchanged.
+
+No increases in unknown-token rate.
+
+1F. Rollback
+
+git checkout -- app/utils/vectorize.py app/utils/data_cleaning.py tests/test_vector_new_signals.py
+
+PHASE 2 — LR database hardening (Zinc & Iron)
+
+Goal: one canonical LR file per nutrient; coherent magnitudes; demographics neutralized if priors are stratified.
+
+2A. Canonicalize files
+
+Keep only app/zinc_lr.json, app/iron_lr.json.
+
+For each entry, ensure either scalar or object with lr_pos.
+
+Neutralize any keys starting with age_ or biological_sex_ to 1.0 when DEMOGRAPHIC_LRS_MODE="ignore".
+
+(You can use the tools/repair_specs.py normalizer you already have.)
+
+2B. Annotate provenance (no math effect)
+
+For object entries, add "source" and "last_reviewed".
+
+Example (Zinc):
+
+"oyster_consumption_often": { "lr_pos": 0.55, "source": "Bioavailability heuristic", "last_reviewed": "2025-09-15" }
+
+2C. Tests
+
+Extend tests/test_final_validation.py::test_specs_valid_if_present to ensure no demographics >1.0 when ignore-mode.
+
+2D. Acceptance
+
+repo_doctor flags no bad shapes, no demographic LRs.
+
+Golden bands unchanged ±0.01.
+
+PHASE 3 — Context overrides (absorption timing, helpers)
+
+Goal: encode cross-effects that literature supports (tea/coffee inhibit non-heme; vit-C helps).
+
+3A. Backend JSON
+
+Edit app/freshpath_deficiency_backend.json:
+
+"Iron": {
+  "Weighted Conditions": {},
+  "Suppression Conditions": {},
+  "Cross Suppressions": {
+    "tea_with_meals_yes": {
+      "diet_type_vegetarian_diet": 0.90
+    },
+    "coffee_with_meals_yes": {
+      "diet_type_vegetarian_diet": 0.90
+    }
+  },
+  "Cross Amplifiers": {
+    "vit_c_pairing_weekly": {
+      "diet_type_vegetarian_diet": 1.10
+    },
+    "iron_with_vitc_yes": {
+      "diet_type_vegetarian_diet": 1.15
+    }
+  }
+}
+
+
+(Keep multipliers modest; shrinkage + caps will temper them.)
+
+3B. Tests
+
+tests/test_one_more.py already verifies tea↓, vit-C↑. Keep it.
+
+3C. Acceptance
+
+Directionality tests pass; golden bands stable.
+
+PHASE 4 — Group caps refinement
+
+Goal: avoid over-stacking while not under-calling real HMB.
+
+4A. Settings
+
+Edit app/utils/settings.py:
+
+GROUP_CAPS = {
+  "Iron": {
+    "menstrual_flow":      { "members": ["menses_flow_heavy"],              "max_lr": 2.5 },
+    "menstrual_duration":  { "members": ["menses_duration_days_7plus"],     "max_lr": 2.5 },
+    "menstrual_combined":  { "members": ["menses_flow_heavy","menses_duration_days_7plus"], "max_lr": 4.0 },
+    "phytate_group":       { "members": ["phytate_rich_diet_daily","diet_type_vegetarian_diet"], "max_lr": 3.0 }
+  },
+  "Zinc": {
+    "seafood_group": { "members": ["oyster_consumption_often","shellfish_consumption_often"], "max_lr": 2.5 }
+  }
+}
+
+4B. Tests
+
+tests/test_final_validation.py::test_group_caps_temper_overstack already present.
+
+4C. Acceptance
+
+Group-cap test passes; Iron golden band still within [0.50, 0.60].
+
+PHASE 5 — Uncertainty + adaptive display cap
+
+Goal: honest uncertainty; smarter cap without inflating numbers.
+
+5A. (You already added MC SD.) Add display cap logic (format layer)
+
+In your API formatting (not core math), add:
+
+# aids_anal.py (or formatter)
+from app.utils.settings import SCREENING_CAP, CAP_BY_UNCERTAINTY
+def display_cap(prob, sd):
+    cap = SCREENING_CAP
+    if CAP_BY_UNCERTAINTY:
+        cap = 0.65 if sd < 0.04 else (0.60 if sd < 0.08 else 0.55)
+    applied = prob > cap + 1e-12
+    return min(prob, cap), applied, cap
+
+
+Do not change the math result; just the user-facing number.
+
+5B. Tests
+
+Add tests/test_cap_adaptive.py:
+
+def test_display_cap_adapts_by_sd():
+    from app.aids_anal import display_cap
+    p, sd = 0.70, 0.03
+    v, applied, cap = display_cap(p, sd)
+    assert cap >= 0.60 and applied and v <= cap
+    v2, applied2, cap2 = display_cap(0.58, 0.10)
+    assert cap2 <= 0.60 and applied2 is False
+
+5C. Acceptance
+
+Test passes; golden bands unchanged (display layer only).
+
+PHASE 6 — Priors manifest & empirical Bayesian nudges
+
+Goal: better calibration without labs, using weak outcomes.
+
+6A. Priors YAML (if not present)
+
+app/priors.yaml (versioned; you already added a template).
+
+6B. Logging (for empirical nudges)
+
+Log per analysis:
+
+user_id, nutrient, p_raw, n_evidence, tokens_used, uncertainty_sd, cap_flag,
+adherence_6w (yes/no/na), improved_6w (better/same/worse)
+
+
+(Implement as a simple CSV append in the API; ensure privacy.)
+
+6C. Empirical Bayes (offline script)
+
+Create scripts/empirical_priors.py (uses outcomes from adherent users only):
+
+import csv, math, collections, yaml
+
+def load_rows(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f): yield r
+
+def update_priors(log_csv, priors_yaml, out_yaml, min_n=100, max_change=0.2):
+    segs = collections.defaultdict(lambda: {"imp":0,"tot":0})
+    for r in load_rows(log_csv):
+        if r.get("adherence_6w")!="yes": continue
+        k = (r["nutrient"], r.get("segment","default"))  # define your segment if needed
+        y = 1 if r.get("improved_6w")=="better" else 0
+        segs[k]["imp"] += y; segs[k]["tot"] += 1
+    pri = yaml.safe_load(open(priors_yaml,"r",encoding="utf-8"))
+    for (nutr, seg), stats in segs.items():
+        if stats["tot"]<min_n: continue
+        rate = stats["imp"]/stats["tot"]
+        # nudge default prior toward observed rate, limited by max_change
+        base = pri["priors"][nutr]["default"]
+        target = max(1e-3, min(0.99, rate))
+        new = base + max(-max_change, min(max_change, target - base))
+        pri["priors"][nutr]["default"] = round(new, 4)
+    yaml.safe_dump(pri, open(out_yaml,"w",encoding="utf-8"))
+
+
+Run (offline):
+
+python scripts/empirical_priors.py logs/outcomes.csv app/priors.yaml app/priors_next.yaml
+
+
+Review app/priors_next.yaml, then replace priors.yaml via PR.
+
+6D. Acceptance
+
+Priors changes ≤ ±0.02 absolute; golden bands remain in-range.
+
+PHASE 7 — Display calibration (isotonic on weak outcome)
+
+Goal: make displayed probabilities match observed improvement without touching the math.
+
+7A. Store & calibrator (you already added app/calibration/iso.py)
+
+Append outcome data continuously with record_outcome(nutrient, p_raw, improved) only for adherent users.
+
+7B. Display wrapper
+
+When returning to UI:
+
+from app.calibration.iso import calibrate_lookup
+p_display = calibrate_lookup(nutrient, p_raw)
+
+7C. Tests
+
+tests/test_final_validation.py::test_calibration_identity_when_sparse exists.
+Add tests/test_calibration_monotone.py (fake store with >100 records) to ensure non-decreasing mapping.
+
+7D. Acceptance
+
+Displayed probabilities monotone; ECE on your proxy outcome ≤ 0.05.
+
+PHASE 8 — Challenge set + fuzz/property tests
+
+Goal: catch logic regressions you wouldn’t think to test.
+
+8A. Challenge set
+
+Create tests/challenge_profiles.json with ~25 curated profiles (ceiling, floor, tricky combos).
+Add tests/test_challenge_set.py to assert bands, no cap spam, token coverage.
+
+8B. Fuzz test (already provided)
+
+Keep tests/test_fuzz_tokens.py. Increase trials to 500 if stable.
+
+8C. Acceptance
+
+All challenge cases pass; fuzz never exceeds cap; no crashes.
+
+PHASE 9 — Telemetry & drift watch (ongoing)
+
+Goal: ensure performance holds as users change.
+
+9A. Weekly metrics to log & visualize
+
+Tier distribution (very_low/watch/moderate/elevated)
+
+Avg n_evidence
+
+% screening_cap_applied
+
+Avg uncertainty_sd
+
+Unknown-token rate
+
+(If doing outcomes) ECE by month (displayed p vs improvement)
+
+9B. Drift gates
+
+Alert if:
+
+Cap rate > 15%,
+
+Unknown tokens > 1%,
+
+Avg n_evidence drifts > 20% from baseline.
+
+ACCEPTANCE GATES (you/AI must enforce)
+
+Golden bands stay in range: Iron (0.50–0.60), Zinc (0.22–0.33) on your reference profiles.
+
+Very low profile: Iron 1–5%, Zinc 0–3% (±1% ok depending on priors).
+
+Absorption overrides: tea↓, vit-C↑; measurable Δ ≥ 1e-4.
+
+Group caps: prevent runaways; Iron never > 0.60 reported (raw may exceed).
+
+Uncertainty: uncertainty_sd present; adaptive cap applied in display.
+
+Calibration: identity when sparse; once you have >100 outcomes per nutrient, ECE ≤ 0.05.
+
+Repo hygiene: repo_doctor.py clean; CI green; no duplicate spec files.
+
+WHAT THE AI SHOULD SAY/DO EACH ITERATION (template)
+
+Plan: Apply Phase X (e.g., survey signals).
+Files to change: …(list exact paths).
+Diff summary: …(bullet points).
+Run: pytest -q && python scripts/repo_doctor.py.
+Results: (paste key numbers: golden bands, cap rate, n_evidence deltas).
+Decision: (pass/rollback).
+Commit message: “Phase X complete: …”.
