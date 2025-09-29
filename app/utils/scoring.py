@@ -170,6 +170,59 @@ def _monte_carlo_uncertainty(
     
     return mean_prob, lower_bound, upper_bound
 
+def _check_monotonicity_guards(
+    nutrient: str,
+    tokens: List[str], 
+    current_prob: float,
+    ctx: Dict[str, object]
+) -> Tuple[float, bool]:
+    """
+    Post-hoc monotonicity checks for clinical safety.
+    Ensures heavy+long menstrual periods don't result in lower probability than individual conditions.
+    
+    Returns:
+        (adjusted_prob, monotonicity_violation_detected)
+    """
+    if nutrient != "Iron":
+        return current_prob, False
+    
+    # Check for heavy+long menstrual period combination
+    has_heavy = "menses_flow_heavy" in tokens
+    has_long = "menses_duration_days_7plus" in tokens
+    
+    if not (has_heavy and has_long):
+        return current_prob, False
+    
+    # Compute probability with only heavy flow
+    tokens_heavy_only = [t for t in tokens if t != "menses_duration_days_7plus"]
+    if tokens_heavy_only:
+        token_lrs_heavy = _build_token_lrs(nutrient, tokens_heavy_only, ctx)
+        per_token_sups_heavy = _collect_per_token_suppressors(nutrient, tokens_heavy_only, ctx)
+        priors = ctx.get("priors", {})
+        prior = priors.get(nutrient, 0.025)
+        prob_heavy_only, _, _ = _score(float(prior), token_lrs_heavy, per_token_sups_heavy)
+    else:
+        prob_heavy_only = 0.0
+    
+    # Compute probability with only long duration
+    tokens_long_only = [t for t in tokens if t != "menses_flow_heavy"]
+    if tokens_long_only:
+        token_lrs_long = _build_token_lrs(nutrient, tokens_long_only, ctx)
+        per_token_sups_long = _collect_per_token_suppressors(nutrient, tokens_long_only, ctx)
+        prob_long_only, _, _ = _score(float(prior), token_lrs_long, per_token_sups_long)
+    else:
+        prob_long_only = 0.0
+    
+    # Monotonicity check: combined should be >= max(individual)
+    min_expected = max(prob_heavy_only, prob_long_only)
+    
+    if current_prob < min_expected:
+        # Violation detected - adjust to minimum expected value
+        adjusted_prob = min_expected * 1.05  # Small buffer for safety
+        return min(adjusted_prob, SCREENING_CAP), True
+    
+    return current_prob, False
+
 def score_all_nutrients(
     tokens: List[str], 
     ctx: Dict[str, object], 
@@ -182,20 +235,36 @@ def score_all_nutrients(
         per_token_sups = _collect_per_token_suppressors(nutrient, tokens, ctx)
         p, capped, n_ev = _score(float(prior), token_lrs, per_token_sups)
         
+        # Apply monotonicity guards for clinical safety
+        p_adjusted, monotonicity_violation = _check_monotonicity_guards(nutrient, tokens, p, ctx)
+        
         result = {
             "name": nutrient,
-            "probability": p,
+            "probability": p_adjusted,
             "screening_cap_applied": capped,
             "n_evidence": n_ev,
             "tokens_used": sorted(list(token_lrs.keys())),
-            "suppressors_count": len(per_token_sups)
+            "suppressors_count": len(per_token_sups),
+            "monotonicity_guard_applied": monotonicity_violation
         }
         
         # Add uncertainty quantification if requested
         if include_uncertainty and len(token_lrs) > 0:
-            mean_p, lower_p, upper_p = _monte_carlo_uncertainty(
-                float(prior), token_lrs, per_token_sups
-            )
+            # Use adjusted probability for uncertainty calculation if monotonicity guard was applied
+            uncertainty_prior = float(prior)
+            if monotonicity_violation:
+                # For uncertainty, use the original probability as base but note the adjustment
+                mean_p, lower_p, upper_p = _monte_carlo_uncertainty(
+                    uncertainty_prior, token_lrs, per_token_sups
+                )
+                # Adjust uncertainty bounds to respect monotonicity
+                lower_p = max(lower_p, p_adjusted * 0.9)
+                upper_p = max(upper_p, p_adjusted * 1.1)
+            else:
+                mean_p, lower_p, upper_p = _monte_carlo_uncertainty(
+                    uncertainty_prior, token_lrs, per_token_sups
+                )
+            
             result.update({
                 "uncertainty": {
                     "mean_probability": mean_p,
