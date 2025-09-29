@@ -77,6 +77,12 @@
       "tea_within_1h_yes": {
         "menses_flow_heavy": 0.9,
         "diet_type_vegetarian_diet": 0.85
+      },
+      "coffee_with_meals_yes": {
+        "diet_type_vegetarian_diet": 0.9
+      },
+      "supplement_calcium": {
+        "diet_type_vegetarian_diet": 0.9
       }
     },
     "Cross Amplifiers": {
@@ -92,7 +98,8 @@
         "diet_type_vegetarian_diet": 1.2
       },
       "iron_with_vitc_yes": {
-        "diet_type_vegetarian_diet": 1.15
+        "diet_type_vegetarian_diet": 1.15,
+        "red_meat_frequency_never": 1.12
       }
     }
   },

@@ -32,6 +32,22 @@ alias_map = {
     "chocolate craving": "chocolate"
 }
 
+# === 🎯 Field name aliases for improved tokenization ===
+FIELD_ALIASES = {
+    # field name aliases → canonical keys your vectorizer expects
+    "menstrual_clots": "hmb_clots",
+    "periods_per_year": "cycles_per_year", 
+    "celiac_disease": "celiac_or_ibd",
+    "recent_blood_donation": "blood_donation_12mo",
+    "vitamin_c_with_iron": "iron_with_vitc",
+}
+
+VALUE_NORMALIZE = {
+    "very_heavy": "heavy",
+    "yes": "yes",
+    "no": "no",
+}
+
 
 def apply_alias(val):
     """
@@ -205,3 +221,21 @@ def clean_answers(answers: dict) -> dict:
         result["weight_status"] = calculate_bmi(result["height"], result["weight"])
 
     return result
+
+
+def normalize_inputs(d):
+    """
+    Normalize input dictionary to match expected canonical keys and values.
+    
+    Args:
+        d: Input dictionary from user profile
+        
+    Returns:
+        Normalized dictionary with canonical keys and values
+    """
+    out = {}
+    for k, v in (d or {}).items():
+        k2 = FIELD_ALIASES.get(k, k)
+        v2 = VALUE_NORMALIZE.get(str(v).strip().lower(), v)
+        out[k2] = v2
+    return out

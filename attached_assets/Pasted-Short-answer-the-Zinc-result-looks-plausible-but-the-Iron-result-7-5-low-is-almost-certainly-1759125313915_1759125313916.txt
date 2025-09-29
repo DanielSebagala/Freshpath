@@ -1,0 +1,108 @@
+Short answer: the Zinc result looks plausible, but the Iron result (7.5%, “low”) is almost certainly under-called for this profile. Why? Your log shows only 4 evidence signals were used out of ~14 inputs. Several strong Iron risk factors likely didn’t map to tokens, so the engine never “saw” them.
+
+Why Iron is likely under-called
+
+Big risk signals in the profile that should push Iron up (but likely didn’t all map):
+
+Very heavy flow + 8-day menses + clots + 13 cycles/year → classic HMB pattern
+
+Vegetarian + no red meat + daily phytates
+
+Celiac disease and chronic diarrhea (malabsorption)
+
+Recent blood donation
+
+Tea/coffee with meals (inhibitors)
+
+Daily calcium (inhibits iron); “vitamin C with iron” helps but may not overcome HMB + malabsorption
+
+Given that mix, a 26F would usually land in moderate–elevated Iron risk (often >20–35%, sometimes higher), not 7.5%, even with daily iron + vit-C. The 7.5% suggests tokenization/alias drift, not true low risk.
+
+Likely tokenization misses (input → expected)
+
+menstrual_clots → expect hmb_clots_yes
+
+periods_per_year → expect cycles_per_year_11plus
+
+celiac_disease → expect celiac_or_ibd_yes
+
+recent_blood_donation → expect blood_donation_12mo_yes (or 6mo)
+
+tea_with_meals ✅ (good), coffee_with_meals (not modeled by default)
+
+vitamin_c_with_iron → expect iron_with_vitc_yes
+
+dairy_frequency (not modeled by default; should influence as inhibitor)
+
+iron_supplement_frequency (not modeled; you only record supplement_iron)
+
+Net: the engine likely “saw” only 4–5 tokens (e.g., menses heavy, 7+, veg, phytate daily), missing the rest.
+
+What to fix (fast, copy/paste)
+
+Add these aliases so your inputs map to the tokens your engine expects. Drop in app/utils/data_cleaning.py (or wherever you normalize fields):
+
+ALIASES = {
+    # field name aliases → canonical keys your vectorizer expects
+    "menstrual_clots": "hmb_clots",
+    "periods_per_year": "cycles_per_year",
+    "celiac_disease": "celiac_or_ibd",
+    "recent_blood_donation": "blood_donation_12mo",
+    "vitamin_c_with_iron": "iron_with_vitc",
+}
+
+VALUE_NORMALIZE = {
+    "very_heavy": "heavy",
+    "yes": "yes",
+    "no": "no",
+}
+
+def normalize_inputs(d):
+    out = {}
+    for k, v in (d or {}).items():
+        k2 = ALIASES.get(k, k)
+        v2 = VALUE_NORMALIZE.get(str(v).strip().lower(), v)
+        out[k2] = v2
+    return out
+
+
+Extend answers_to_tokens in app/utils/vectorize.py to accept the new items you used:
+
+# map clots and cycles/year if present
+yn = yesno_token(ans.get("hmb_clots"), "hmb_clots")
+if yn: tokens.append(yn)
+cyc = ans.get("cycles_per_year")
+if cyc is not None:
+    try:
+        c = int(str(cyc).strip())
+        if   c < 9:  tokens.append("cycles_per_year_lt9")
+        elif c < 11: tokens.append("cycles_per_year_9_10")
+        else:        tokens.append("cycles_per_year_11plus")
+    except: pass
+
+# optional: coffee with meals as an inhibitor token
+if ans.get("coffee_with_meals"):
+    tokens.append(f"coffee_with_meals_{norm_token(ans['coffee_with_meals'])}")
+
+# map blood donation alias
+yn = yesno_token(ans.get("blood_donation_12mo"), "blood_donation_12mo")
+if yn: tokens.append(yn)
+
+# pass through celiac alias
+yn = yesno_token(ans.get("celiac_or_ibd"), "celiac_or_ibd")
+if yn: tokens.append(yn)
+
+
+Add cross-overrides for inhibitors in freshpath_deficiency_backend.json (Iron):
+
+"Cross Suppressions": {
+  "tea_with_meals_yes":      { "diet_type_vegetarian_diet": 0.9 },
+  "coffee_with_meals_yes":   { "diet_type_vegetarian_diet": 0.9 },
+  "supplement_calcium":      { "diet_type_vegetarian_diet": 0.9 }
+},
+"Cross Amplifiers": {
+  "iron_with_vitc_yes":      { "diet_type_vegetarian_diet": 1.15 }
+}
+
+
+Keep inhibitors modest (0.85–0.95 each) so they don’t over-suppress; your group caps and shrinkage will temper stacking.

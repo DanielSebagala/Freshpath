@@ -166,11 +166,15 @@ def lbs_to_kg(lbs: Optional[float]) -> Optional[float]:
         return None
 
 # ------------- MAIN: survey answers -> token list -------------
-def answers_to_tokens(ans: Dict[str, Any]) -> List[str]:
+def answers_to_tokens(answers: Dict[str, Any]) -> List[str]:
     """
     Converts questionnaire answers into normalized tokens used by the engine.
     Focuses on survey-only (no lab tokens for beta).
     """
+    # Apply input normalization first
+    from .data_cleaning import normalize_inputs
+    ans = normalize_inputs(answers)
+    
     tokens: List[str] = []
 
     # Age / sex / BMI
@@ -419,5 +423,9 @@ def answers_to_tokens(ans: Dict[str, Any]) -> List[str]:
         except: pass
     if yesno_token(ans.get("iron_with_vitc"), "iron_with_vitc"):
         tokens.append(yesno_token(ans.get("iron_with_vitc"), "iron_with_vitc"))
+    
+    # Additional coffee inhibitor mapping
+    if ans.get("coffee_with_meals"):
+        tokens.append(f"coffee_with_meals_{norm_token(ans['coffee_with_meals'])}")
 
     return [t for t in tokens if t]
