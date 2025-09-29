@@ -842,7 +842,7 @@ export default function Quiz() {
               key={opt}
               onClick={() => handleInput(opt)}
               variant="outline"
-              className="w-full bg-white dark:bg-gray-900 text-black dark:text-white border border-primary rounded-full py-4 px-6 shadow-sm hover:bg-primary/10 dark:hover:bg-gray-800 transition text-center min-h-[52px]"
+              className="w-full bg-white text-primary border-2 border-primary rounded-full py-4 px-6 shadow-sm hover:bg-primary hover:text-white transition-all duration-200 text-center min-h-[52px] font-medium"
               data-testid={`button-option-${index}`}
             >
               {opt}
@@ -860,10 +860,10 @@ export default function Quiz() {
               key={opt}
               onClick={() => toggleOption(opt)}
               variant="outline"
-              className={`w-full text-center border border-primary rounded-full py-4 px-6 transition min-h-[52px] ${
+              className={`w-full text-center border-2 border-primary rounded-full py-4 px-6 transition-all duration-200 min-h-[52px] font-medium ${
                 selectedOptions.includes(opt)
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-white dark:bg-gray-900 text-black dark:text-white"
+                  ? "bg-primary text-white shadow-md"
+                  : "bg-white text-primary hover:bg-primary hover:text-white"
               }`}
               data-testid={`button-multi-option-${index}`}
             >
@@ -872,7 +872,8 @@ export default function Quiz() {
           ))}
           <Button
             onClick={submitMultiSelect}
-            className="w-full mt-6 py-4 rounded-full bg-gradient-to-r from-primary/80 to-primary text-primary-foreground font-semibold"
+            disabled={selectedOptions.length === 0}
+            className="w-full mt-6 py-4 rounded-full bg-primary text-white font-semibold hover:bg-primary/90 transition-all duration-200 shadow-md hover:shadow-lg disabled:opacity-50"
             data-testid="button-submit-multi-select"
           >
             Continue
@@ -910,7 +911,7 @@ export default function Quiz() {
           </div>
           <Button
             onClick={submitHeight}
-            className="w-full py-4 rounded-full bg-gradient-to-r from-primary/80 to-primary text-primary-foreground font-semibold"
+            className="w-full py-4 rounded-full bg-primary text-white font-semibold hover:bg-primary/90 transition-all duration-200 shadow-md hover:shadow-lg"
             data-testid="button-submit-height"
           >
             Continue
@@ -1200,8 +1201,8 @@ export default function Quiz() {
           {step > 0 && (
             <Button 
               onClick={handleBack} 
-              variant="ghost"
-              className="text-sm text-gray-400 hover:text-gray-600 hover:underline mt-4"
+              variant="outline"
+              className="text-sm bg-primary text-white border-primary hover:bg-primary/90 hover:border-primary/90 font-medium rounded-full px-6 py-2 mt-4 transition-all duration-200"
               data-testid="button-back"
             >
               ← Back

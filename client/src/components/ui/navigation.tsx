@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import freshpathLogo from "@assets/freshpath-icon_1756867550411.png";
 
 export default function Navigation() {
@@ -88,6 +89,7 @@ export default function Navigation() {
             >
               Request Demo
             </Button>
+            <ThemeToggle />
           </div>
           
           <button 
@@ -145,6 +147,9 @@ export default function Navigation() {
               >
                 Request Demo
               </Button>
+              <div className="flex justify-center mt-4">
+                <ThemeToggle />
+              </div>
             </div>
           </div>
         )}
