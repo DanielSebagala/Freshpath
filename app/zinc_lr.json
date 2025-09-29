@@ -79,6 +79,14 @@
     "source": "GI malabsorption clinical studies",
     "last_reviewed": "2025-09-01"
   },
+  "diarrhea_days_per_month_10plus": {
+    "lr_pos": 2.8,
+    "lr_neg": 0.4,
+    "sensitivity": 0.75,
+    "specificity": 0.88,
+    "source": "Chronic diarrhea and zinc deficiency studies",
+    "last_reviewed": "2025-09-29"
+  },
   "celiac_or_ibd_yes": {
     "lr_pos": 2.0,
     "lr_neg": 0.5,

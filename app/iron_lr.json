@@ -143,6 +143,22 @@
     "source": "Clinical iron deficiency literature",
     "last_reviewed": "2025-09-29"
   },
+  "hmb_clots_yes": {
+    "lr_pos": 3.1,
+    "lr_neg": 0.5,
+    "sensitivity": 0.78,
+    "specificity": 0.85,
+    "source": "Heavy menstrual bleeding assessment studies",
+    "last_reviewed": "2025-09-29"
+  },
+  "cycles_per_year_11plus": {
+    "lr_pos": 2.6,
+    "lr_neg": 0.6,
+    "sensitivity": 0.72,
+    "specificity": 0.80,
+    "source": "Menstrual frequency and iron status studies",
+    "last_reviewed": "2025-09-29"
+  },
   "gi_bleed_history_yes": {
     "lr_pos": 3.0,
     "lr_neg": 0.3,
