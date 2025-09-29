@@ -345,4 +345,79 @@ def answers_to_tokens(ans: Dict[str, Any]) -> List[str]:
             for item in items:
                 tokens.append(f"{k}_{norm_token(item)}")
 
+    # --- New HIGH-SIGNAL items ---
+
+    # Menstrual quantifiers (iron)
+    peak_items = ans.get("hmb_peak_items_per_day")  # int
+    if peak_items is not None:
+        try:
+            n = int(str(peak_items).strip())
+            if n >= 6: tokens.append("hmb_peak_items_6plus")
+            elif n >= 4: tokens.append("hmb_peak_items_4_5")
+            else: tokens.append("hmb_peak_items_lt4")
+        except: pass
+    if yesno_token(ans.get("hmb_clots"), "hmb_clots"):
+        tokens.append(yesno_token(ans.get("hmb_clots"), "hmb_clots"))
+    if yesno_token(ans.get("hmb_flooding"), "hmb_flooding"):
+        tokens.append(yesno_token(ans.get("hmb_flooding"), "hmb_flooding"))
+    cyc = ans.get("cycles_per_year")
+    if cyc is not None:
+        try:
+            c = int(str(cyc).strip())
+            if c < 9: tokens.append("cycles_per_year_lt9")
+            elif c < 11: tokens.append("cycles_per_year_9_10")
+            else: tokens.append("cycles_per_year_11plus")
+        except: pass
+
+    # Diet details (iron/zinc)
+    if ans.get("fortified_cereal_frequency"):
+        tokens += bucket_freq(ans["fortified_cereal_frequency"], "fortified_cereal")
+    if ans.get("heme_sources_frequency"):
+        tokens += bucket_freq(ans["heme_sources_frequency"], "heme_sources")
+    leg = ans.get("legumes_portion_cups_per_day")
+    if leg is not None:
+        try:
+            cups = float(str(leg).strip())
+            if cups >= 2: tokens.append("legumes_portion_2cups")
+        except: pass
+
+    # Absorption timing
+    if yesno_token(ans.get("tea_within_1h_meals"), "tea_within_1h"):
+        tokens.append(yesno_token(ans.get("tea_within_1h_meals"), "tea_within_1h"))
+    if ans.get("vit_c_pairing_frequency"):
+        tokens += bucket_freq(ans["vit_c_pairing_frequency"], "vit_c_pairing")
+    if ans.get("cast_iron_use_frequency"):
+        tokens += bucket_freq(ans["cast_iron_use_frequency"], "cast_iron_use")
+
+    # GI & meds detail
+    if ans.get("ppi_daily_weeks"):
+        try:
+            w = int(str(ans["ppi_daily_weeks"]).strip())
+            if w >= 8: tokens.append("ppi_daily_8w_plus")
+        except: pass
+    dpm = ans.get("diarrhea_days_per_month")
+    if dpm is not None:
+        try:
+            d = int(str(dpm).strip())
+            if d >= 10: tokens.append("diarrhea_days_per_month_10plus")
+        except: pass
+    if yesno_token(ans.get("ibd_active"), "ibd_active"):
+        tokens.append(yesno_token(ans.get("ibd_active"), "ibd_active"))
+
+    # Blood loss & donation
+    if yesno_token(ans.get("blood_donation_6mo"), "blood_donation_6mo"):
+        tokens.append(yesno_token(ans.get("blood_donation_6mo"), "blood_donation_6mo"))
+    if yesno_token(ans.get("gi_bleed_symptoms"), "gi_bleed_symptoms"):
+        tokens.append(yesno_token(ans.get("gi_bleed_symptoms"), "gi_bleed_symptoms"))
+
+    # Supplement adherence
+    adh = ans.get("supplement_zinc_days_14")
+    if adh is not None:
+        try:
+            d = int(str(adh).strip())
+            if d >= 12: tokens.append("supplement_zinc_adherence_12plus_14")
+        except: pass
+    if yesno_token(ans.get("iron_with_vitc"), "iron_with_vitc"):
+        tokens.append(yesno_token(ans.get("iron_with_vitc"), "iron_with_vitc"))
+
     return [t for t in tokens if t]
