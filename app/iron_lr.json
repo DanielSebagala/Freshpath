@@ -155,54 +155,14 @@
     "sensitivity": 0.18,
     "specificity": 0.85
   },
-  "biological_sex_female": {
-    "lr_pos": 2.5,
-    "lr_neg": 0.2,
-    "sensitivity": 0.88,
-    "specificity": 0.82
-  },
-  "biological_sex_male": {
-    "lr_pos": 0.25,
-    "lr_neg": 4.0,
-    "sensitivity": 0.92,
-    "specificity": 0.22
-  },
-  "age_18_24": {
-    "lr_pos": 2.2,
-    "lr_neg": 0.6,
-    "sensitivity": 0.45,
-    "specificity": 0.78
-  },
-  "age_25_34": {
-    "lr_pos": 1.8,
-    "lr_neg": 0.7,
-    "sensitivity": 0.42,
-    "specificity": 0.75
-  },
-  "age_35_44": {
-    "lr_pos": 1.4,
-    "lr_neg": 0.8,
-    "sensitivity": 0.38,
-    "specificity": 0.72
-  },
-  "age_45_54": {
-    "lr_pos": 0.8,
-    "lr_neg": 1.2,
-    "sensitivity": 0.75,
-    "specificity": 0.45
-  },
-  "age_55_64": {
-    "lr_pos": 0.6,
-    "lr_neg": 1.5,
-    "sensitivity": 0.82,
-    "specificity": 0.38
-  },
-  "age_65_plus": {
-    "lr_pos": 0.5,
-    "lr_neg": 1.8,
-    "sensitivity": 0.88,
-    "specificity": 0.32
-  },
+  "biological_sex_female": 1.0,
+  "biological_sex_male": 1.0,
+  "age_18_24": 1.0,
+  "age_25_34": 1.0,
+  "age_35_44": 1.0,
+  "age_45_54": 1.0,
+  "age_55_64": 1.0,
+  "age_65_plus": 1.0,
   "supplement_iron": {
     "lr_pos": 0.2,
     "lr_neg": 2.5,

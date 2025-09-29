@@ -1,0 +1,433 @@
+Goal: restore full logic (LR tables + backend weights + cross-overrides + per-token suppressions + group caps), remove double-counting, and make constants single-sourced. Apply the following patches exactly.
+
+1) Create a single source of truth for constants and paths
+
+Create app/utils/settings.py with this exact content:
+
+# app/utils/settings.py
+# =====================
+
+# --- Math knobs ---
+DEFAULT_LR_SHRINK = 0.60      # shrinkage in LOG space
+LOG_LR_CAP        = 6.0        # |log(LR)| cap (tempering)
+SCREENING_CAP     = 0.60       # product/display cap (not a clinical rule)
+
+# --- Demographics handling ---
+# 'ignore' => ignore sex/age LRs because priors already stratified
+# 'use'    => allow sex/age LRs (only if priors are NOT stratified)
+DEMOGRAPHIC_LRS_MODE = "ignore"   # "ignore" | "use"
+
+# --- Backend weights & overrides ---
+USE_BACKEND_WEIGHTS    = True     # include "Weighted Conditions"
+# How to combine backend with LR table for the SAME token:
+# 'augment_only' => add backend weight only if token NOT in LR table
+# 'multiply'     => multiply backend*LR when both exist (use carefully)
+BACKEND_COMBINE_MODE   = "augment_only"   # "augment_only" | "multiply"
+
+USE_CONTEXT_OVERRIDES  = True     # apply cross amplifiers/suppressors that depend on other tokens
+
+# --- Suppressions ---
+# Apply per-token suppressors (from suppression_index.json and backend)
+APPLY_PER_TOKEN_SUPPRESSIONS = True
+
+# --- Group correlation caps ---
+ENABLE_GROUP_CAPS = True
+GROUP_CAPS = {
+    "Iron": {
+        "menstrual_group": {
+            "members": ["menses_flow_heavy", "menses_duration_days_7plus"],
+            "max_lr": 3.5
+        },
+        "phytate_group": {
+            "members": ["phytate_rich_diet_daily", "diet_type_vegetarian_diet"],
+            "max_lr": 3.0
+        },
+    },
+    "Zinc": {
+        "seafood_group": {
+            "members": ["oyster_consumption_often", "shellfish_consumption_often"],
+            "max_lr": 2.5
+        }
+    }
+}
+
+# --- Canonical data paths (adjust if needed) ---
+IRON_LR_PATH     = "app/iron_lr.json"
+ZINC_LR_PATH     = "app/zinc_lr.json"
+SUPPRESSION_PATH = "app/suppression_index.json"
+BACKEND_PATH     = "app/freshpath_deficiency_backend.json"  # UX/config with weights & cross rules
+
+# Optional datasets (tests/demos)
+IRON_DATASET_PATH = "app/iron_database.json"
+
+2) Replace app/utils/compute_lr.py with numerically safe LR math
+# app/utils/compute_lr.py
+import math
+from app.utils.settings import DEFAULT_LR_SHRINK, LOG_LR_CAP
+
+def _cap_abs(x: float, cap: float) -> float:
+    if x > cap:  return cap
+    if x < -cap: return -cap
+    return x
+
+def shrink_lr(lr: float, s: float = DEFAULT_LR_SHRINK) -> float:
+    """
+    Shrink LR in LOG space and cap extremes. Neutral (1.0) stays 1.0.
+    """
+    lr = max(float(lr), 1e-9)
+    if abs(lr - 1.0) < 1e-12:
+        return 1.0
+    lo = _cap_abs(math.log(lr), LOG_LR_CAP)
+    return math.exp(s * lo)
+
+def combine_lrs_multiplicative(lrs) -> float:
+    """
+    Multiply LRs in log space with caps (numerically stable).
+    """
+    total_log = 0.0
+    for lr in (lrs or [1.0]):
+        lr = max(float(lr), 1e-9)
+        total_log += _cap_abs(math.log(lr), LOG_LR_CAP)
+    return math.exp(_cap_abs(total_log, LOG_LR_CAP))
+
+def lr_from_sens_spec(sens: float, spec: float) -> tuple[float, float]:
+    """
+    Convenience: compute (lr_pos, lr_neg) from sensitivity/specificity.
+    """
+    sens = min(max(float(sens), 1e-9), 1 - 1e-9)
+    spec = min(max(float(spec), 1e-9), 1 - 1e-9)
+    lr_pos = sens / (1 - spec)
+    lr_neg = (1 - sens) / spec
+    return lr_pos, lr_neg
+
+3) Replace app/utils/context.py to load LR tables + backend + suppression without doing math
+# app/utils/context.py
+# ====================
+import json, os
+from typing import Dict, Any
+from app.utils.settings import (
+    IRON_LR_PATH, ZINC_LR_PATH, SUPPRESSION_PATH, BACKEND_PATH,
+    DEMOGRAPHIC_LRS_MODE, USE_BACKEND_WEIGHTS, USE_CONTEXT_OVERRIDES
+)
+
+def _load_json(path: str) -> dict:
+    if not os.path.exists(path):
+        return {}
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+def _neutralize_demographic_entries(table: Dict[str, Any]) -> Dict[str, Any]:
+    if DEMOGRAPHIC_LRS_MODE != "ignore":
+        return table
+    out: Dict[str, Any] = {}
+    for k, v in (table or {}).items():
+        if k.startswith(("biological_sex_", "age_")):
+            out[k] = 1.0 if isinstance(v, (int, float)) else {"lr_pos": 1.0, "lr_neg": 1.0}
+        else:
+            out[k] = v
+    return out
+
+def _as_scalar_lr(table: Dict[str, Any]) -> Dict[str, float]:
+    """Extract a scalar LR per token (prefer dict['lr_pos'] if present)."""
+    out: Dict[str, float] = {}
+    for k, v in (table or {}).items():
+        if isinstance(v, (int, float)):
+            out[k] = float(v)
+        elif isinstance(v, dict):
+            out[k] = float(v.get("lr_pos", 1.0))
+        else:
+            out[k] = 1.0
+    return out
+
+def _extract_backend(nutrient_block: Dict[str, Any]) -> Dict[str, Any]:
+    if not nutrient_block:
+        return {"weights": {}, "suppressors": {}, "overrides": {}}
+    weights      = nutrient_block.get("Weighted Conditions")     or {}
+    suppressors  = nutrient_block.get("Suppression Conditions")  or {}
+    x_sup        = nutrient_block.get("Cross Suppressions")      or {}
+    x_amp        = nutrient_block.get("Cross Amplifiers")        or {}
+
+    overrides: Dict[str, Dict[str, float]] = {}
+    for trigger, targets in x_sup.items():
+        for tgt, mult in (targets or {}).items():
+            overrides.setdefault(tgt, {})[trigger] = float(mult)
+    for trigger, targets in x_amp.items():
+        for tgt, mult in (targets or {}).items():
+            overrides.setdefault(tgt, {})[trigger] = float(mult)
+
+    return {
+        "weights": {k: float(v) for k, v in weights.items()},
+        "suppressors": {k: float(v) for k, v in suppressors.items()},
+        "overrides": overrides
+    }
+
+def load_context(user_meta: Dict[str, Any] | None = None) -> Dict[str, Any]:
+    # Example priors (replace with your detailed stratification as needed)
+    priors = {
+        "Iron": 0.18 if (user_meta or {}).get("menstruating_female") else 0.025,
+        "Zinc": 0.08,
+    }
+
+    iron_lr_raw = _neutralize_demographic_entries(_load_json(IRON_LR_PATH))
+    zinc_lr_raw = _neutralize_demographic_entries(_load_json(ZINC_LR_PATH))
+
+    lr_tables = {
+        "Iron": _as_scalar_lr(iron_lr_raw),
+        "Zinc": _as_scalar_lr(zinc_lr_raw),
+    }
+
+    suppression_index = _load_json(SUPPRESSION_PATH) or {}
+    backend_all = _load_json(BACKEND_PATH) or {}
+    backend = {
+        "Iron": _extract_backend(backend_all.get("Iron", {})),
+        "Zinc": _extract_backend(backend_all.get("Zinc", {})),
+    } if (USE_BACKEND_WEIGHTS or USE_CONTEXT_OVERRIDES) else {"Iron": {}, "Zinc": {}}
+
+    return {
+        "priors": priors,
+        "lr_tables": lr_tables,
+        "suppression_index": suppression_index,
+        "backend": backend,
+    }
+
+4) Replace app/utils/scoring.py to combine LR + backend + overrides + per-token suppressions + group caps (and cap the screen result)
+# app/utils/scoring.py
+# ====================
+from typing import Dict, List, Tuple
+from app.utils.settings import (
+    SCREENING_CAP, DEMOGRAPHIC_LRS_MODE,
+    USE_BACKEND_WEIGHTS, BACKEND_COMBINE_MODE,
+    USE_CONTEXT_OVERRIDES, APPLY_PER_TOKEN_SUPPRESSIONS,
+    ENABLE_GROUP_CAPS, GROUP_CAPS
+)
+from app.utils.compute_lr import shrink_lr
+
+_DEMO_PREFIXES = ("biological_sex_", "age_")
+
+def _is_demo(t: str) -> bool:
+    return any(t.startswith(p) for p in _DEMO_PREFIXES)
+
+def _odds(p: float) -> float:
+    p = min(max(float(p), 1e-9), 1 - 1e-9)
+    return p / (1 - p)
+
+def _prob(o: float) -> float:
+    return o / (1 + o)
+
+def _cap_screening(p: float) -> Tuple[float, bool]:
+    capped = min(float(p), SCREENING_CAP)
+    return capped, (capped + 1e-12 < p)
+
+def _combine_linear(lrs: List[float]) -> float:
+    out = 1.0
+    for lr in (lrs or [1.0]):
+        out *= float(lr)
+    return max(out, 1e-9)
+
+def _apply_group_caps(nutrient: str, token_to_lr: Dict[str, float]) -> Dict[str, float]:
+    if not ENABLE_GROUP_CAPS:
+        return token_to_lr
+    cfg = GROUP_CAPS.get(nutrient) or {}
+    if not cfg:
+        return token_to_lr
+    out = dict(token_to_lr)
+    for gname, gcfg in cfg.items():
+        members = gcfg.get("members", [])
+        max_lr  = float(gcfg.get("max_lr", 3.5))
+        prod = 1.0
+        present = [m for m in members if m in out]
+        if not present:
+            continue
+        for m in present:
+            prod *= max(out[m], 1e-9)
+        if prod > max_lr:
+            scale = (max_lr / prod) ** (1.0 / max(1, len(present)))
+            for m in present:
+                out[m] = max(out[m] * scale, 1e-9)
+    return out
+
+def _collect_per_token_suppressors(nutrient: str, tokens: List[str], ctx: Dict[str, object]) -> List[float]:
+    if not APPLY_PER_TOKEN_SUPPRESSIONS:
+        return []
+    sups: List[float] = []
+    sup_idx = (ctx.get("suppression_index") or {}).get(nutrient) or {}
+    for t in tokens:
+        if t in sup_idx:
+            sups.append(float(sup_idx[t]))
+    backend = (ctx.get("backend") or {}).get(nutrient) or {}
+    b_sups = (backend.get("suppressors") or {})
+    for t in tokens:
+        if t in b_sups:
+            sups.append(float(b_sups[t]))
+    return sups
+
+def _apply_overrides(nutrient: str, token_to_lr: Dict[str, float], tokens: List[str], ctx: Dict[str, object]) -> Dict[str, float]:
+    if not USE_CONTEXT_OVERRIDES:
+        return token_to_lr
+    backend = (ctx.get("backend") or {}).get(nutrient) or {}
+    overrides = backend.get("overrides") or {}
+    out = dict(token_to_lr)
+    for target, trig_map in overrides.items():
+        if target not in out:
+            continue
+        mult = 1.0
+        for trigger, m in (trig_map or {}).items():
+            if trigger in tokens:
+                mult *= float(m)
+        if mult != 1.0:
+            out[target] = max(out[target] * mult, 1e-9)
+    return out
+
+def _merge_backend_weights(nutrient: str, base_lr: Dict[str, float], tokens: List[str], ctx: Dict[str, object]) -> Dict[str, float]:
+    if not USE_BACKEND_WEIGHTS:
+        return base_lr
+    backend = (ctx.get("backend") or {}).get(nutrient) or {}
+    b_w = backend.get("weights") or {}
+    out = dict(base_lr)
+    for t in tokens:
+        if t not in b_w:
+            continue
+        if t in out:
+            if BACKEND_COMBINE_MODE == "multiply":
+                out[t] *= float(b_w[t])
+        else:
+            out[t] = float(b_w[t])
+    return out
+
+def _build_token_lrs(nutrient: str, tokens: List[str], ctx: Dict[str, object]) -> Dict[str, float]:
+    table = (ctx.get("lr_tables") or {}).get(nutrient) or {}
+    token_lr: Dict[str, float] = {}
+    for t in tokens:
+        if DEMOGRAPHIC_LRS_MODE == "ignore" and _is_demo(t):
+            continue
+        if t in table:
+            token_lr[t] = float(table[t])
+    token_lr = _merge_backend_weights(nutrient, token_lr, tokens, ctx)
+    token_lr = _apply_overrides(nutrient, token_lr, tokens, ctx)
+    token_lr = _apply_group_caps(nutrient, token_lr)
+    for k in list(token_lr.keys()):
+        token_lr[k] = shrink_lr(token_lr[k])
+    return token_lr
+
+def _score(prior: float, token_lrs: Dict[str, float], per_token_sups: List[float]) -> Tuple[float, bool, int]:
+    lr_prod = _combine_linear(list(token_lrs.values()))
+    sup = 1.0
+    for s in (per_token_sups or []):
+        sup *= float(s)
+    sup = max(sup, 1e-9)
+    posterior = _prob(_odds(prior) * lr_prod * sup)
+    p_cap, flag = _cap_screening(posterior)
+    return p_cap, flag, len(token_lrs)
+
+def score_all_nutrients(tokens: List[str], ctx: Dict[str, object]) -> List[Dict[str, object]]:
+    out: List[Dict[str, object]] = []
+    priors: Dict[str, float] = (ctx.get("priors") or {})
+    for nutrient, prior in priors.items():
+        token_lrs = _build_token_lrs(nutrient, tokens, ctx)
+        per_token_sups = _collect_per_token_suppressors(nutrient, tokens, ctx)
+        p, capped, n_ev = _score(float(prior), token_lrs, per_token_sups)
+        out.append({
+            "name": nutrient,
+            "probability": p,
+            "screening_cap_applied": capped,
+            "n_evidence": n_ev,
+            "tokens_used": sorted(list(token_lrs.keys())),
+            "suppressors_count": len(per_token_sups)
+        })
+    return out
+
+5) (Optional) Normalize LR JSONs once if needed
+
+Create tools/repair_specs.py and run it once to neutralize demographic LRs and ensure every dict has lr_pos:
+
+# tools/repair_specs.py
+import json, os
+from app.utils.settings import IRON_LR_PATH, ZINC_LR_PATH, DEMOGRAPHIC_LRS_MODE
+
+DEMO_PREFIXES = ("biological_sex_", "age_")
+
+def normalize_lr_file(path: str):
+    if not os.path.exists(path):
+        print(f"skip (missing): {path}")
+        return
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    changed = False
+    out = {}
+    for k, v in (data or {}).items():
+        if DEMOGRAPHIC_LRS_MODE == "ignore" and k.startswith(DEMO_PREFIXES):
+            out[k] = 1.0
+            changed = True
+            continue
+
+        if isinstance(v, (int, float)):
+            out[k] = float(v)
+        elif isinstance(v, dict):
+            obj = dict(v)
+            if "lr_pos" not in obj:
+                if "sensitivity" in obj and "specificity" in obj:
+                    sens = max(min(float(obj["sensitivity"]), 1 - 1e-9), 1e-9)
+                    spec = max(min(float(obj["specificity"]), 1 - 1e-9), 1e-9)
+                    obj["lr_pos"] = sens / (1 - spec)
+                else:
+                    obj["lr_pos"] = 1.0
+                changed = True
+            out[k] = obj
+        else:
+            out[k] = 1.0
+            changed = True
+
+    if changed:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(out, f, indent=2, ensure_ascii=False)
+        print(f"normalized: {path}")
+    else:
+        print(f"ok: {path}")
+
+if __name__ == "__main__":
+    normalize_lr_file(IRON_LR_PATH)
+    normalize_lr_file(ZINC_LR_PATH)
+
+
+Run:
+
+python -m tools.repair_specs
+
+6) Quick verification (sanity)
+
+Use your existing sanity_check.py, or run this tiny smoke test in a scratch cell:
+
+from app.utils.context import load_context
+from app.utils.scoring import score_all_nutrients
+from app.utils.vectorize import answers_to_tokens
+
+answers = {
+  "age": 19,
+  "biological_sex": "female",
+  "diet_type": "vegetarian_diet",
+  "menses_flow": "heavy",
+  "menses_duration_days": 7,
+  "red_meat_frequency": "never",
+}
+tokens = answers_to_tokens(answers)
+ctx = load_context(user_meta={"menstruating_female": True})
+print(tokens)
+print(score_all_nutrients(tokens, ctx))
+
+
+You should see:
+
+sensible tokens (e.g., age_18_25, biological_sex_female, diet_type_vegetarian_diet, menses_flow_heavy, menses_duration_days_7plus, red_meat_frequency_never)
+
+Iron probability in a plausible band (capped if >0.60)
+
+screening_cap_applied showing True only when appropriate.
+
+7) Guardrails to keep Replit AI from breaking this again
+
+Only let it edit these files for math: app/utils/settings.py, app/utils/compute_lr.py, app/utils/scoring.py, app/utils/context.py.
+
+Tell it: “Do not edit vectorize.py token names unless we explicitly add new survey fields.”
+
+Tell it: “Do not move weights between LR JSONs, suppression_index, and backend JSON. Each layer stays in its lane.”

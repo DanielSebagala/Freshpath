@@ -161,30 +161,10 @@
     "sensitivity": 0.28,
     "specificity": 0.75
   },
-  "biological_sex_female": {
-    "lr_pos": 1.8,
-    "lr_neg": 0.6,
-    "sensitivity": 0.68,
-    "specificity": 0.65
-  },
-  "biological_sex_male": {
-    "lr_pos": 0.5,
-    "lr_neg": 1.6,
-    "sensitivity": 0.82,
-    "specificity": 0.38
-  },
-  "age_18_24": {
-    "lr_pos": 1.6,
-    "lr_neg": 0.7,
-    "sensitivity": 0.38,
-    "specificity": 0.75
-  },
-  "age_25_29": {
-    "lr_pos": 1.4,
-    "lr_neg": 0.8,
-    "sensitivity": 0.32,
-    "specificity": 0.72
-  },
+  "biological_sex_female": 1.0,
+  "biological_sex_male": 1.0,
+  "age_18_24": 1.0,
+  "age_25_29": 1.0,
   "supplement_zinc": {
     "lr_pos": 0.3,
     "lr_neg": 2.2,
@@ -227,18 +207,8 @@
     "sensitivity": 0.68,
     "specificity": 0.48
   },
-  "age_55_64": {
-    "lr_pos": 0.8,
-    "lr_neg": 1.2,
-    "sensitivity": 0.72,
-    "specificity": 0.38
-  },
-  "age_65_plus": {
-    "lr_pos": 0.7,
-    "lr_neg": 1.4,
-    "sensitivity": 0.75,
-    "specificity": 0.35
-  },
+  "age_55_64": 1.0,
+  "age_65_plus": 1.0,
   "region_coastal": {
     "lr_pos": 0.5,
     "lr_neg": 1.6,
