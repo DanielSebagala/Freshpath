@@ -45,17 +45,29 @@ def _extract_backend(nutrient_block: Dict[str, Any]) -> Dict[str, Any]:
     x_sup        = nutrient_block.get("Cross Suppressions")      or {}
     x_amp        = nutrient_block.get("Cross Amplifiers")        or {}
 
-    # Cross Suppressions/Amplifiers format: {"trigger1|trigger2": multiplier}
+    # Cross Suppressions/Amplifiers format: 
+    # Old: {"trigger1|trigger2": multiplier}
+    # New: {"trigger": {"target1": multiplier1, "target2": multiplier2}}
     # Convert to overrides format: {"target": {"trigger": multiplier}}
     overrides: Dict[str, Dict[str, float]] = {}
     
     for trigger_combo, mult in x_sup.items():
-        # For now, treat the entire combo as a single trigger
-        # This could be enhanced to parse individual triggers
-        overrides.setdefault(trigger_combo, {})[trigger_combo] = float(mult)
+        if isinstance(mult, dict):
+            # New nested format: trigger -> {target: multiplier}
+            for target, multiplier in mult.items():
+                overrides.setdefault(target, {})[trigger_combo] = float(multiplier)
+        else:
+            # Old format: treat the entire combo as a single trigger
+            overrides.setdefault(trigger_combo, {})[trigger_combo] = float(mult)
     
     for trigger_combo, mult in x_amp.items():
-        overrides.setdefault(trigger_combo, {})[trigger_combo] = float(mult)
+        if isinstance(mult, dict):
+            # New nested format: trigger -> {target: multiplier}  
+            for target, multiplier in mult.items():
+                overrides.setdefault(target, {})[trigger_combo] = float(multiplier)
+        else:
+            # Old format: treat the entire combo as a single trigger
+            overrides.setdefault(trigger_combo, {})[trigger_combo] = float(mult)
 
     return {
         "weights": {k: float(v) for k, v in weights.items()},

@@ -1,6 +1,8 @@
 # app/utils/scoring.py
 # ====================
-from typing import Dict, List, Tuple
+from typing import Dict, List, Tuple, Optional
+import math
+import random
 from .settings import (
     SCREENING_CAP, DEMOGRAPHIC_LRS_MODE,
     USE_BACKEND_WEIGHTS, BACKEND_COMBINE_MODE,
@@ -126,19 +128,81 @@ def _score(prior: float, token_lrs: Dict[str, float], per_token_sups: List[float
     p_cap, flag = _cap_screening(posterior)
     return p_cap, flag, len(token_lrs)
 
-def score_all_nutrients(tokens: List[str], ctx: Dict[str, object]) -> List[Dict[str, object]]:
+def _monte_carlo_uncertainty(
+    prior: float, 
+    token_lrs: Dict[str, float], 
+    per_token_sups: List[float], 
+    n_samples: int = 100,
+    jitter_std: float = 0.1
+) -> Tuple[float, float, float]:
+    """
+    Perform Monte Carlo sampling with jitter for uncertainty quantification.
+    
+    Returns:
+        (mean_prob, lower_bound, upper_bound) where bounds are 5th/95th percentiles
+    """
+    samples = []
+    
+    for _ in range(n_samples):
+        # Add jitter to likelihood ratios (in log space for stability)
+        jittered_lrs = {}
+        for token, lr in token_lrs.items():
+            log_lr = math.log(max(lr, 1e-9))
+            jittered_log_lr = log_lr + random.gauss(0, jitter_std)
+            jittered_lrs[token] = math.exp(jittered_log_lr)
+        
+        # Add jitter to suppressors
+        jittered_sups = []
+        for sup in per_token_sups:
+            log_sup = math.log(max(sup, 1e-9))
+            jittered_log_sup = log_sup + random.gauss(0, jitter_std * 0.5)  # Less jitter for suppressors
+            jittered_sups.append(math.exp(jittered_log_sup))
+        
+        # Compute posterior with jittered values
+        p_sample, _, _ = _score(prior, jittered_lrs, jittered_sups)
+        samples.append(p_sample)
+    
+    # Compute statistics
+    samples.sort()
+    mean_prob = sum(samples) / len(samples)
+    lower_bound = samples[int(0.05 * len(samples))]  # 5th percentile
+    upper_bound = samples[int(0.95 * len(samples))]  # 95th percentile
+    
+    return mean_prob, lower_bound, upper_bound
+
+def score_all_nutrients(
+    tokens: List[str], 
+    ctx: Dict[str, object], 
+    include_uncertainty: bool = False
+) -> List[Dict[str, object]]:
     out: List[Dict[str, object]] = []
     priors: Dict[str, float] = (ctx.get("priors") or {})
     for nutrient, prior in priors.items():
         token_lrs = _build_token_lrs(nutrient, tokens, ctx)
         per_token_sups = _collect_per_token_suppressors(nutrient, tokens, ctx)
         p, capped, n_ev = _score(float(prior), token_lrs, per_token_sups)
-        out.append({
+        
+        result = {
             "name": nutrient,
             "probability": p,
             "screening_cap_applied": capped,
             "n_evidence": n_ev,
             "tokens_used": sorted(list(token_lrs.keys())),
             "suppressors_count": len(per_token_sups)
-        })
+        }
+        
+        # Add uncertainty quantification if requested
+        if include_uncertainty and len(token_lrs) > 0:
+            mean_p, lower_p, upper_p = _monte_carlo_uncertainty(
+                float(prior), token_lrs, per_token_sups
+            )
+            result.update({
+                "uncertainty": {
+                    "mean_probability": mean_p,
+                    "confidence_interval_90": [lower_p, upper_p],
+                    "uncertainty_width": upper_p - lower_p
+                }
+            })
+        
+        out.append(result)
     return out
