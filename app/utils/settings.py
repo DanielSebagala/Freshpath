@@ -28,14 +28,22 @@ APPLY_PER_TOKEN_SUPPRESSIONS = True
 ENABLE_GROUP_CAPS = True
 GROUP_CAPS = {
     "Iron": {
-        "menstrual_group": {
+        "menstrual_flow": {
+            "members": ["menses_flow_heavy"],
+            "max_lr": 2.5
+        },
+        "menstrual_duration": {
+            "members": ["menses_duration_days_7plus"],
+            "max_lr": 2.5
+        },
+        "menstrual_combined": {
             "members": ["menses_flow_heavy", "menses_duration_days_7plus"],
-            "max_lr": 3.5
+            "max_lr": 4.0
         },
         "phytate_group": {
             "members": ["phytate_rich_diet_daily", "diet_type_vegetarian_diet"],
             "max_lr": 3.0
-        },
+        }
     },
     "Zinc": {
         "seafood_group": {
