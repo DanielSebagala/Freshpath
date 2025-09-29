@@ -1,0 +1,393 @@
+🚀 IMPLEMENTATION BRIEF — “Max-Accuracy (No Labs)” Upgrade
+
+Goal: Maximize accuracy for screening-based diet plans (not diagnosis) by improving signals, math, calibration, and guardrails — without lab data.
+
+Apply these tasks in order. Do not rename files. Do not move logic across layers (LR tables vs suppressions vs backend).
+
+0) Preflight
+
+Ensure these packages are installed: pytest pyyaml
+
+Ensure package init files exist:
+
+touch app/__init__.py app/utils/__init__.py
+
+1) Survey signal upgrades → tokenization
+1.1 Update app/utils/vectorize.py — add fields & tokens
+
+At the bottom of answers_to_tokens, before deduplication:
+
+    # --- New HIGH-SIGNAL items ---
+
+    # Menstrual quantifiers (iron)
+    peak_items = ans.get("hmb_peak_items_per_day")  # int
+    if peak_items is not None:
+        try:
+            n = int(str(peak_items).strip())
+            if n >= 6: tokens.append("hmb_peak_items_6plus")
+            elif n >= 4: tokens.append("hmb_peak_items_4_5")
+            else: tokens.append("hmb_peak_items_lt4")
+        except: pass
+    if yesno_token(ans.get("hmb_clots"), "hmb_clots"):
+        tokens.append(yesno_token(ans.get("hmb_clots"), "hmb_clots"))
+    if yesno_token(ans.get("hmb_flooding"), "hmb_flooding"):
+        tokens.append(yesno_token(ans.get("hmb_flooding"), "hmb_flooding"))
+    cyc = ans.get("cycles_per_year")
+    if cyc is not None:
+        try:
+            c = int(str(cyc).strip())
+            if c < 9: tokens.append("cycles_per_year_lt9")
+            elif c < 11: tokens.append("cycles_per_year_9_10")
+            else: tokens.append("cycles_per_year_11plus")
+        except: pass
+
+    # Diet details (iron/zinc)
+    if ans.get("fortified_cereal_frequency"):
+        tokens += bucket_freq(ans["fortified_cereal_frequency"], "fortified_cereal")
+    if ans.get("heme_sources_frequency"):
+        tokens += bucket_freq(ans["heme_sources_frequency"], "heme_sources")
+    leg = ans.get("legumes_portion_cups_per_day")
+    if leg is not None:
+        try:
+            cups = float(str(leg).strip())
+            if cups >= 2: tokens.append("legumes_portion_2cups")
+        except: pass
+
+    # Absorption timing
+    if yesno_token(ans.get("tea_within_1h_meals"), "tea_within_1h"):
+        tokens.append(yesno_token(ans.get("tea_within_1h_meals"), "tea_within_1h"))
+    if ans.get("vit_c_pairing_frequency"):
+        tokens += bucket_freq(ans["vit_c_pairing_frequency"], "vit_c_pairing")
+    if ans.get("cast_iron_use_frequency"):
+        tokens += bucket_freq(ans["cast_iron_use_frequency"], "cast_iron_use")
+
+    # GI & meds detail
+    if ans.get("ppi_daily_weeks"):
+        try:
+            w = int(str(ans["ppi_daily_weeks"]).strip())
+            if w >= 8: tokens.append("ppi_daily_8w_plus")
+        except: pass
+    dpm = ans.get("diarrhea_days_per_month")
+    if dpm is not None:
+        try:
+            d = int(str(dpm).strip())
+            if d >= 10: tokens.append("diarrhea_days_per_month_10plus")
+        except: pass
+    if yesno_token(ans.get("ibd_active"), "ibd_active"):
+        tokens.append(yesno_token(ans.get("ibd_active"), "ibd_active"))
+
+    # Blood loss & donation
+    if yesno_token(ans.get("blood_donation_6mo"), "blood_donation_6mo"):
+        tokens.append(yesno_token(ans.get("blood_donation_6mo"), "blood_donation_6mo"))
+    if yesno_token(ans.get("gi_bleed_symptoms"), "gi_bleed_symptoms"):
+        tokens.append(yesno_token(ans.get("gi_bleed_symptoms"), "gi_bleed_symptoms"))
+
+    # Supplement adherence
+    adh = ans.get("supplement_zinc_days_14")
+    if adh is not None:
+        try:
+            d = int(str(adh).strip())
+            if d >= 12: tokens.append("supplement_zinc_adherence_12plus_14")
+        except: pass
+    if yesno_token(ans.get("iron_with_vitc"), "iron_with_vitc"):
+        tokens.append(yesno_token(ans.get("iron_with_vitc"), "iron_with_vitc"))
+
+
+Do not change any existing tokens. Only add these.
+
+2) Priors manifest (explicit, versioned)
+2.1 Create app/priors.yaml
+version: "1.0"
+definition:
+  iron_deficiency: "ferritin <15 µg/L (non-inflammatory context)"
+  notes: "Screening priors; product safety cap 60% applies to display."
+priors:
+  Iron:
+    default: 0.025
+    menstruating_female: 0.18
+  Zinc:
+    default: 0.08
+    menstruating_female: 0.10
+
+2.2 Patch app/utils/context.py to read priors from YAML
+
+Add at top:
+
+import yaml
+
+
+Replace the hard-coded priors block with:
+
+def _load_priors() -> dict:
+    path = os.path.join("app", "priors.yaml")
+    if not os.path.exists(path):
+        return {"Iron": 0.025, "Zinc": 0.08}
+    with open(path, "r", encoding="utf-8") as f:
+        y = yaml.safe_load(f) or {}
+    out = {}
+    p = (y.get("priors") or {})
+    # default + menstruating_female keys
+    out["Iron"] = (p.get("Iron", {}).get("default", 0.025))
+    out["Zinc"] = (p.get("Zinc", {}).get("default", 0.08))
+    return out
+
+def load_context(user_meta: Dict[str, Any] | None = None) -> Dict[str, Any]:
+    ...
+    priors_all = _load_priors()
+    menstruating = (user_meta or {}).get("menstruating_female")
+    if menstruating:
+        priors_all["Iron"] = (yaml.safe_load(open("app/priors.yaml"))["priors"]["Iron"].get("menstruating_female", priors_all["Iron"]))
+        priors_all["Zinc"] = (yaml.safe_load(open("app/priors.yaml"))["priors"]["Zinc"].get("menstruating_female", priors_all["Zinc"]))
+    priors = priors_all
+    ...
+
+3) Canonicalize Zinc LR & annotate
+3.1 Ensure a single file app/zinc_lr.json
+
+Remove duplicates/suffixed copies.
+
+For each entry, ensure either scalar or object with lr_pos.
+
+Add optional source and last_reviewed fields to objects (don’t change math).
+
+Example entry:
+
+"oyster_consumption_often": { "lr_pos": 0.55, "source": "FoodComp/Zn bioavailability heuristic", "last_reviewed": "2025-09-01" }
+
+
+Neutralize demographics in the LR file if priors are stratified (keep keys with 1.0).
+
+4) Context overrides (absorption timing)
+4.1 Edit app/freshpath_deficiency_backend.json
+
+Under the nutrient (e.g., "Iron"), ensure a cross section exists:
+
+"Iron": {
+  "Weighted Conditions": { },
+  "Suppression Conditions": { },
+  "Cross Suppressions": {
+    "tea_within_1h_yes": { "menses_flow_heavy": 0.9, "diet_type_vegetarian_diet": 0.85 }
+  },
+  "Cross Amplifiers": {
+    "vit_c_pairing_weekly": { "diet_type_vegetarian_diet": 1.1 },
+    "vit_c_pairing_daily":  { "diet_type_vegetarian_diet": 1.2 },
+    "iron_with_vitc_yes":   { "diet_type_vegetarian_diet": 1.15 }
+  }
+}
+
+
+The loader already converts these to uniform overrides; scoring applies them if trigger tokens appear.
+
+5) Group caps refinement
+5.1 Edit app/utils/settings.py
+
+Adjust GROUP_CAPS:
+
+GROUP_CAPS = {
+    "Iron": {
+        "menstrual_flow": {
+            "members": ["menses_flow_heavy"],
+            "max_lr": 2.5
+        },
+        "menstrual_duration": {
+            "members": ["menses_duration_days_7plus"],
+            "max_lr": 2.5
+        },
+        "menstrual_combined": {
+            "members": ["menses_flow_heavy", "menses_duration_days_7plus"],
+            "max_lr": 4.0
+        },
+        "phytate_group": {
+            "members": ["phytate_rich_diet_daily", "diet_type_vegetarian_diet"],
+            "max_lr": 3.0
+        }
+    },
+    "Zinc": {
+        "seafood_group": {
+            "members": ["oyster_consumption_often", "shellfish_consumption_often"],
+            "max_lr": 2.5
+        }
+    }
+}
+
+6) Uncertainty output (MC jitter)
+6.1 Patch app/utils/scoring.py
+
+Add near imports:
+
+import random, math
+
+
+Add function:
+
+def _posterior_mc(prior: float, token_lrs: Dict[str, float], sup: float, draws=200, jitter=0.15):
+    ps = []
+    o = max(min(prior, 1-1e-9), 1e-9) / (1 - max(min(prior, 1-1e-9), 1e-9))
+    for _ in range(draws):
+        lr_prod = 1.0
+        for lr in token_lrs.values():
+            j = math.exp(random.gauss(0.0, jitter))
+            lr_prod *= max(lr * j, 1e-9)
+        p = (o * lr_prod * sup)
+        p = p / (1 + p)
+        ps.append(p)
+    mu = sum(ps)/len(ps)
+    var = sum((x-mu)**2 for x in ps)/len(ps)
+    sd = var**0.5
+    return mu, sd, sum(x >= 0.35 for x in ps)/len(ps)
+
+
+In the return dict of each nutrient (inside score_all_nutrients loop), add:
+
+        mu, sd, pct = _posterior_mc(float(prior), token_lrs, 1.0 if not per_token_sups else max(1e-9, __import__("functools").reduce(lambda a,b:a*b, per_token_sups, 1.0)))
+        out[-1].update({"uncertainty_sd": sd, "pct_over_35": pct})
+
+7) Monotonicity guards (simple post-hoc)
+7.1 After you build out in score_all_nutrients, append:
+    # Monotonicity: if heavy + 7+ days present, ensure Iron prob ≥ a small floor
+    for r in out:
+        if r["name"] == "Iron":
+            toks = set(r.get("tokens_used", []))
+            if "menses_flow_heavy" in toks and "menses_duration_days_7plus" in toks:
+                r["probability"] = max(r["probability"], 0.20)
+
+
+(Adjust the floor later based on calibration data.)
+
+8) Startup schema & vocab validation
+8.1 Add app/utils/validate_specs.py (run at server start)
+import json, os
+from app.utils.vectorize import norm_token
+from app.utils.context import _load_json
+from app.utils.settings import IRON_LR_PATH, ZINC_LR_PATH, SUPPRESSION_PATH
+
+ALLOWED_PREFIXES = (
+    "age_","biological_sex_","menses_","diet_type_","red_meat_frequency_",
+    "oyster_consumption_","phytate_rich_diet_","chronic_diarrhea_","ppi_",
+    "tea_within_1h","vit_c_pairing_","cast_iron_use_","legumes_portion_",
+    "blood_donation_","gi_bleed_symptoms","ibd_active","supplement_","iron_with_vitc",
+    "hmb_","cycles_per_year_","diarrhea_days_per_month_"
+)
+
+def _check_keys(d: dict, name: str):
+    bad = []
+    for k in d.keys():
+        if not any(k.startswith(p) for p in ALLOWED_PREFIXES):
+            bad.append(k)
+    if bad:
+        raise AssertionError(f"{name}: unknown tokens {bad[:10]}...")
+
+def run_validations():
+    for path, name in [(IRON_LR_PATH,"iron_lr"),(ZINC_LR_PATH,"zinc_lr")]:
+        data = _load_json(path)
+        _check_keys(data, name)
+    sup = _load_json(SUPPRESSION_PATH)
+    for nutr, d in (sup or {}).items():
+        _check_keys(d, f"suppression_index[{nutr}]")
+
+8.2 Call it at API startup (in aids_anal.py main/server init):
+from app.utils.validate_specs import run_validations
+run_validations()
+
+9) Calibration pipeline (label-free proxy)
+9.1 Create app/calibration/isotonic_store.json (empty to start)
+{
+  "Iron": [],
+  "Zinc": []
+}
+
+9.2 Create app/calibration/iso.py (simple binned calibrator)
+import json, os, math
+
+STORE = "app/calibration/isotonic_store.json"
+
+def _load():
+    if not os.path.exists(STORE): return {"Iron": [], "Zinc": []}
+    return json.load(open(STORE, "r", encoding="utf-8"))
+
+def _save(obj):
+    json.dump(obj, open(STORE, "w", encoding="utf-8"), indent=2)
+
+def record_outcome(nutrient: str, p_raw: float, improved: bool):
+    data = _load()
+    data.setdefault(nutrient, []).append({"p": float(p_raw), "y": 1 if improved else 0})
+    _save(data)
+
+def calibrate_lookup(nutrient: str, p: float) -> float:
+    data = _load().get(nutrient, [])
+    if len(data) < 100:
+        return p  # not enough evidence; identity
+    # bin by deciles
+    bins = [[] for _ in range(10)]
+    for r in data:
+        i = min(9, int(max(0.0,min(0.9999, r["p"])) * 10))
+        bins[i].append(r["y"])
+    means = [ (sum(b)/len(b) if b else None) for b in bins ]
+    # simple monotonic fill-forward/backward
+    last = 0.0
+    out = []
+    for m in means:
+        if m is None:
+            out.append(last)
+        else:
+            last = max(last, m)  # enforce monotonicity
+            out.append(last)
+    # map p to bin average
+    idx = min(9, int(max(0.0,min(0.9999,p))*10))
+    return float(out[idx])
+
+9.3 Optional: call calibrate_lookup in API display layer (not in core math):
+
+When returning probabilities to UI, wrap p_display = calibrate_lookup(nutrient, p_raw).
+
+10) Tests — extend your suite
+10.1 Add tests/test_new_signals_and_uncertainty.py
+import math
+from app.utils.context import load_context
+from app.utils.scoring import score_all_nutrients
+from app.utils.vectorize import answers_to_tokens
+
+def test_menstrual_quantifiers_raise_iron():
+    base = {"age": 22, "biological_sex": "female", "diet_type": "omnivore"}
+    a1 = dict(base, menses_flow="light", menses_duration_days=4)
+    a2 = dict(base, menses_flow="heavy", menses_duration_days=7, hmb_peak_items_per_day=6, hmb_clots="yes")
+    t1, t2 = answers_to_tokens(a1), answers_to_tokens(a2)
+    ctx = load_context(user_meta={"menstruating_female": True})
+    p1 = [r for r in score_all_nutrients(t1, ctx) if r["name"]=="Iron"][0]["probability"]
+    p2 = [r for r in score_all_nutrients(t2, ctx) if r["name"]=="Iron"][0]["probability"]
+    assert p2 >= p1, "Heavier/longer flow with HMB quantifiers should not reduce Iron risk"
+
+def test_uncertainty_present():
+    answers = {"age": 35, "biological_sex": "male", "diet_type": "vegetarian_diet"}
+    ctx = load_context({})
+    res = [r for r in score_all_nutrients(answers_to_tokens(answers), ctx) if r["name"]=="Zinc"][0]
+    assert "uncertainty_sd" in res and res["uncertainty_sd"] >= 0.0
+
+
+Run:
+
+pytest -q
+
+11) Product rules for safe recs (return tier + confidence)
+11.1 In your API response (where you format results), derive:
+def to_tier(p):
+    if p < 0.05: return "very_low"
+    if p < 0.15: return "watch"
+    if p < 0.35: return "moderate"
+    return "elevated"
+
+def conf_from_sd(sd):
+    if sd < 0.05: return "high"
+    if sd < 0.10: return "medium"
+    return "low"
+
+
+Return tier and confidence alongside probability and flags.
+
+12) Final guardrails (leave as-is if already set)
+
+Keep DEMOGRAPHIC_LRS_MODE = "ignore" (avoid double-count with stratified priors).
+
+Keep BACKEND_COMBINE_MODE = "augment_only" unless explicitly told to multiply.
+
+Keep single suppression pass, group caps, and screening cap.
