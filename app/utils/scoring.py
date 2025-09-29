@@ -226,7 +226,8 @@ def _check_monotonicity_guards(
 def score_all_nutrients(
     tokens: List[str], 
     ctx: Dict[str, object], 
-    include_uncertainty: bool = False
+    include_uncertainty: bool = False,
+    apply_calibration: bool = False
 ) -> List[Dict[str, object]]:
     out: List[Dict[str, object]] = []
     priors: Dict[str, float] = (ctx.get("priors") or {})
@@ -274,4 +275,11 @@ def score_all_nutrients(
             })
         
         out.append(result)
+    
+    # Apply calibration if requested
+    if apply_calibration:
+        from .calibration import get_calibration_pipeline
+        pipeline = get_calibration_pipeline()
+        out = pipeline.calibrate_results(out)
+    
     return out
