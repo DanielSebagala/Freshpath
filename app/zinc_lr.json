@@ -3,7 +3,9 @@
     "lr_pos": 1.6,
     "lr_neg": 0.6,
     "sensitivity": 0.48,
-    "specificity": 0.78
+    "specificity": 0.78,
+    "source": "Dietary pattern Zn absorption studies",
+    "last_reviewed": "2025-09-01"
   },
   "diet_type_vegan_diet": {
     "lr_pos": 2.0,
@@ -45,13 +47,17 @@
     "lr_pos": 0.3,
     "lr_neg": 2.0,
     "sensitivity": 0.85,
-    "specificity": 0.28
+    "specificity": 0.28,
+    "source": "FoodComp/Zn bioavailability heuristic",
+    "last_reviewed": "2025-09-01"
   },
   "oyster_consumption_daily": {
     "lr_pos": 0.2,
     "lr_neg": 2.5,
     "sensitivity": 0.92,
-    "specificity": 0.22
+    "specificity": 0.22,
+    "source": "FoodComp/Zn bioavailability heuristic", 
+    "last_reviewed": "2025-09-01"
   },
   "fish_frequency_several_times_per_week": {
     "lr_pos": 0.8,
@@ -69,7 +75,9 @@
     "lr_pos": 2.0,
     "lr_neg": 0.5,
     "sensitivity": 0.62,
-    "specificity": 0.82
+    "specificity": 0.82,
+    "source": "GI malabsorption clinical studies",
+    "last_reviewed": "2025-09-01"
   },
   "celiac_or_ibd_yes": {
     "lr_pos": 2.0,
