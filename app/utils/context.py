@@ -88,7 +88,17 @@ def _load_priors() -> dict:
     out["Zinc"] = (p.get("Zinc", {}).get("default", 0.08))
     return out
 
-def load_context(user_meta: Dict[str, Any] | None = None) -> Dict[str, Any]:
+def load_context(user_meta: Dict[str, Any] | None = None, validate_schema: bool = True) -> Dict[str, Any]:
+    # Perform startup schema validation if requested
+    if validate_schema:
+        from .validation import startup_schema_validation
+        validation_report = startup_schema_validation()
+        if not validation_report["overall_valid"]:
+            print("⚠️  Schema validation detected issues:")
+            for error in validation_report["validation_errors"]:
+                print(f"   • {error}")
+            print("Continuing with context loading...")
+    
     priors_all = _load_priors()
     menstruating = (user_meta or {}).get("menstruating_female")
     if menstruating:
