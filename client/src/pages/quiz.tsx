@@ -1199,14 +1199,13 @@ export default function Quiz() {
             </motion.div>
           </AnimatePresence>
           {step > 0 && (
-            <Button 
+            <button 
               onClick={handleBack} 
-              variant="outline"
-              className="text-sm bg-primary text-white border-primary hover:bg-primary/90 hover:border-primary/90 font-medium rounded-full px-6 py-2 mt-4 transition-all duration-200"
+              className="text-sm text-muted-foreground dark:text-primary hover:underline font-medium mt-4 transition-all duration-200"
               data-testid="button-back"
             >
               ← Back
-            </Button>
+            </button>
           )}
         </div>
         <div className="w-full max-w-lg px-8 mt-8">
