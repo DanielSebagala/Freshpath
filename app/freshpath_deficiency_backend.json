@@ -73,14 +73,27 @@
       "economic_status_high_income_quality_protein|red_meat_frequency_daily": 0.7,
       "economic_status_high_income_quality_protein|oyster_consumption_weekly": 0.6,
       "supplement_timing_iron_zinc_separated|supplement_iron_with_zinc": 0.8,
-      "region_coastal|favorite_foods_fish_seafood": 0.75
+      "region_coastal|favorite_foods_fish_seafood": 0.75,
+      "tea_within_1h_yes": {
+        "menses_flow_heavy": 0.9,
+        "diet_type_vegetarian_diet": 0.85
+      }
     },
     "Cross Amplifiers": {
       "physical_discomforts_slow_wound_healing|physical_discomforts_frequent_infections": 1.3,
       "diet_pattern_asian_high_soy|phytate_rich_diet_unleavened_grains": 1.4,
       "diet_pattern_indian_high_legume_grain|red_meat_frequency_never": 1.5,
       "exercise_level_daily_intense|biological_sex_female": 1.2,
-      "lifestyle_college_processed_diet|economic_status_low_income_grain_heavy": 1.3
+      "lifestyle_college_processed_diet|economic_status_low_income_grain_heavy": 1.3,
+      "vit_c_pairing_weekly": {
+        "diet_type_vegetarian_diet": 1.1
+      },
+      "vit_c_pairing_daily": {
+        "diet_type_vegetarian_diet": 1.2
+      },
+      "iron_with_vitc_yes": {
+        "diet_type_vegetarian_diet": 1.15
+      }
     }
   },
   {
