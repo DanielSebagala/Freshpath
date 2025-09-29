@@ -78,8 +78,11 @@
         "menses_flow_heavy": 0.9,
         "diet_type_vegetarian_diet": 0.85
       },
+      "tea_with_meals_yes": {
+        "diet_type_vegetarian_diet": 0.90
+      },
       "coffee_with_meals_yes": {
-        "diet_type_vegetarian_diet": 0.9
+        "diet_type_vegetarian_diet": 0.90
       },
       "supplement_calcium": {
         "diet_type_vegetarian_diet": 0.9
@@ -100,6 +103,9 @@
       "iron_with_vitc_yes": {
         "diet_type_vegetarian_diet": 1.15,
         "red_meat_frequency_never": 1.12
+      },
+      "supplement_vitamin_c": {
+        "diet_type_vegetarian_diet": 1.10
       }
     }
   },
