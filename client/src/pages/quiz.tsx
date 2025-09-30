@@ -842,7 +842,7 @@ export default function Quiz() {
               key={opt}
               onClick={() => handleInput(opt)}
               variant="outline"
-              className="w-full bg-white text-primary border-2 border-primary rounded-full py-4 px-6 shadow-sm hover:bg-primary hover:text-white transition-all duration-200 text-center min-h-[52px] font-medium"
+              className="w-full bg-white dark:bg-gray-800 text-primary dark:text-white border-2 border-primary dark:border-primary rounded-full py-4 px-6 shadow-sm hover:bg-primary hover:text-white dark:hover:bg-primary dark:hover:text-white transition-all duration-200 text-center min-h-[52px] font-medium"
               data-testid={`button-option-${index}`}
             >
               {opt}
@@ -860,10 +860,10 @@ export default function Quiz() {
               key={opt}
               onClick={() => toggleOption(opt)}
               variant="outline"
-              className={`w-full text-center border-2 border-primary rounded-full py-4 px-6 transition-all duration-200 min-h-[52px] font-medium ${
+              className={`w-full text-center border-2 border-primary dark:border-primary rounded-full py-4 px-6 transition-all duration-200 min-h-[52px] font-medium ${
                 selectedOptions.includes(opt)
                   ? "bg-primary text-white shadow-md"
-                  : "bg-white text-primary hover:bg-primary hover:text-white"
+                  : "bg-white dark:bg-gray-800 text-primary dark:text-white hover:bg-primary hover:text-white dark:hover:bg-primary dark:hover:text-white"
               }`}
               data-testid={`button-multi-option-${index}`}
             >
