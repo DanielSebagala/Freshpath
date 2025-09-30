@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Link } from "wouter";
 import freshpathLogo from "@assets/freshpath-icon_1756867550411.png";
 
 export default function Navigation() {
@@ -35,16 +36,18 @@ export default function Navigation() {
     }`} data-testid="navigation">
       <div className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3" data-testid="logo">
-            <div className="w-10 h-10 flex items-center justify-center">
-              <img 
-                src={freshpathLogo} 
-                alt="FreshPath Logo" 
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <span className="text-2xl font-bold text-gradient">FreshPath</span>
-          </div>
+          <Link href="/">
+            <button className="flex items-center space-x-3 hover:opacity-80 transition-opacity" data-testid="logo">
+              <div className="w-10 h-10 flex items-center justify-center">
+                <img 
+                  src={freshpathLogo} 
+                  alt="FreshPath Logo" 
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <span className="text-2xl font-bold text-gradient">FreshPath</span>
+            </button>
+          </Link>
           
           <div className="hidden md:flex items-center space-x-8">
             <button 
