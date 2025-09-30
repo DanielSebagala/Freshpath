@@ -21,6 +21,9 @@ export default function Navigation() {
     const element = document.getElementById(sectionId);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      // If section doesn't exist on current page, navigate to home first
+      window.location.href = `/#${sectionId}`;
     }
     setIsMobileMenuOpen(false);
   };
