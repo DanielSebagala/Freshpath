@@ -716,6 +716,18 @@ export default function Quiz() {
   const total = filteredQuestions.length;
   const progress = Math.round(((step + 1) / total) * 100);
 
+  // Debug logging
+  useEffect(() => {
+    if (current) {
+      console.log('Current question:', {
+        step,
+        key: current.key,
+        label: current.label,
+        optionsPreview: current.options?.slice(0, 2)
+      });
+    }
+  }, [step, current]);
+
   const handleInput = (value: string | string[]) => {
     const newForm = { ...form, [current.key]: value };
     setForm(newForm);
@@ -836,10 +848,10 @@ export default function Quiz() {
     
     if (current.type === "select") {
       return (
-        <div className="space-y-4 max-w-sm mx-auto">
+        <div className="space-y-4 max-w-sm mx-auto" key={`select-${current.key}`}>
           {current.options?.map((opt, index) => (
             <Button
-              key={opt}
+              key={`${current.key}-${opt}-${index}`}
               onClick={() => handleInput(opt)}
               variant="outline"
               className="w-full bg-white dark:bg-gray-800 text-primary dark:text-white border-2 border-primary dark:border-primary rounded-full py-4 px-6 shadow-sm hover:bg-primary hover:text-white dark:hover:bg-primary dark:hover:text-white transition-all duration-200 text-center min-h-[52px] font-medium"
@@ -854,10 +866,10 @@ export default function Quiz() {
     
     if (current.type === "multi-select") {
       return (
-        <div className="space-y-4 max-w-sm mx-auto">
+        <div className="space-y-4 max-w-sm mx-auto" key={`multi-${current.key}`}>
           {current.options?.map((opt, index) => (
             <Button
-              key={opt}
+              key={`${current.key}-${opt}-${index}`}
               onClick={() => toggleOption(opt)}
               variant="outline"
               className={`w-full text-center border-2 border-primary dark:border-primary rounded-full py-4 px-6 transition-all duration-200 min-h-[52px] font-medium ${
@@ -1186,18 +1198,9 @@ export default function Quiz() {
           <h1 className="text-2xl md:text-3xl font-bold text-black dark:text-white leading-tight px-4" data-testid="text-question-label">
             {current.label}
           </h1>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={current.key}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
-              className="w-full px-4"
-            >
-              {renderQuestion()}
-            </motion.div>
-          </AnimatePresence>
+          <div key={current.key} className="w-full px-4">
+            {renderQuestion()}
+          </div>
           {step > 0 && (
             <button 
               onClick={handleBack} 
