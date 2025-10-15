@@ -1,10 +1,11 @@
-import { drizzle } from "drizzle-orm/neon-http";
-import { neon } from "@neondatabase/serverless";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
 import { users } from "@shared/schema";
 
 // Database connection wrapper that handles missing DATABASE_URL gracefully
 export class DatabaseConnection {
   private db: ReturnType<typeof drizzle> | null = null;
+  private sql: ReturnType<typeof postgres> | null = null;
   private isAvailable: boolean = false;
 
   constructor() {
@@ -30,8 +31,9 @@ export class DatabaseConnection {
         return;
       }
 
-      const connection = neon(databaseUrl);
-      this.db = drizzle(connection);
+      // Use standard PostgreSQL connection with postgres-js driver
+      this.sql = postgres(databaseUrl);
+      this.db = drizzle(this.sql);
       this.isAvailable = true;
       console.log("Database connection established successfully.");
     } catch (error) {
