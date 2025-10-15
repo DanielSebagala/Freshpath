@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { users } from "@shared/schema";
+import * as schema from "@shared/schema";
 
 // Database connection wrapper that handles missing DATABASE_URL gracefully
 export class DatabaseConnection {
@@ -33,7 +33,7 @@ export class DatabaseConnection {
 
       // Use standard PostgreSQL connection with postgres-js driver
       this.sql = postgres(databaseUrl);
-      this.db = drizzle(this.sql);
+      this.db = drizzle(this.sql, { schema });
       this.isAvailable = true;
       console.log("Database connection established successfully.");
     } catch (error) {
@@ -60,7 +60,7 @@ export class DatabaseConnection {
 
     try {
       // Simple query to test connection
-      await this.db.select().from(users).limit(1);
+      await this.db.select().from(schema.users).limit(1);
       return true;
     } catch (error) {
       console.warn("Database connection test failed:", error);

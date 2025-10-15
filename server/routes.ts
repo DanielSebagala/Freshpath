@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertQuizResponseSchema } from "@shared/schema";
+import { insertQuizResponseSchema, insertNutritionalAssessmentSchema } from "@shared/schema";
 import { spawn } from "child_process";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -889,19 +889,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = insertQuizResponseSchema.parse(req.body);
       const quizAnswers = validatedData.responses;
       
-      
-      // Call Python analysis system with timeout
+      // Call Bayesian analysis system
       const analysisResult = await runNutritionalAnalysis(quizAnswers);
       
-      // Save the original quiz responses (analysis results stored separately in response)
-      const quizData = insertQuizResponseSchema.parse({ responses: quizAnswers });
-      const savedResponse = await storage.createQuizResponse(quizData);
+      // Prepare comprehensive nutritional assessment data
+      const answers = quizAnswers as any; // Type assertion for flexible JSON structure
+      const assessmentData = {
+        // Demographics
+        age: answers.age?.toString() || null,
+        biologicalSex: answers.biological_sex || null,
+        raceEthnicity: answers.race_ethnicity || null,
+        region: answers.region || null,
+        goal: answers.goal || null,
+        
+        // Dietary Profile
+        dietType: answers.diet_type || null,
+        redMeatFrequency: answers.red_meat_frequency || null,
+        oysterConsumption: answers.oyster_consumption || null,
+        phytateRichDiet: answers.phytate_rich_diet || null,
+        alcoholUse: answers.alcohol_use || null,
+        smoking: answers.smoking || null,
+        
+        // Female-Specific
+        pregnancyStatus: answers.pregnancy_status || null,
+        postpartum12mo: answers.postpartum_12mo || null,
+        mensesFlow: answers.menses_flow || null,
+        mensesDurationDays: answers.menses_duration_days || answers.menses_duration || null,
+        lactation: answers.lactation || null,
+        
+        // Lifestyle & Health
+        exerciseLevel: answers.exercise_level || null,
+        sleepQuality: answers.sleep_quality || null,
+        stressLevel: answers.stress_level || null,
+        timeOutside: answers.time_outside || null,
+        hydration: answers.hydration || null,
+        sugarIntake: answers.sugar_intake || null,
+        
+        // Medical History (boolean)
+        celiacOrIbd: answers.celiac_or_ibd === "Yes" || false,
+        chronicDiarrhea: answers.chronic_diarrhea === "Yes" || false,
+        bariatricSurgery: answers.bariatric_surgery === "Yes" || false,
+        giBleedHistory: answers.gi_bleed_history === "Yes" || false,
+        bloodDonation12mo: answers.blood_donation_12mo === "Yes" || false,
+        ppiUse: answers.ppi_use === "Yes" || false,
+        
+        // Arrays
+        physicalSymptoms: answers.physical_or_emotional_discomforts || answers.physical_symptoms || null,
+        medicalHistory: answers.medical_history || null,
+        medicationUse: answers.medication_use || null,
+        favoriteFood: answers.favorite_foods || null,
+        cravings: answers.cravings || null,
+        fruitIntake: answers.fruit_intake || null,
+        vegetableIntake: answers.vegetable_intake || null,
+        supplementUse: answers.supplement_use || null,
+        nutrientGuess: answers.nutrient_guess || null,
+        
+        // AI Analysis Results
+        ironDeficiencyProbability: analysisResult.scores?.Iron?.deficiency_probability?.toString() || null,
+        zincDeficiencyProbability: analysisResult.scores?.Zinc?.deficiency_probability?.toString() || null,
+        vitaminDDeficiencyProbability: null,
+        b12DeficiencyProbability: null,
+        magnesiumDeficiencyProbability: null,
+        calciumDeficiencyProbability: null,
+        folateDeficiencyProbability: null,
+        vitaminCDeficiencyProbability: null,
+        
+        // Risk Categorization
+        highRiskNutrients: analysisResult.scores?.Iron?.deficiency_probability > 0.7 || analysisResult.scores?.Zinc?.deficiency_probability > 0.7 
+          ? [(analysisResult.scores?.Iron?.deficiency_probability > 0.7 ? "Iron" : null), (analysisResult.scores?.Zinc?.deficiency_probability > 0.7 ? "Zinc" : null)].filter(Boolean) as string[]
+          : null,
+        moderateRiskNutrients: (analysisResult.scores?.Iron?.deficiency_probability >= 0.3 && analysisResult.scores?.Iron?.deficiency_probability <= 0.7) || 
+                               (analysisResult.scores?.Zinc?.deficiency_probability >= 0.3 && analysisResult.scores?.Zinc?.deficiency_probability <= 0.7)
+          ? [(analysisResult.scores?.Iron?.deficiency_probability >= 0.3 && analysisResult.scores?.Iron?.deficiency_probability <= 0.7 ? "Iron" : null), 
+             (analysisResult.scores?.Zinc?.deficiency_probability >= 0.3 && analysisResult.scores?.Zinc?.deficiency_probability <= 0.7 ? "Zinc" : null)].filter(Boolean) as string[]
+          : null,
+        lowRiskNutrients: analysisResult.scores?.Iron?.deficiency_probability < 0.3 || analysisResult.scores?.Zinc?.deficiency_probability < 0.3
+          ? [(analysisResult.scores?.Iron?.deficiency_probability < 0.3 ? "Iron" : null), (analysisResult.scores?.Zinc?.deficiency_probability < 0.3 ? "Zinc" : null)].filter(Boolean) as string[]
+          : null,
+        
+        // Risk Factors
+        ironRiskFactors: analysisResult.scores?.Iron?.drivers?.positive?.map((d: any) => d.name) || null,
+        zincRiskFactors: analysisResult.scores?.Zinc?.drivers?.positive?.map((d: any) => d.name) || null,
+        vitaminDRiskFactors: null,
+        b12RiskFactors: null,
+        
+        // User Journey Analytics
+        totalQuestionsAnswered: Object.keys(answers).length || null,
+        questionsSkipped: null,
+        completionTimeMinutes: null,
+        
+        // Metadata
+        rawQuizResponses: quizAnswers,
+        analysisVersion: "sophisticated_bayesian_v1.0"
+      };
+      
+      // Save comprehensive assessment to database
+      const savedAssessment = await storage.createNutritionalAssessment(assessmentData);
       
       res.json({
         success: true,
-        id: savedResponse.id,
+        id: savedAssessment.id,
+        sessionId: savedAssessment.sessionId,
         analysis: analysisResult,
-        message: "Analysis completed successfully"
+        message: "Analysis completed and saved successfully"
       });
     } catch (error) {
       console.error("Error during nutritional analysis:", error);
