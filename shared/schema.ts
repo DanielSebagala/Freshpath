@@ -99,7 +99,7 @@ export const nutritionalAssessments = pgTable("nutritional_assessments", {
   
   // Metadata
   rawQuizResponses: jsonb("raw_quiz_responses").notNull(), // Backup of full form
-  analysisVersion: varchar("analysis_version", { length: 10 }).default("v1.0"),
+  analysisVersion: varchar("analysis_version", { length: 50 }).default("v1.0"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
