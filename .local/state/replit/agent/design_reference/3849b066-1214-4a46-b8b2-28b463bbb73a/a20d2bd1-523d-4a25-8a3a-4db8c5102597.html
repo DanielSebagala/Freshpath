@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshPath - Your Personal Food GPS | Investment Opportunity</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    border: "var(--border)",
+                    ring: "var(--ring)",
+                }
+            }
+        }
+    };
+    </script>
+    <style>
+        :root {
+            --background: hsl(0 0% 100%);
+            --foreground: hsl(0 0% 20%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(0 0% 20%);
+            --primary: hsl(24 100% 50%);
+            --primary-foreground: hsl(0 0% 100%);
+            --secondary: hsl(25 50% 35%);
+            --secondary-foreground: hsl(0 0% 100%);
+            --muted: hsl(0 0% 96%);
+            --muted-foreground: hsl(0 0% 45%);
+            --accent: hsl(24 100% 96%);
+            --accent-foreground: hsl(24 100% 50%);
+            --border: hsl(0 0% 90%);
+            --ring: hsl(24 100% 50%);
+            --radius: 0.75rem;
+        }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, hsl(24 100% 50%) 0%, hsl(25 50% 35%) 100%);
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, hsl(24 100% 50%) 0%, hsl(25 50% 35%) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .animate-scale-in {
+            animation: scaleIn 0.5s ease-out forwards;
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeInUp {
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes scaleIn {
+            to { 
+                opacity: 1; 
+                transform: scale(1);
+            }
+        }
+        
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(255, 122, 0, 0.15);
+        }
+        
+        .counter {
+            transition: all 0.3s ease;
+        }
+        
+        .blob-bg {
+            background: radial-gradient(circle at 50% 50%, hsl(24 100% 96%) 0%, transparent 70%);
+        }
+        
+        .nav-blur {
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.9);
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-background text-foreground">
+    <!-- Navigation -->
+    <!-- @COMPONENT: Navigation [sticky header with blur effect] -->
+    <nav class="fixed top-0 w-full z-50 nav-blur border-b border-border transition-all duration-300" id="navbar">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-map-marked-alt text-primary-foreground text-lg"></i>
+                    </div>
+                    <span class="text-2xl font-bold text-gradient">FreshPath</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#problem" class="text-muted-foreground hover:text-primary transition-colors">Problem</a>
+                    <a href="#solution" class="text-muted-foreground hover:text-primary transition-colors">Solution</a>
+                    <a href="#features" class="text-muted-foreground hover:text-primary transition-colors">Features</a>
+                    <a href="#business" class="text-muted-foreground hover:text-primary transition-colors">Business</a>
+                    <a href="#founder" class="text-muted-foreground hover:text-primary transition-colors">Founder</a>
+                    <button class="bg-primary text-primary-foreground px-6 py-2 rounded-lg hover:bg-primary/90 transition-colors font-medium">
+                        Request Demo
+                    </button>
+                </div>
+                <button class="md:hidden text-primary">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+    <!-- @END_COMPONENT: Navigation -->
+
+    <!-- Hero Section -->
+    <!-- @COMPONENT: HeroSection [main landing section with animated statistics] -->
+    <section class="relative overflow-hidden pt-24 pb-20 bg-gradient-to-br from-accent to-background">
+        <div class="absolute inset-0 blob-bg"></div>
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="animate-fade-in-up" style="animation-delay: 0.2s;">
+                    <div class="inline-flex items-center space-x-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6">
+                        <i class="fas fa-rocket"></i>
+                        <span>Now in Beta • Join Early Access</span>
+                    </div>
+                    <h1 class="text-5xl lg:text-6xl font-bold leading-tight mb-6">
+                        Your Personal <span class="text-gradient">Food GPS</span>
+                    </h1>
+                    <p class="text-xl text-muted-foreground mb-8 leading-relaxed">
+                        Transform nutritional deficiencies into personalized food plans with local market connections and gamified adherence. Making healthy eating finally stick.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 mb-12">
+                        <button class="bg-primary text-primary-foreground px-8 py-4 rounded-lg font-semibold text-lg hover:bg-primary/90 transition-all hover:scale-105">
+                            <i class="fas fa-play mr-2"></i>
+                            Watch Demo
+                        </button>
+                        <button class="border-2 border-primary text-primary px-8 py-4 rounded-lg font-semibold text-lg hover:bg-primary hover:text-primary-foreground transition-all">
+                            Request Beta Access
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-8">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-primary counter" data-target="2000000000">0</div>
+                            <div class="text-sm text-muted-foreground">People with deficiencies</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-primary counter" data-target="85">0</div>
+                            <div class="text-sm text-muted-foreground">% Diet plan failure rate</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-primary counter" data-target="3">0</div>
+                            <div class="text-sm text-muted-foreground">Core solution modules</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="animate-fade-in-up" style="animation-delay: 0.4s;">
+                    <!-- Modern healthy nutrition spread with colorful fruits and vegetables -->
+                    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
+                         alt="Colorful healthy food spread" 
+                         class="rounded-2xl shadow-2xl hover-lift" />
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: HeroSection -->
+
+    <!-- Problem Section -->
+    <!-- @COMPONENT: ProblemSection [data-driven problem presentation] -->
+    <section id="problem" class="py-20 bg-background">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 animate-fade-in-up">
+                <h2 class="text-4xl font-bold mb-6">The Global Nutrition Crisis</h2>
+                <p class="text-xl text-muted-foreground max-w-3xl mx-auto">
+                    Despite abundant food access, billions suffer from nutritional deficiencies while traditional diet plans continue to fail at alarming rates.
+                </p>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="animate-fade-in-up" style="animation-delay: 0.2s;">
+                    <!-- WHO health statistics infographic showing global nutrition deficiency data -->
+                    <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
+                         alt="Health statistics and nutrition data visualization" 
+                         class="rounded-xl shadow-lg" />
+                </div>
+                <div class="animate-fade-in-up" style="animation-delay: 0.4s;">
+                    <div class="space-y-6">
+                        <div class="bg-card border border-border rounded-xl p-6 hover-lift">
+                            <div class="flex items-start space-x-4">
+                                <div class="w-12 h-12 bg-red-100 text-red-600 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-exclamation-triangle text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-lg mb-2">Widespread Deficiencies</h3>
+                                    <p class="text-muted-foreground">WHO estimates 2 billion people suffer from at least one nutrient deficiency, including iron, vitamin D, and B12.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-card border border-border rounded-xl p-6 hover-lift">
+                            <div class="flex items-start space-x-4">
+                                <div class="w-12 h-12 bg-orange-100 text-orange-600 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-chart-line-down text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-lg mb-2">Poor Adherence</h3>
+                                    <p class="text-muted-foreground">85% of diet plans fail due to lack of personalization, support, and meaningful reinforcement systems.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-card border border-border rounded-xl p-6 hover-lift">
+                            <div class="flex items-start space-x-4">
+                                <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-lock text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-lg mb-2">Limited Access</h3>
+                                    <p class="text-muted-foreground">Quality nutritional guidance is locked behind expensive labs, insurance requirements, and time-consuming appointments.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: ProblemSection -->
+
+    <!-- Solution Section -->
+    <!-- @COMPONENT: SolutionSection [value proposition with visual mockups] -->
+    <section id="solution" class="py-20 bg-muted">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 animate-fade-in-up">
+                <h2 class="text-4xl font-bold mb-6">Meet FreshPath: Personalized Nutrition That Actually Works</h2>
+                <p class="text-xl text-muted-foreground max-w-4xl mx-auto">
+                    We identify your unique nutrient gaps, generate lifestyle-fit plans, connect you with local markets, and make adherence rewarding through psychology-driven gamification.
+                </p>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-12 items-center mb-16">
+                <div class="animate-fade-in-up" style="animation-delay: 0.2s;">
+                    <h3 class="text-2xl font-bold mb-6">It's not about the diet—it's everything surrounding it</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-6 h-6 bg-primary rounded-full flex items-center justify-center">
+                                <i class="fas fa-check text-primary-foreground text-xs"></i>
+                            </div>
+                            <span class="text-lg">Evidence-based deficiency screening</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-6 h-6 bg-primary rounded-full flex items-center justify-center">
+                                <i class="fas fa-check text-primary-foreground text-xs"></i>
+                            </div>
+                            <span class="text-lg">Local market integration with live support</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-6 h-6 bg-primary rounded-full flex items-center justify-center">
+                                <i class="fas fa-check text-primary-foreground text-xs"></i>
+                            </div>
+                            <span class="text-lg">Gamified rewards system (Crumbs & levels)</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-6 h-6 bg-primary rounded-full flex items-center justify-center">
+                                <i class="fas fa-check text-primary-foreground text-xs"></i>
+                            </div>
+                            <span class="text-lg">Social challenges and accountability</span>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <blockquote class="text-lg italic text-muted-foreground border-l-4 border-primary pl-6">
+                            "Users will feel seen—and eventually begin to see dieting as a game they get rewarded for playing."
+                        </blockquote>
+                    </div>
+                </div>
+                <div class="animate-fade-in-up" style="animation-delay: 0.4s;">
+                    <!-- Modern smartphone displaying a nutrition app interface with colorful UI -->
+                    <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
+                         alt="Modern app interface showing nutrition tracking" 
+                         class="rounded-2xl shadow-2xl hover-lift" />
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: SolutionSection -->
+
+    <!-- Features Section -->
+    <!-- @COMPONENT: FeaturesSection [three core modules with interactive cards] -->
+    <section id="features" class="py-20 bg-background">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 animate-fade-in-up">
+                <h2 class="text-4xl font-bold mb-6">Three Core Modules</h2>
+                <p class="text-xl text-muted-foreground max-w-3xl mx-auto">
+                    Our integrated system combines AI-powered screening, local vendor connections, and behavioral psychology to create lasting dietary change.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- AIDE Module -->
+                <div class="bg-card border border-border rounded-2xl p-8 hover-lift animate-scale-in" style="animation-delay: 0.2s;">
+                    <div class="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fas fa-microscope text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">AIDE</h3>
+                    <p class="text-muted-foreground mb-6">Evidence-based screening engine that identifies potential deficiencies using self-reported symptoms, wearable data, and optional lab results.</p>
+                    <div class="space-y-2">
+                        <div class="flex items-center text-sm text-muted-foreground">
+                            <i class="fas fa-check-circle text-primary mr-2"></i>
+                            Quick 15-minute screening
+                        </div>
+                        <div class="flex items-center text-sm text-muted-foreground">
+                            <i class="fas fa-check-circle text-primary mr-2"></i>
+                            Wearable data integration
+                        </div>
+                        <div class="flex items-center text-sm text-muted-foreground">
+                            <i class="fas fa-check-circle text-primary mr-2"></i>
+                            Lab result analysis
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- DIVA Module -->
+                <div class="bg-card border border-border rounded-2xl p-8 hover-lift animate-scale-in" style="animation-delay: 0.4s;">
+                    <div class="w-16 h-16 bg-secondary/10 text-secondary rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fas fa-store text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">DIVA</h3>
+                    <p class="text-muted-foreground mb-6">Digital Individual Vendor Assistant that connects you with local markets and live associates for personalized guidance and substitutions.</p>
+                    <div class="space-y-2">
+                        <div class="flex items-center text-sm text-muted-foreground">
+                            <i class="fas fa-check-circle text-primary mr-2"></i>
+                            Local market discovery
+                        </div>
+                        <div class="flex items-center text-sm text-muted-foreground">
+                            <i class="fas fa-check-circle text-primary mr-2"></i>
+                            Live associate support
+                        </div>
+                        <div class="flex items-center text-sm text-muted-foreground">
+                            <i class="fas fa-check-circle text-primary mr-2"></i>
+                            Pickup & delivery options
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- GIFTS Module -->
+                <div class="bg-card border border-border rounded-2xl p-8 hover-lift animate-scale-in" style="animation-delay: 0.6s;">
+                    <div class="w-16 h-16 bg-accent text-accent-foreground rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fas fa-trophy text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">GIFTS</h3>
+                    <p class="text-muted-foreground mb-6">Gamified incentive system with Crumbs rewards, level progression, and social challenges that transform dieting into an engaging game.</p>
+                    <div class="space-y-2">
+                        <div class="flex items-center text-sm text-muted-foreground">
+                            <i class="fas fa-check-circle text-primary mr-2"></i>
+                            Crumbs reward system
+                        </div>
+                        <div class="flex items-center text-sm text-muted-foreground">
+                            <i class="fas fa-check-circle text-primary mr-2"></i>
+                            Level progression
+                        </div>
+                        <div class="flex items-center text-sm text-muted-foreground">
+                            <i class="fas fa-check-circle text-primary mr-2"></i>
+                            Social competitions
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: FeaturesSection -->
+
+    <!-- How It Works -->
+    <!-- @COMPONENT: HowItWorksSection [step-by-step process visualization] -->
+    <section class="py-20 bg-muted">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 animate-fade-in-up">
+                <h2 class="text-4xl font-bold mb-6">How FreshPath Works</h2>
+                <p class="text-xl text-muted-foreground max-w-3xl mx-auto">
+                    A seamless three-step process that turns nutritional science into actionable, personalized food plans.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Step 1 -->
+                <div class="text-center animate-fade-in-up" style="animation-delay: 0.2s;">
+                    <div class="relative mb-8">
+                        <div class="w-20 h-20 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">
+                            1
+                        </div>
+                        <!-- Person taking a health assessment on tablet with fresh produce nearby -->
+                        <img src="https://images.unsplash.com/photo-1559757175-0eb30cd8c063?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300" 
+                             alt="Health assessment interface on tablet" 
+                             class="rounded-xl shadow-lg w-full" />
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Identify Gaps & Goals</h3>
+                    <p class="text-muted-foreground">Quick 15-minute screening identifies potential deficiencies. Optional lab results and wearable data enhance accuracy.</p>
+                </div>
+                
+                <!-- Step 2 -->
+                <div class="text-center animate-fade-in-up" style="animation-delay: 0.4s;">
+                    <div class="relative mb-8">
+                        <div class="w-20 h-20 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">
+                            2
+                        </div>
+                        <!-- Local farmers market with fresh organic produce and vendor stalls -->
+                        <img src="https://images.unsplash.com/photo-1488459716781-31db52582fe9?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300" 
+                             alt="Fresh produce market with local vendors" 
+                             class="rounded-xl shadow-lg w-full" />
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Generate Personalized Plan</h3>
+                    <p class="text-muted-foreground">AI creates lifestyle and budget-fit recommendations, easily converted to pickup/delivery cart from local markets.</p>
+                </div>
+                
+                <!-- Step 3 -->
+                <div class="text-center animate-fade-in-up" style="animation-delay: 0.6s;">
+                    <div class="relative mb-8">
+                        <div class="w-20 h-20 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">
+                            3
+                        </div>
+                        <!-- Happy person celebrating healthy lifestyle achievement with fitness tracker -->
+                        <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=300" 
+                             alt="Person celebrating health and wellness achievements" 
+                             class="rounded-xl shadow-lg w-full" />
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Stay Motivated & Rewarded</h3>
+                    <p class="text-muted-foreground">Earn Crumbs, level up, compete with friends, and get live associate support for questions and substitutions.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: HowItWorksSection -->
+
+    <!-- Business Model Section -->
+    <!-- @COMPONENT: BusinessModelSection [revenue streams and market opportunity] -->
+    <section id="business" class="py-20 bg-background">
+        <div class="container mx-auto px-6">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="animate-fade-in-up" style="animation-delay: 0.2s;">
+                    <h2 class="text-4xl font-bold mb-6">Market Opportunity</h2>
+                    <p class="text-xl text-muted-foreground mb-8 leading-relaxed">
+                        In the age of Ozempic, dopamine, and instant gratification, people crave minimal effort for maximum return. FreshPath taps into human psychology to transform short-term novelty into lasting behavioral change.
+                    </p>
+                    
+                    <div class="grid grid-cols-2 gap-6 mb-8">
+                        <div class="bg-card border border-border rounded-xl p-6 text-center">
+                            <div class="text-3xl font-bold text-primary mb-2">$74B</div>
+                            <div class="text-sm text-muted-foreground">Global nutrition market</div>
+                        </div>
+                        <div class="bg-card border border-border rounded-xl p-6 text-center">
+                            <div class="text-3xl font-bold text-primary mb-2">12%</div>
+                            <div class="text-sm text-muted-foreground">Annual growth rate</div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-semibold">Revenue Streams</h3>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-crown text-primary"></i>
+                            <span>Subscription tiers (Starter/Family)</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-shopping-cart text-primary"></i>
+                            <span>Marketplace take-rate on orders</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-handshake text-primary"></i>
+                            <span>Partner integration fees</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="animate-fade-in-up" style="animation-delay: 0.4s;">
+                    <!-- Digital wellness dashboard showing market analytics and user engagement metrics -->
+                    <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
+                         alt="Business analytics dashboard showing growth metrics" 
+                         class="rounded-2xl shadow-2xl hover-lift" />
+                    
+                    <div class="mt-8 grid grid-cols-2 gap-4">
+                        <div class="bg-card border border-border rounded-xl p-4 text-center">
+                            <div class="text-2xl font-bold text-primary mb-1">Campus</div>
+                            <div class="text-sm text-muted-foreground">Initial wedge market</div>
+                        </div>
+                        <div class="bg-card border border-border rounded-xl p-4 text-center">
+                            <div class="text-2xl font-bold text-secondary mb-1">GLP-1</div>
+                            <div class="text-sm text-muted-foreground">Maintenance communities</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: BusinessModelSection -->
+
+    <!-- Founder Section -->
+    <!-- @COMPONENT: FounderSection [credibility and vision statement] -->
+    <section id="founder" class="py-20 bg-muted">
+        <div class="container mx-auto px-6">
+            <div class="max-w-4xl mx-auto">
+                <div class="grid lg:grid-cols-3 gap-12 items-center">
+                    <div class="lg:col-span-1 text-center animate-fade-in-up">
+                        <!-- Professional headshot of young tech entrepreneur in modern office setting -->
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=400" 
+                             alt="Daniel Sebagala-Sengendo, Founder of FreshPath" 
+                             class="w-48 h-48 rounded-full mx-auto mb-6 shadow-lg object-cover" />
+                        <div class="text-center">
+                            <h3 class="text-2xl font-bold mb-2">Daniel Sebagala-Sengendo</h3>
+                            <p class="text-primary font-medium mb-2">Founder & CEO</p>
+                            <p class="text-muted-foreground text-sm">Boston University</p>
+                            <p class="text-muted-foreground text-sm">Computer Science</p>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:col-span-2 animate-fade-in-up" style="animation-delay: 0.3s;">
+                        <h2 class="text-3xl font-bold mb-6">Visionary Leadership</h2>
+                        <p class="text-lg text-muted-foreground mb-6 leading-relaxed">
+                            At just 18 years old, Daniel is an AI healthcare visionary and Boston University Computer Science student with a proven track record in healthcare accessibility projects. His unique perspective combines technical expertise with deep understanding of behavioral psychology.
+                        </p>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-card border border-border rounded-xl p-6">
+                                <h4 class="font-semibold mb-3 flex items-center">
+                                    <i class="fas fa-brain text-primary mr-2"></i>
+                                    AI Healthcare Focus
+                                </h4>
+                                <p class="text-sm text-muted-foreground">Specialized in applying artificial intelligence to solve complex healthcare accessibility challenges.</p>
+                            </div>
+                            <div class="bg-card border border-border rounded-xl p-6">
+                                <h4 class="font-semibold mb-3 flex items-center">
+                                    <i class="fas fa-rocket text-primary mr-2"></i>
+                                    Proven Track Record
+                                </h4>
+                                <p class="text-sm text-muted-foreground">Previous experience building successful healthcare accessibility projects and platforms.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 p-6 bg-primary/5 border-l-4 border-primary rounded-lg">
+                            <p class="text-lg italic text-foreground">
+                                "In just a few short years, people will start physically feeling the benefits of FreshPath, enough to overlook any friction. FreshPath will become a staple in dieting culture, making health finally habitual and accessible."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: FounderSection -->
+
+    <!-- Vision & Impact Section -->
+    <!-- @COMPONENT: VisionSection [future impact and scalability] -->
+    <section class="py-20 bg-background">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 animate-fade-in-up">
+                <h2 class="text-4xl font-bold mb-6">Transforming Global Health</h2>
+                <p class="text-xl text-muted-foreground max-w-3xl mx-auto">
+                    FreshPath's vision extends beyond individual nutrition to creating systemic change in how society approaches dietary health and wellness.
+                </p>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="animate-fade-in-up" style="animation-delay: 0.2s;">
+                    <!-- Global health visualization with diverse people from different cultures eating healthy foods -->
+                    <img src="https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
+                         alt="Diverse group enjoying healthy lifestyle and nutritious foods" 
+                         class="rounded-2xl shadow-2xl hover-lift" />
+                </div>
+                
+                <div class="animate-fade-in-up" style="animation-delay: 0.4s;">
+                    <div class="space-y-8">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-4">Our Vision</h3>
+                            <p class="text-lg text-muted-foreground leading-relaxed">
+                                Making personalized nutrition accessible to everyone, regardless of location, income, or technical expertise. We're building the infrastructure for a healthier world.
+                            </p>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-card border border-border rounded-xl p-6 text-center">
+                                <div class="text-2xl font-bold text-primary mb-2">50%</div>
+                                <div class="text-sm text-muted-foreground">Projected deficiency reduction</div>
+                            </div>
+                            <div class="bg-card border border-border rounded-xl p-6 text-center">
+                                <div class="text-2xl font-bold text-primary mb-2">10M+</div>
+                                <div class="text-sm text-muted-foreground">Lives impacted by 2027</div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gradient-to-r from-primary/10 to-secondary/10 rounded-xl p-6">
+                            <h4 class="font-semibold mb-3 text-primary">Key Impact Areas</h4>
+                            <ul class="space-y-2 text-sm">
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-primary mr-2"></i>
+                                    Rural market digital transformation
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-primary mr-2"></i>
+                                    Healthcare cost reduction
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-primary mr-2"></i>
+                                    Preventive wellness adoption
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-primary mr-2"></i>
+                                    Community health improvement
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: VisionSection -->
+
+    <!-- Demo & Contact Section -->
+    <!-- @COMPONENT: ContactSection [investor contact and demo request] -->
+    <section class="py-20 gradient-bg text-primary-foreground">
+        <div class="container mx-auto px-6">
+            <div class="max-w-4xl mx-auto text-center">
+                <div class="animate-fade-in-up mb-12">
+                    <h2 class="text-4xl font-bold mb-6">Ready to Transform Nutrition?</h2>
+                    <p class="text-xl opacity-90 max-w-2xl mx-auto">
+                        Join us in revolutionizing how the world approaches personalized nutrition. Request a demo or connect with our team.
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8 animate-fade-in-up" style="animation-delay: 0.3s;">
+                    <!-- Demo Request -->
+                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 hover-lift">
+                        <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-play text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4">Watch Demo</h3>
+                        <p class="opacity-90 mb-6">See FreshPath in action with our comprehensive product demonstration.</p>
+                        <button class="bg-white text-primary px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                            <i class="fas fa-play mr-2"></i>
+                            Request Demo
+                        </button>
+                    </div>
+                    
+                    <!-- Contact -->
+                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 hover-lift">
+                        <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-envelope text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4">Get In Touch</h3>
+                        <p class="opacity-90 mb-6">Connect directly with our founder to discuss investment opportunities.</p>
+                        <button class="bg-secondary text-secondary-foreground px-8 py-3 rounded-lg font-semibold hover:bg-secondary/90 transition-colors">
+                            <i class="fas fa-paper-plane mr-2"></i>
+                            Contact Daniel
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mt-12 animate-fade-in-up" style="animation-delay: 0.5s;">
+                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 max-w-2xl mx-auto">
+                        <h3 class="text-xl font-semibold mb-4">Contact Information</h3>
+                        <div class="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-8">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-envelope"></i>
+                                <span>danseba@bu.edu</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-university"></i>
+                                <span>Boston University</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-code"></i>
+                                <span>Computer Science</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: ContactSection -->
+
+    <!-- Footer -->
+    <!-- @COMPONENT: Footer [legal disclaimers and company info] -->
+    <footer class="bg-card border-t border-border py-12">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-3 gap-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                            <i class="fas fa-map-marked-alt text-primary-foreground"></i>
+                        </div>
+                        <span class="text-xl font-bold text-gradient">FreshPath</span>
+                    </div>
+                    <p class="text-muted-foreground text-sm leading-relaxed">
+                        Your Personal Food GPS. Transforming nutritional deficiencies into personalized, sustainable dietary habits.
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Product</h4>
+                    <ul class="space-y-2 text-sm text-muted-foreground">
+                        <li><a href="#" class="hover:text-primary transition-colors">AIDE Screening</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">DIVA Marketplace</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">GIFTS Rewards</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">Beta Access</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-sm text-muted-foreground">
+                        <li><a href="#" class="hover:text-primary transition-colors">About</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-border mt-8 pt-8 text-center">
+                <p class="text-xs text-muted-foreground mb-4">
+                    <strong>Medical Disclaimer:</strong> FreshPath is wellness software and does not provide official medical diagnoses. We treat personal data with care and align processes with relevant privacy regulations. Always consult with healthcare professionals for medical advice.
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    © 2025 FreshPath. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <script>
+        // Smooth scrolling for navigation links
+        (function() {
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // Navbar background on scroll
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 100) {
+                    navbar.classList.add('shadow-lg');
+                } else {
+                    navbar.classList.remove('shadow-lg');
+                }
+            });
+
+            // Animated counters
+            const counters = document.querySelectorAll('.counter');
+            const animateCounter = (counter) => {
+                const target = parseInt(counter.getAttribute('data-target'));
+                const duration = 2000;
+                const increment = target / (duration / 16);
+                let current = 0;
+
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        counter.textContent = target.toLocaleString();
+                        clearInterval(timer);
+                    } else {
+                        counter.textContent = Math.floor(current).toLocaleString();
+                    }
+                }, 16);
+            };
+
+            // Intersection Observer for animations
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animationPlayState = 'running';
+                        
+                        // Animate counters when they come into view
+                        const counters = entry.target.querySelectorAll('.counter');
+                        counters.forEach(counter => {
+                            if (!counter.hasAttribute('data-animated')) {
+                                counter.setAttribute('data-animated', 'true');
+                                animateCounter(counter);
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            // Observe all animated elements
+            document.querySelectorAll('.animate-fade-in, .animate-fade-in-up, .animate-scale-in').forEach(el => {
+                el.style.animationPlayState = 'paused';
+                observer.observe(el);
+            });
+
+            // Button interactions
+            document.querySelectorAll('button').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    // TODO: Implement actual button functionality
+                    console.log('Button clicked:', this.textContent.trim());
+                    
+                    // Demo button specific handling
+                    if (this.textContent.includes('Demo')) {
+                        // TODO: Integrate with demo video platform
+                        alert('Demo functionality would be implemented here');
+                    }
+                    
+                    // Contact button specific handling
+                    if (this.textContent.includes('Contact')) {
+                        // TODO: Integrate with email client or contact form
+                        window.location.href = 'mailto:danseba@bu.edu?subject=FreshPath Investment Inquiry';
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
